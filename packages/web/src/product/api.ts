@@ -33,6 +33,10 @@ import type {
   SegmentHistory,
   Source,
   Tag,
+  TrainingDetail,
+  TrainingError,
+  TrainingErrorGroup,
+  TrainingRetryResult,
 } from './types';
 
 export class CapabilityUnavailableError extends Error {
@@ -682,6 +686,41 @@ export function applyTags(
 
 export function listJobs() {
   return allPages<Job>('/v1/knowledge/jobs', {}, '-updatedAt');
+}
+
+export function getTrainingDetail(sourceId: string) {
+  return knowledgeRequest<TrainingDetail>(
+    `/v1/knowledge/sources/${encodeURIComponent(sourceId)}/training-detail`,
+  );
+}
+
+export function listSourceTrainingErrors(sourceId: string, cursor?: string) {
+  return knowledgeRequest<PageResult<TrainingError>>(
+    `/v1/knowledge/sources/${encodeURIComponent(sourceId)}/training-errors${queryString({
+      limit: 20,
+      cursor,
+    })}`,
+  );
+}
+
+export function listSpaceTrainingErrors(spaceId: string, cursor?: string) {
+  return knowledgeRequest<PageResult<TrainingErrorGroup>>(
+    `/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/training-errors${queryString({
+      limit: 20,
+      cursor,
+    })}`,
+  );
+}
+
+export function retryTrainingErrors(sourceId: string, errorIds?: string[]) {
+  return knowledgeRequest<TrainingRetryResult>(
+    `/v1/knowledge/sources/${encodeURIComponent(sourceId)}/training-errors/retry`,
+    {
+      method: 'POST',
+      idempotencyKey: key(),
+      body: errorIds?.length ? { errorIds } : {},
+    },
+  );
 }
 
 export function getJob(jobId: string) {
@@ -1337,6 +1376,10 @@ export const productApi = {
   deleteTag,
   applyTags,
   listJobs,
+  getTrainingDetail,
+  listSourceTrainingErrors,
+  listSpaceTrainingErrors,
+  retryTrainingErrors,
   getJob,
   retryJob,
   controlJob,

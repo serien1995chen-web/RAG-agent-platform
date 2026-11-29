@@ -371,7 +371,7 @@ describe('FastGPT knowledge parity KB-PARITY-012 through 021', () => {
       await route.continue();
     });
     await preview.getByRole('option', { name: new RegExp(`来源一-${suffix}`) }).click();
-    await playwrightExpect(preview.getByText(/正在解析并生成分块/)).toBeVisible();
+    await playwrightExpect(preview.getByText(/正在生成真实分块/)).toBeVisible();
     releasePreview();
     await playwrightExpect(preview.locator('.kb2-chunk-preview').first()).toBeVisible();
     await preview.getByRole('option', { name: new RegExp(`来源二-${suffix}`) }).click();

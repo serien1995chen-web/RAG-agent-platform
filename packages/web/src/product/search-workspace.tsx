@@ -3,18 +3,22 @@
 import {
   AttachmentIcon,
   CloseIcon,
+  EditIcon,
   ExternalLinkIcon,
   SearchIcon,
   SettingsIcon,
   TimeIcon,
   WarningIcon,
 } from '@chakra-ui/icons';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { knowledgeMultipartUpload, type KnowledgeFileUploadState } from '../client/file-upload';
 import { S7MarkdownRenderer } from '../components/s7-markdown-renderer';
 import { productApi } from './api';
-import type { SearchResponse, SearchResultItem, Tag } from './types';
+import { segmentDisplayContent } from './dataset-detail-state';
+import { RangeNumberField } from './range-number-field';
+import { SegmentEditorModal } from './segment-editor';
+import type { SearchResponse, SearchResultItem, Segment } from './types';
 import {
   ProductButton,
   ProductEmpty,
@@ -43,8 +47,6 @@ interface SearchSettings {
   queryOptimizationEnabled: boolean;
   queryOptimizationModelId: string;
   queryOptimizationPrompt: string;
-  tagId: string;
-  tagValue: string;
 }
 
 interface SearchHistoryEntry {
@@ -68,8 +70,6 @@ const DEFAULT_SETTINGS: SearchSettings = {
   queryOptimizationEnabled: false,
   queryOptimizationModelId: '',
   queryOptimizationPrompt: '',
-  tagId: '',
-  tagValue: '',
 };
 
 const SEARCH_MODES: Array<{ value: SearchMode; label: string; description: string }> = [
@@ -99,18 +99,18 @@ function normalizeSearchSettings(value: Record<string, unknown>): SearchSettings
     value.mode === 'semantic' || value.mode === 'fulltext' || value.mode === 'hybrid'
       ? value.mode
       : DEFAULT_SETTINGS.mode;
-  const integer = (input: unknown, fallback: number) =>
-    typeof input === 'number' && Number.isInteger(input) ? input : fallback;
-  const finite = (input: unknown, fallback: number) =>
-    typeof input === 'number' && Number.isFinite(input) ? input : fallback;
+  const clamp = (input: unknown, fallback: number, min: number, max: number) =>
+    typeof input === 'number' && Number.isFinite(input)
+      ? Math.min(max, Math.max(min, input))
+      : fallback;
   return {
-    ...DEFAULT_SETTINGS,
-    ...value,
     mode,
-    tokenBudget: integer(value.tokenBudget, DEFAULT_SETTINGS.tokenBudget),
-    similarity: finite(value.similarity, DEFAULT_SETTINGS.similarity),
-    embeddingWeight: finite(value.embeddingWeight, DEFAULT_SETTINGS.embeddingWeight),
-    rerankWeight: finite(value.rerankWeight, DEFAULT_SETTINGS.rerankWeight),
+    tokenBudget: Math.round(clamp(value.tokenBudget, DEFAULT_SETTINGS.tokenBudget, 100, 20_000)),
+    similarity: clamp(value.similarity, DEFAULT_SETTINGS.similarity, 0, 1),
+    embeddingWeight: clamp(value.embeddingWeight, DEFAULT_SETTINGS.embeddingWeight, 0.1, 0.9),
+    usingRerank:
+      typeof value.usingRerank === 'boolean' ? value.usingRerank : DEFAULT_SETTINGS.usingRerank,
+    rerankWeight: clamp(value.rerankWeight, DEFAULT_SETTINGS.rerankWeight, 0.1, 1),
     rerankCandidateNum:
       typeof value.rerankCandidateNum === 'number' &&
       Number.isInteger(value.rerankCandidateNum) &&
@@ -118,6 +118,22 @@ function normalizeSearchSettings(value: Record<string, unknown>): SearchSettings
       value.rerankCandidateNum <= 100
         ? value.rerankCandidateNum
         : DEFAULT_SETTINGS.rerankCandidateNum,
+    rerankModelId:
+      typeof value.rerankModelId === 'string'
+        ? value.rerankModelId
+        : DEFAULT_SETTINGS.rerankModelId,
+    queryOptimizationEnabled:
+      typeof value.queryOptimizationEnabled === 'boolean'
+        ? value.queryOptimizationEnabled
+        : DEFAULT_SETTINGS.queryOptimizationEnabled,
+    queryOptimizationModelId:
+      typeof value.queryOptimizationModelId === 'string'
+        ? value.queryOptimizationModelId
+        : DEFAULT_SETTINGS.queryOptimizationModelId,
+    queryOptimizationPrompt:
+      typeof value.queryOptimizationPrompt === 'string'
+        ? value.queryOptimizationPrompt
+        : DEFAULT_SETTINGS.queryOptimizationPrompt,
   };
 }
 
@@ -146,11 +162,8 @@ function parseSearchHistory(value: unknown): SearchHistoryEntry[] {
     }));
 }
 
-export function SearchWorkspace(props: {
-  datasetId: string;
-  datasetName: string;
-  onOpenSegment?: (sourceId: string, segmentId: string) => void;
-}) {
+export function SearchWorkspace(props: { datasetId: string; datasetName: string }) {
+  const queryClient = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [settings, setSettings] = useState<SearchSettings>(DEFAULT_SETTINGS);
@@ -169,12 +182,7 @@ export function SearchWorkspace(props: {
   const [resultSettings, setResultSettings] = useState<SearchSettings | null>(null);
   const [selectedHistoryId, setSelectedHistoryId] = useState('');
   const [history, setHistory] = useState<SearchHistoryEntry[]>([]);
-
-  const tagsQuery = useQuery({
-    queryKey: ['kb-product', 'tags', props.datasetId],
-    queryFn: () => productApi.listTags(props.datasetId),
-  });
-  const tags = tagsQuery.data ?? [];
+  const [editingSegment, setEditingSegment] = useState<Segment | null>(null);
   const modelsQuery = useQuery({
     queryKey: ['kb-product', 'models'],
     queryFn: () => productApi.listModels(),
@@ -182,7 +190,6 @@ export function SearchWorkspace(props: {
   const models = modelsQuery.data ?? [];
   const rerankModels = models.filter((model) => model.type === 'rerank' && model.authorized);
   const llmModels = models.filter((model) => model.type === 'llm' && model.authorized);
-  const selectedTag = tags.find((tag) => tag.id === settings.tagId);
   const selectedHistory = history.find((entry) => entry.id === selectedHistoryId);
   const shownSettings = selectedHistory?.settings ?? resultSettings ?? settings;
 
@@ -249,7 +256,6 @@ export function SearchWorkspace(props: {
     setWarning('');
     const submittedSettings = { ...settings };
     try {
-      const filters = buildFilters(selectedTag, settings.tagValue);
       const base = {
         knowledgeSpaceId: props.datasetId,
         query: query.trim(),
@@ -271,7 +277,6 @@ export function SearchWorkspace(props: {
         ...(settings.queryOptimizationEnabled && settings.queryOptimizationPrompt
           ? { queryOptimizationPrompt: settings.queryOptimizationPrompt }
           : {}),
-        ...(filters ? { filters } : {}),
       };
       const response = imageUpload?.uploadId
         ? await productApi.searchImage({
@@ -337,6 +342,20 @@ export function SearchWorkspace(props: {
   const applySettings = () => {
     const next = settingsDraft;
     if (
+      !Number.isInteger(next.tokenBudget) ||
+      next.tokenBudget < 100 ||
+      next.tokenBudget > 20_000
+    ) {
+      setSettingsError('引用上限必须是 100 到 20000 之间的整数。');
+      setSettingsTab('filter');
+      return;
+    }
+    if (!Number.isFinite(next.similarity) || next.similarity < 0 || next.similarity > 1) {
+      setSettingsError('最低相关度必须在 0 到 1 之间。');
+      setSettingsTab('filter');
+      return;
+    }
+    if (
       next.mode === 'hybrid' &&
       (!Number.isFinite(next.embeddingWeight) ||
         next.embeddingWeight < 0.1 ||
@@ -368,6 +387,29 @@ export function SearchWorkspace(props: {
     });
     setSettingsError('');
     setSettingsOpen(false);
+  };
+
+  const applyEditedSegment = (updated: Segment) => {
+    setResult((current) =>
+      current
+        ? {
+            ...current,
+            items: current.items.map((item) =>
+              item.segment.id === updated.id ? { ...item, segment: updated } : item,
+            ),
+          }
+        : current,
+    );
+    setHistory((current) =>
+      current.filter((entry) => !entry.result.items.some((item) => item.segment.id === updated.id)),
+    );
+    setSelectedHistoryId('');
+    void queryClient.invalidateQueries({
+      queryKey: ['kb-product', 'segments', updated.sourceId],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: ['kb-product', 'source', updated.sourceId],
+    });
   };
 
   const historyList = useMemo(
@@ -505,15 +547,25 @@ export function SearchWorkspace(props: {
                 <StatusTag value={`降级：${result.degraded.join(', ')}`} tone="warning" />
               ) : null}
             </div>
-            <div className="kb2-search-params">
-              <StatusTag value={modeLabel(result.mode)} tone="info" />
-              <span>测试参数</span>
-              <small>
-                引用上限 {shownSettings.tokenBudget}
-                {showSimilarity ? ` · 最低相关度 ${shownSettings.similarity}` : ''}
-                {shownSettings.usingRerank ? ` · 重排候选 ${shownSettings.rerankCandidateNum}` : ''}
-                {shownSettings.queryOptimizationEnabled ? ' · 问题优化已开启' : ''}
-              </small>
+            <h3 className="kb2-search-params-title">测试参数</h3>
+            <div className="kb2-search-params-table" role="table" aria-label="测试参数">
+              <div
+                className="kb2-search-params-table__row kb2-search-params-table__head"
+                role="row"
+              >
+                {['搜索方式', '引用上限', '最低相关度', '结果重排', '问题优化'].map((label) => (
+                  <span role="columnheader" key={label}>
+                    {label}
+                  </span>
+                ))}
+              </div>
+              <div className="kb2-search-params-table__row" role="row">
+                <span role="cell">{modeLabel(shownSettings.mode)}</span>
+                <span role="cell">{shownSettings.tokenBudget}</span>
+                <span role="cell">{showSimilarity ? shownSettings.similarity : '不支持'}</span>
+                <span role="cell">{shownSettings.usingRerank ? '开启' : '关闭'}</span>
+                <span role="cell">{shownSettings.queryOptimizationEnabled ? '开启' : '关闭'}</span>
+              </div>
             </div>
             <div className="kb2-search-result-list">
               {result.items.map((item, index) => (
@@ -521,7 +573,7 @@ export function SearchWorkspace(props: {
                   key={`${item.citation.citationId}-${index}`}
                   item={item}
                   index={index}
-                  onOpenSegment={props.onOpenSegment}
+                  onEditSegment={setEditingSegment}
                 />
               ))}
             </div>
@@ -695,67 +747,33 @@ export function SearchWorkspace(props: {
         ) : null}
 
         {settingsTab === 'filter' ? (
-          <div className="kb2-search-config-panel kb2-form-grid">
-            <ProductField label="引用上限">
-              <ProductInput
-                type="number"
-                min={100}
-                max={20_000}
-                step={100}
-                value={settingsDraft.tokenBudget}
-                onChange={(event) =>
-                  setSettingsDraft((current) => ({
-                    ...current,
-                    tokenBudget: Number(event.target.value),
-                  }))
+          <div className="kb2-search-config-panel kb2-search-filter-panel">
+            <RangeNumberField
+              label="引用上限"
+              min={100}
+              max={20_000}
+              step={100}
+              value={settingsDraft.tokenBudget}
+              onChange={(tokenBudget) =>
+                setSettingsDraft((current) => ({ ...current, tokenBudget }))
+              }
+            />
+            {settingsDraft.usingRerank || settingsDraft.mode === 'semantic' ? (
+              <RangeNumberField
+                label="最低相关度"
+                min={0}
+                max={1}
+                step={0.01}
+                value={settingsDraft.similarity}
+                onChange={(similarity) =>
+                  setSettingsDraft((current) => ({ ...current, similarity }))
                 }
               />
-            </ProductField>
-            <ProductField label="最低相关度">
-              {settingsDraft.usingRerank || settingsDraft.mode === 'semantic' ? (
-                <ProductInput
-                  type="number"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={settingsDraft.similarity}
-                  onChange={(event) =>
-                    setSettingsDraft((current) => ({
-                      ...current,
-                      similarity: Number(event.target.value),
-                    }))
-                  }
-                />
-              ) : (
+            ) : (
+              <ProductField label="最低相关度">
                 <span className="kb2-table-muted">当前检索方式不支持相关度过滤</span>
-              )}
-            </ProductField>
-            <ProductField label="标签过滤">
-              <ProductSelect
-                value={settingsDraft.tagId}
-                onChange={(event) =>
-                  setSettingsDraft((current) => ({
-                    ...current,
-                    tagId: event.target.value,
-                    tagValue: '',
-                  }))
-                }
-              >
-                <option value="">不过滤</option>
-                {tags.map((tag) => (
-                  <option key={tag.id} value={tag.id}>
-                    {tag.label}
-                  </option>
-                ))}
-              </ProductSelect>
-            </ProductField>
-            {settingsDraft.tagId ? (
-              <TagFilterEditor
-                tag={tags.find((tag) => tag.id === settingsDraft.tagId)}
-                value={settingsDraft.tagValue}
-                onChange={(tagValue) => setSettingsDraft((current) => ({ ...current, tagValue }))}
-              />
-            ) : null}
+              </ProductField>
+            )}
           </div>
         ) : null}
 
@@ -828,44 +846,27 @@ export function SearchWorkspace(props: {
           </div>
         ) : null}
       </ProductModal>
-    </section>
-  );
-}
 
-function TagFilterEditor(props: { tag?: Tag; value: string; onChange: (value: string) => void }) {
-  if (!props.tag) return null;
-  if (props.tag.options?.length) {
-    return (
-      <ProductField label="标签值">
-        <ProductSelect value={props.value} onChange={(event) => props.onChange(event.target.value)}>
-          <option value="">请选择</option>
-          {props.tag.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </ProductSelect>
-      </ProductField>
-    );
-  }
-  return (
-    <ProductField label="标签值">
-      <ProductInput
-        type={props.tag.tagType === 'number' ? 'number' : 'text'}
-        value={props.value}
-        onChange={(event) => props.onChange(event.target.value)}
+      <SegmentEditorModal
+        open={Boolean(editingSegment)}
+        spaceId={props.datasetId}
+        sourceId={editingSegment?.sourceId ?? ''}
+        segment={editingSegment}
+        onClose={() => setEditingSegment(null)}
+        onSaved={applyEditedSegment}
+        onChanged={applyEditedSegment}
       />
-    </ProductField>
+    </section>
   );
 }
 
 function SearchResultCard(props: {
   item: SearchResultItem;
   index: number;
-  onOpenSegment?: (sourceId: string, segmentId: string) => void;
+  onEditSegment: (segment: Segment) => void;
 }) {
   const segment = props.item.segment;
-  const content = segment.question || segment.content;
+  const display = segmentDisplayContent(segment);
   const [previewFailed, setPreviewFailed] = useState(false);
   const preview = segment.imageBlobRefId ? props.item.imagePreview : undefined;
   const previewExpired = preview ? Date.parse(preview.expiresAt) <= Date.now() : true;
@@ -890,8 +891,14 @@ function SearchResultCard(props: {
           )}
         </figure>
       ) : null}
-      <S7MarkdownRenderer>{content}</S7MarkdownRenderer>
-      {segment.answer ? <div className="kb2-search-result-answer">{segment.answer}</div> : null}
+      <S7MarkdownRenderer className="kb2-search-result-content kb2-chunk-markdown">
+        {display.question}
+      </S7MarkdownRenderer>
+      {display.answer ? (
+        <div className="kb2-search-result-answer">
+          <S7MarkdownRenderer className="kb2-chunk-markdown">{display.answer}</S7MarkdownRenderer>
+        </div>
+      ) : null}
       <div className="kb2-search-result-card__footer">
         <span title={segment.knowledgeSpaceId}>知识库 {segment.knowledgeSpaceId}</span>
         <span>
@@ -903,14 +910,13 @@ function SearchResultCard(props: {
               <ExternalLinkIcon boxSize={3.5} /> 原始来源
             </a>
           ) : null}
-          {props.onOpenSegment ? (
-            <ProductButton
-              size="sm"
-              onClick={() => props.onOpenSegment?.(segment.sourceId, segment.id)}
-            >
-              查看数据
-            </ProductButton>
-          ) : null}
+          <ProductIconButton
+            className="kb2-search-edit-action"
+            label="编辑数据"
+            onClick={() => props.onEditSegment(segment)}
+          >
+            <EditIcon boxSize={4} />
+          </ProductIconButton>
         </div>
       </div>
     </article>
@@ -949,28 +955,4 @@ function formatTime(value: string) {
     minute: '2-digit',
     hour12: false,
   }).format(new Date(value));
-}
-
-function buildFilters(tag: Tag | undefined, value: string) {
-  if (!tag || !value) return undefined;
-  const operator = tag.tagType === 'string' ? '$contains' : tag.tagType === 'array' ? '$is' : '$eq';
-  const resolved =
-    tag.tagType === 'number'
-      ? Number(value)
-      : tag.tagType === 'datetime'
-        ? Date.parse(value)
-        : tag.tagType === 'array'
-          ? [value]
-          : value;
-  return {
-    logic: 'AND',
-    conditions: [
-      {
-        tagId: tag.id,
-        tagType: tag.tagType,
-        operator,
-        value: resolved,
-      },
-    ],
-  };
 }

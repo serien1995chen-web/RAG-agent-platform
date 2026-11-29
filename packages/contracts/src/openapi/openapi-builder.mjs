@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const TARGET_CONTRACT_COUNTS = Object.freeze({
-  paths: 98,
-  operations: 127,
-  schemas: 149,
+  paths: 102,
+  operations: 131,
+  schemas: 158,
   parameters: 8,
 });
 
@@ -26,6 +26,7 @@ export const RUNTIME_OPERATION_IDS = Object.freeze([
   'API-SPACE-REFERENCES',
   'API-SPACE-UPDATE',
   'API-SPACE-DELETE',
+  'API-SPACE-TRAINING-ERRORS',
   'API-DIRECTORY-LIST',
   'API-DIRECTORY-CREATE',
   'API-DIRECTORY-GET',
@@ -43,6 +44,9 @@ export const RUNTIME_OPERATION_IDS = Object.freeze([
   'API-SOURCE-RETRAIN',
   'API-SOURCE-DOWNLOAD',
   'API-SOURCE-ARCHIVE',
+  'API-SOURCE-TRAINING-DETAIL',
+  'API-SOURCE-TRAINING-ERRORS',
+  'API-SOURCE-TRAINING-RETRY',
   'API-UPLOAD-INIT',
   'API-UPLOAD-PRESIGN',
   'API-UPLOAD-PART',

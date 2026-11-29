@@ -1,0 +1,288 @@
+{
+  "mode": "dry-run",
+  "total": 5013,
+  "groups": [
+    {
+      "workspaceId": "***61439e",
+      "knowledgeSpaceId": "***41994c",
+      "sourceId": "***a0b827",
+      "count": 1
+    },
+    {
+      "workspaceId": "***61439e",
+      "knowledgeSpaceId": "***41994c",
+      "sourceId": "***239299",
+      "count": 1
+    },
+    {
+      "workspaceId": "***61439e",
+      "knowledgeSpaceId": "***41994c",
+      "sourceId": "***a65664",
+      "count": 1
+    },
+    {
+      "workspaceId": "***261118",
+      "knowledgeSpaceId": "***4d923a",
+      "sourceId": "***f6d091",
+      "count": 3
+    },
+    {
+      "workspaceId": "***76EB69",
+      "knowledgeSpaceId": "***5664bf",
+      "sourceId": "***d2ac9e",
+      "count": 20
+    },
+    {
+      "workspaceId": "***6C7328",
+      "knowledgeSpaceId": "***1a1af1",
+      "sourceId": "***aff026",
+      "count": 20
+    },
+    {
+      "workspaceId": "***6C7328",
+      "knowledgeSpaceId": "***1a1af1",
+      "sourceId": "***864d27",
+      "count": 4
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***ebb4c8",
+      "sourceId": "***77d420",
+      "count": 7
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***4daea7",
+      "sourceId": "***75ba77",
+      "count": 7
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***4db13a",
+      "sourceId": "***763fa3",
+      "count": 7
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***0f223c",
+      "sourceId": "***f75dac",
+      "count": 3
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***0f223c",
+      "sourceId": "***72bfb9",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***0f223c",
+      "sourceId": "***4280dd",
+      "count": 7
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***0f223c",
+      "sourceId": "***72a4fd",
+      "count": 4628
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***0f223c",
+      "sourceId": "***6ceb24",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***280da4",
+      "sourceId": "***1efc6e",
+      "count": 5
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***280da4",
+      "sourceId": "***3fb587",
+      "count": 45
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***280da4",
+      "sourceId": "***d9ee40",
+      "count": 17
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***280da4",
+      "sourceId": "***c96012",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***280da4",
+      "sourceId": "***ef41b8",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***280da4",
+      "sourceId": "***3aa0e8",
+      "count": 4
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***280da4",
+      "sourceId": "***e71ae8",
+      "count": 5
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***280da4",
+      "sourceId": "***6c6868",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***f3d72e",
+      "sourceId": "***71cd66",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***f3d72e",
+      "sourceId": "***83a3a0",
+      "count": 2
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***f3d72e",
+      "sourceId": "***0d6bc5",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***2274e9",
+      "sourceId": "***57922e",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***2331b9",
+      "sourceId": "***3ec2c4",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***2331b9",
+      "sourceId": "***fb3d18",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***2331b9",
+      "sourceId": "***c01210",
+      "count": 4
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***2331b9",
+      "sourceId": "***06285d",
+      "count": 23
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***014b43",
+      "sourceId": "***abcb05",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***014b43",
+      "sourceId": "***754f30",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***014b43",
+      "sourceId": "***ba9385",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***014b43",
+      "sourceId": "***4c4dfc",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***014b43",
+      "sourceId": "***8fa2c2",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***0c17f3",
+      "sourceId": "***ff4ca6",
+      "count": 1
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***c32e54",
+      "sourceId": "***f93f6f",
+      "count": 20
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***c32e54",
+      "sourceId": "***e6718b",
+      "count": 2
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***c32e54",
+      "sourceId": "***20580c",
+      "count": 4
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***c32e54",
+      "sourceId": "***0e9da5",
+      "count": 19
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***7dd596",
+      "sourceId": "***fc0104",
+      "count": 2
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***2a14f4",
+      "sourceId": "***8e0627",
+      "count": 37
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***2a14f4",
+      "sourceId": "***36e296",
+      "count": 15
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***2a14f4",
+      "sourceId": "***2a78df",
+      "count": 20
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***4db8a8",
+      "sourceId": "***844f30",
+      "count": 60
+    },
+    {
+      "workspaceId": "***_local",
+      "knowledgeSpaceId": "***4db8a8",
+      "sourceId": "***721aa7",
+      "count": 4
+    }
+  ]
+}

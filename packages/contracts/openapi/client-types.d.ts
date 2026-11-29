@@ -69,6 +69,9 @@ export type OperationId =
   | 'API-SOURCE-RETRAIN'
   | 'API-SEGMENT-LIST'
   | 'API-SEGMENT-CREATE'
+  | 'API-SOURCE-TRAINING-DETAIL'
+  | 'API-SOURCE-TRAINING-ERRORS'
+  | 'API-SOURCE-TRAINING-RETRY'
   | 'API-SOURCE-BATCH'
   | 'API-TAG-APPLY'
   | 'API-SPACE-LIST'
@@ -115,6 +118,7 @@ export type OperationId =
   | 'API-SYNONYM-REBUILD'
   | 'API-TAG-LIST'
   | 'API-TAG-CREATE'
+  | 'API-SPACE-TRAINING-ERRORS'
   | 'API-SPACE-BATCH'
   | 'API-TAG-DELETE'
   | 'API-TAG-GET'
@@ -198,6 +202,9 @@ export type RuntimeOperationId =
   | 'API-SOURCE-RETRAIN'
   | 'API-SEGMENT-LIST'
   | 'API-SEGMENT-CREATE'
+  | 'API-SOURCE-TRAINING-DETAIL'
+  | 'API-SOURCE-TRAINING-ERRORS'
+  | 'API-SOURCE-TRAINING-RETRY'
   | 'API-SOURCE-BATCH'
   | 'API-TAG-APPLY'
   | 'API-SPACE-LIST'
@@ -244,6 +251,7 @@ export type RuntimeOperationId =
   | 'API-SYNONYM-REBUILD'
   | 'API-TAG-LIST'
   | 'API-TAG-CREATE'
+  | 'API-SPACE-TRAINING-ERRORS'
   | 'API-SPACE-BATCH'
   | 'API-TAG-DELETE'
   | 'API-TAG-GET'
@@ -401,6 +409,15 @@ export type SchemaName =
   | 'TagUpdate'
   | 'TagValuesUpdate'
   | 'TextinParseConfig'
+  | 'TrainingDetail'
+  | 'TrainingError'
+  | 'TrainingErrorGroup'
+  | 'TrainingErrorGroupList'
+  | 'TrainingErrorList'
+  | 'TrainingErrorSource'
+  | 'TrainingRetryRequest'
+  | 'TrainingRetryResult'
+  | 'TrainingStage'
   | 'UploadComplete'
   | 'UploadInit'
   | 'UploadPart'
@@ -552,6 +569,15 @@ export interface SchemaPropertyMap {
   "TagUpdate": "label" | "options" | "renames" | "required" | "status" | "version";
   "TagValuesUpdate": "options" | "version";
   "TextinParseConfig": "credentialProfileId" | "fallbackProvider" | "imageHandling" | "parseMode" | "provider" | "removeWatermark" | "timeoutMs";
+  "TrainingDetail": "sourceId" | "stages" | "totalErrors" | "trainedCount" | "trainingType";
+  "TrainingError": "chunkIndex" | "dataId" | "deletable" | "editable" | "error" | "id" | "sourceId" | "stage" | "status" | "version";
+  "TrainingErrorGroup": "errorCount" | "hasMoreItems" | "items" | "nextItemCursor" | "source";
+  "TrainingErrorGroupList": "items" | "pageInfo";
+  "TrainingErrorList": "items" | "pageInfo";
+  "TrainingErrorSource": "id" | "kind" | "name" | "processingStatus";
+  "TrainingRetryRequest": "errorIds";
+  "TrainingRetryResult": "code" | "failed" | "items" | "requested" | "succeeded";
+  "TrainingStage": "errorCount" | "mode" | "queuedCount" | "status" | "trainingCount";
   "UploadComplete": "parts";
   "UploadInit": "knowledgeSpaceId" | "mimeType" | "name" | "purpose" | "sizeBytes";
   "UploadPart": never;
@@ -704,6 +730,15 @@ export interface RequiredSchemaPropertyMap {
   "TagUpdate": "version";
   "TagValuesUpdate": "options" | "version";
   "TextinParseConfig": "credentialProfileId" | "fallbackProvider" | "provider";
+  "TrainingDetail": "sourceId" | "stages" | "totalErrors" | "trainedCount" | "trainingType";
+  "TrainingError": "chunkIndex" | "dataId" | "deletable" | "editable" | "error" | "id" | "sourceId" | "stage" | "status" | "version";
+  "TrainingErrorGroup": "errorCount" | "hasMoreItems" | "items" | "nextItemCursor" | "source";
+  "TrainingErrorGroupList": "items" | "pageInfo";
+  "TrainingErrorList": "items" | "pageInfo";
+  "TrainingErrorSource": "id" | "kind" | "name" | "processingStatus";
+  "TrainingRetryRequest": never;
+  "TrainingRetryResult": "failed" | "items" | "requested" | "succeeded";
+  "TrainingStage": "errorCount" | "mode" | "queuedCount" | "status" | "trainingCount";
   "UploadComplete": "parts";
   "UploadInit": "knowledgeSpaceId" | "mimeType" | "name" | "sizeBytes";
   "UploadPart": never;
@@ -785,6 +820,9 @@ export interface RuntimeRouteMethodPathMap {
   'API-SOURCE-RETRAIN': 'POST /v1/knowledge/sources/{sourceId}/retrain';
   'API-SEGMENT-LIST': 'GET /v1/knowledge/sources/{sourceId}/segments';
   'API-SEGMENT-CREATE': 'POST /v1/knowledge/sources/{sourceId}/segments';
+  'API-SOURCE-TRAINING-DETAIL': 'GET /v1/knowledge/sources/{sourceId}/training-detail';
+  'API-SOURCE-TRAINING-ERRORS': 'GET /v1/knowledge/sources/{sourceId}/training-errors';
+  'API-SOURCE-TRAINING-RETRY': 'POST /v1/knowledge/sources/{sourceId}/training-errors/retry';
   'API-SOURCE-BATCH': 'POST /v1/knowledge/sources/batch-actions';
   'API-TAG-APPLY': 'POST /v1/knowledge/sources/tag-assignments';
   'API-SPACE-LIST': 'GET /v1/knowledge/spaces';
@@ -831,6 +869,7 @@ export interface RuntimeRouteMethodPathMap {
   'API-SYNONYM-REBUILD': 'POST /v1/knowledge/spaces/{spaceId}/synonyms/rebuild';
   'API-TAG-LIST': 'GET /v1/knowledge/spaces/{spaceId}/tags';
   'API-TAG-CREATE': 'POST /v1/knowledge/spaces/{spaceId}/tags';
+  'API-SPACE-TRAINING-ERRORS': 'GET /v1/knowledge/spaces/{spaceId}/training-errors';
   'API-SPACE-BATCH': 'POST /v1/knowledge/spaces/batch-actions';
   'API-TAG-DELETE': 'DELETE /v1/knowledge/tags/{tagId}';
   'API-TAG-GET': 'GET /v1/knowledge/tags/{tagId}';

@@ -1,0 +1,46 @@
+{
+  "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=collectionCard",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "document": {
+    "width": 1440,
+    "height": 1000,
+    "clientWidth": 1440,
+    "clientHeight": 900
+  },
+  "layout": {
+    "importPage": null,
+    "importBody": null,
+    "importMain": null,
+    "preview": null,
+    "retrainHeader": null,
+    "modal": {
+      "x": 325,
+      "y": 290,
+      "width": 791,
+      "height": 319,
+      "padding": "0px",
+      "margin": "288.5px 320px",
+      "gap": "normal",
+      "borderRadius": "10px",
+      "maxWidth": "800px",
+      "overflowY": "hidden"
+    },
+    "tagActions": null,
+    "infoPanel": {
+      "x": 1123,
+      "y": 187,
+      "width": 280,
+      "height": 772,
+      "padding": "18px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "8px",
+      "maxWidth": "none",
+      "overflowY": "visible"
+    }
+  },
+  "bodyText": "跳到主要内容 知 知识库 知识库 KB 我的知识库 六项交互一致性验收-4A75388759 六项交互一致性验收-4A75388759 仅包含合成验收数据和受控失败任务 工作区可见 数据集 搜索测试 全部文件 0 个目录 · 3 个文件 训练异常列表 标签管理 新建 / 导入 目录优先排序 全部标签 批量管理 名称 处理模式 数据量 创建/更新时间 状态 启用 操作 六项验收-4A75388759.md 通用文本 4 2026/11/27 20:57:27 2026/11/27 20:57:30 已就绪 预览 ··· 受控复合索引任务-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 排队中 预览 ··· 受控训练异常-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 训练异常 预览 ··· 六项交互一致性验收-4A75388759 通用知识库 仅包含合成验收数据和受控失败任务 基本信息 知识库 ID 6b097e36ebf3ef5d024997fd 创建者 mem_kb_six_audit_4A75388759 访问模式 工作区可见 更新时间 2026/11/27 20:57 模型配置 索引模型 Mock embedding 768 文本理解模型 Mock general LLM 图片理解模型 不设置 定时同步 开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。 协作者 创 知识库创建者 知识库创建者与已授权成员 训练异常列表 按来源查看失败分块和可执行操作 1. 受控训练异常-4A75388759.md 1 条异常 分块号 训练状态 报错信息 操作 - 内容解析中 不支持该内容类型或提供方能力。 关闭 全部重试"
+}

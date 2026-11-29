@@ -1,0 +1,590 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/model-bindings",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/uploads",
+    "status": 201,
+    "requestBody": "{\"knowledgeSpaceId\":\"6b0c1611845b3c408ac645c6\",\"name\":\"五项交互验收-9B03645BEC.md\",\"mimeType\":\"text/markdown\",\"sizeBytes\":2617,\"purpose\":\"source\"}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/uploads/deab2451137776f58c6b63b6/presign",
+    "status": 200,
+    "requestBody": "{\"partNumbers\":[1]}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/uploads/deab2451137776f58c6b63b6/complete",
+    "status": 200,
+    "requestBody": "{\"parts\":[{\"partNumber\":1,\"etag\":\"cf0d9e3d5c2500a6d36d9488985f6949\"}]}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/imports/files",
+    "status": 200,
+    "requestBody": "{\"uploadIds\":[\"deab2451137776f58c6b63b6\"],\"directoryId\":null,\"parseProvider\":\"liteparse\",\"parseConfig\":{\"customPdfParse\":true},\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100},\"dryRun\":true}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/imports/files",
+    "status": 202,
+    "requestBody": "{\"uploadIds\":[\"deab2451137776f58c6b63b6\"],\"directoryId\":null,\"parseProvider\":\"liteparse\",\"parseConfig\":{\"customPdfParse\":true},\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100}}"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/model-bindings",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/imports/url",
+    "status": 200,
+    "requestBody": "{\"url\":\"https://doc.fastgpt.cn/\",\"selector\":\"body\",\"directoryId\":null,\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100},\"dryRun\":true}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/imports/url",
+    "status": 202,
+    "requestBody": "{\"url\":\"https://doc.fastgpt.cn/\",\"selector\":\"body\",\"directoryId\":null,\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100},\"dryRun\":false}"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/model-bindings",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/sources/77ae2d9fd09fdba4fd55724b",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/sources/77ae2d9fd09fdba4fd55724b/retrain",
+    "status": 200,
+    "requestBody": "{\"version\":25,\"dryRun\":true,\"parseProvider\":\"liteparse\",\"parseConfig\":{\"customPdfParse\":true},\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100}}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/sources/77ae2d9fd09fdba4fd55724b/retrain",
+    "status": 202,
+    "requestBody": "{\"version\":25,\"dryRun\":false,\"parseProvider\":\"liteparse\",\"parseConfig\":{\"customPdfParse\":true},\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100}}"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs/6b0c16cb845b3c408ac6510a",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/sources/6070305dfe3b563a9cdf758b/segments",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/sources/6070305dfe3b563a9cdf758b",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/model-bindings",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/model-bindings",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/search/semantic",
+    "status": 200,
+    "requestBody": "{\"knowledgeSpaceId\":\"6b0c1611845b3c408ac645c6\",\"query\":\"3.4 场景优先级\",\"tokenBudget\":5000,\"similarity\":0,\"embeddingWeight\":0.5,\"usingRerank\":false,\"queryOptimizationEnabled\":false,\"searchMode\":\"semantic\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/sources/7f0c7761e4a288412900b1b5",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/tags",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/directories",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/model-bindings",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "status": 200,
+    "requestBody": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b0c1611845b3c408ac645c6/sources",
+    "status": 200,
+    "requestBody": null
+  }
+]

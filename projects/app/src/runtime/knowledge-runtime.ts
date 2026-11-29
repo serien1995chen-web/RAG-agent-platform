@@ -107,6 +107,8 @@ import {
   KnowledgeScopedAuthAdapter,
   KnowledgeSharedUsageAdapter,
   KnowledgeTagRepository,
+  KnowledgeTrainingApplication,
+  KnowledgeTrainingStatusRepository,
   S10ApiKeyRepository,
   S10OperationsRepository,
   S10ObjectInventoryAdapter,
@@ -147,6 +149,7 @@ import {
 } from '@kb/parse';
 import { Queue } from 'bullmq';
 import { ObjectStoreArchiveSafetyAdapter } from './archive-safety.adapter';
+import { resolveSourceParseDescriptor } from './source-parse-descriptor';
 import type {
   KnowledgeApiRuntime,
   KnowledgeAuthSubject,
@@ -620,23 +623,23 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
         contentHash: `sha256:${createHash('sha256').update(result.markdown).digest('hex')}`,
       };
     }
-    const extension = source.name.includes('.')
-      ? source.name.split('.').at(-1)!.toLowerCase()
-      : 'txt';
+    const descriptor = resolveSourceParseDescriptor(source);
     const request = {
       workspaceId: context.workspaceId,
       knowledgeSpaceId: objectRef.knowledgeSpaceId,
       sourceId: source.id,
       fileRef: source.blobRefId,
-      extension,
+      extension: descriptor.extension,
       mimeType: source.mimeType,
       timeoutMs: 600_000,
       requestId: context.requestId,
       traceId: context.traceId,
+      ...(descriptor.selector !== undefined ? { selector: descriptor.selector } : {}),
+      ...(descriptor.baseUrl !== undefined ? { baseUrl: descriptor.baseUrl } : {}),
     };
     const previewRequest = { ...request, bytes };
     const result =
-      source.mimeType === 'application/pdf' || extension === 'pdf'
+      source.mimeType === 'application/pdf' || descriptor.extension === 'pdf'
         ? await parseWithLiteParse({ request, bytes, mimeType: source.mimeType })
         : await createDefaultDocumentParser().parse(previewRequest);
     return {
@@ -858,32 +861,26 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
             providerUsage: result.usage,
           };
         }
-        const urlSelector =
-          typeof input.metadata?.selector === 'string' ? input.metadata.selector : undefined;
-        const urlBase =
-          typeof input.metadata?.originalUrl === 'string' ? input.metadata.originalUrl : undefined;
-        const extension =
-          urlBase !== undefined
-            ? input.mimeType === 'text/plain'
-              ? 'txt'
-              : 'html'
-            : input.fileName.includes('.')
-              ? input.fileName.split('.').at(-1)!.toLowerCase()
-              : 'txt';
+        const descriptor = resolveSourceParseDescriptor({
+          kind: input.metadata?.sourceKind,
+          name: input.fileName,
+          mimeType: input.mimeType,
+          metadata: input.metadata,
+        });
         const request = {
           workspaceId: context.workspaceId,
           knowledgeSpaceId: input.knowledgeSpaceId,
           sourceId: input.sourceId,
           fileRef: input.blobRefId,
-          extension,
+          extension: descriptor.extension,
           mimeType: input.mimeType,
           timeoutMs: 600_000,
           requestId: context.requestId,
           traceId: context.traceId,
-          ...(urlSelector !== undefined ? { selector: urlSelector } : {}),
-          ...(urlBase !== undefined ? { baseUrl: urlBase } : {}),
+          ...(descriptor.selector !== undefined ? { selector: descriptor.selector } : {}),
+          ...(descriptor.baseUrl !== undefined ? { baseUrl: descriptor.baseUrl } : {}),
         };
-        if (input.mimeType === 'application/pdf' || extension === 'pdf') {
+        if (input.mimeType === 'application/pdf' || descriptor.extension === 'pdf') {
           return parseWithLiteParse({ request, bytes, mimeType: input.mimeType });
         }
         const parseRequest = { ...request, bytes };
@@ -1099,6 +1096,13 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
     audits,
   );
   const jobs = new KnowledgeArchiveRepository(mongo);
+  const training = new KnowledgeTrainingApplication({
+    projection: new KnowledgeTrainingStatusRepository(mongo),
+    catalog,
+    access,
+    jobs,
+    segments: segmentIndexes,
+  });
   const references = new KnowledgeReferenceRepository(mongo);
   const sourceFiles = new SourceFileApplication(
     catalog,
@@ -1535,6 +1539,7 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
     s09Operations,
     s10Operations,
     quotaGate,
+    training,
   );
   const queues = new Map(
     KNOWLEDGE_QUEUE_NAMES.map((name) => [

@@ -219,7 +219,7 @@ export class KnowledgeSegmentIndexRepository {
     if (input.segmentType === 'qa' && !providedAnswer) {
       throw validation(context, { field: 'answer', reason: 'required', segmentType: 'qa' });
     }
-    const answer = input.segmentType === 'chunk' && !providedAnswer ? question : providedAnswer;
+    const answer = input.segmentType === 'chunk' ? '' : providedAnswer;
     const session = await this.connection.startSession();
     try {
       let result:

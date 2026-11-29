@@ -1,0 +1,71 @@
+{
+  "url": "http://127.0.0.1:33879/dataset/detail?datasetId=6b0c1611845b3c408ac645c6&currentTab=import&source=url",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "document": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "scrollHeight": 900,
+    "clientHeight": 900
+  },
+  "layout": {
+    "main": {
+      "x": 64,
+      "y": 0,
+      "width": 1376,
+      "height": 900,
+      "padding": "16px 16px 16px 12px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "0px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "maxWidth": "none",
+      "maxHeight": "none",
+      "overflowX": "visible",
+      "overflowY": "visible"
+    },
+    "detailLayout": null,
+    "detailPanel": null,
+    "searchToolbar": null,
+    "searchToolbarBreadcrumbs": null,
+    "searchToolbarTabs": null,
+    "searchPageHeaderCount": 0,
+    "searchPage": null,
+    "searchInputPane": null,
+    "searchResultsPane": null,
+    "searchResultsList": null,
+    "dataEditor": null,
+    "modal": null,
+    "importPage": {
+      "x": 76,
+      "y": 16,
+      "width": 1348,
+      "height": 868,
+      "padding": "20px 36px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "16px",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "fontWeight": "400",
+      "maxWidth": "none",
+      "maxHeight": "none",
+      "overflowX": "hidden",
+      "overflowY": "hidden"
+    },
+    "importPreview": null,
+    "modalBody": null
+  },
+  "headings": [],
+  "answerCards": 0,
+  "buttons": [
+    "上一步",
+    "共 1 个文件 | 开始上传"
+  ],
+  "labels": [],
+  "text": "跳到主要内容 知 知识库 知识库 KB 上一步 输入链接 参数设置 数据预览 4 确认上传 来源名 状态 操作 https://doc.fastgpt.cn/ 等待中 共 1 个文件 | 开始上传"
+}

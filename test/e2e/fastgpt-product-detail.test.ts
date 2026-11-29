@@ -285,7 +285,8 @@ describe('FastGPT product module 2 detail and collection', () => {
     const dialogBox = await tagDialog.boundingBox();
     expect(dialogBox?.width ?? 0).toBeGreaterThan(700);
     await playwrightExpect(tagDialog.locator('.kb2-tag-table__row')).toHaveCount(1);
-    await tagDialog.getByLabel('标签名称').selectOption(tagId);
+    await tagDialog.getByRole('combobox', { name: '标签名称' }).click();
+    await page.getByRole('menuitem', { name: '部门', exact: true }).click();
     await tagDialog.getByLabel('部门值').fill('support');
     await tagDialog.getByRole('button', { name: '添加标签' }).click();
     await playwrightExpect(tagDialog.locator('.kb2-tag-table__row')).toHaveCount(2);
@@ -313,9 +314,9 @@ describe('FastGPT product module 2 detail and collection', () => {
         }),
       });
     });
-    await tagDialog.getByRole('button', { name: '保存', exact: true }).click();
+    await tagDialog.getByRole('button', { name: '确认', exact: true }).click();
     await playwrightExpect(tagDialog.getByText(/数据已被其他操作更新/)).toBeVisible();
-    await tagDialog.getByRole('button', { name: '保存', exact: true }).click();
+    await tagDialog.getByRole('button', { name: '确认', exact: true }).click();
     await playwrightExpect(tagDialog).toHaveCount(0);
     await page.unroute('**/v1/knowledge/sources/tag-assignments');
     const taggedAfterSave = await api<{

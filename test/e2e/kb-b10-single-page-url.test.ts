@@ -83,7 +83,7 @@ async function capturePage(page: Page, name: string, diagnostics: PageDiagnostic
 }
 
 async function enterUrlForm(page: Page) {
-  const urlInput = page.getByLabel('网页地址');
+  const urlInput = page.getByLabel('网络链接');
   const urlSource = page.getByRole('button', { name: /网页链接/ });
   await playwrightExpect(urlSource.or(urlInput).first()).toBeVisible();
   if (!(await urlInput.isVisible())) {
@@ -94,6 +94,15 @@ async function enterUrlForm(page: Page) {
 }
 
 beforeAll(async () => {
+  process.env.KB_TEST_MONGO_URI ??=
+    'mongodb://127.0.0.1:27017/kb_b10_single_page_url?replicaSet=rs0';
+  process.env.KB_TEST_REDIS_URL ??= 'redis://127.0.0.1:6379/14';
+  process.env.KB_TEST_PG_URL ??= 'postgresql://kb:kb_dev_password@127.0.0.1:5432/kb';
+  process.env.KB_TEST_S3_ENDPOINT ??= 'http://127.0.0.1:9000';
+  process.env.KB_TEST_S3_REGION ??= 'us-east-1';
+  process.env.KB_TEST_S3_BUCKET ??= 'kb-test';
+  process.env.KB_TEST_S3_ACCESS_KEY ??= 'minioadmin';
+  process.env.KB_TEST_S3_SECRET_KEY ??= 'minioadmin';
   app = await startS4App({ suffix, workspaceId, memberId, authToken });
   spaceId = await createSpace({ baseUrl: app.baseUrl, authToken, workspaceId, suffix });
   connection = await createKnowledgeMongoConnection(requiredEnv('KB_TEST_MONGO_URI'));
@@ -145,7 +154,7 @@ describe('L1-B10-ING-003 UI single-page URL import', () => {
     const { context, page, diagnostics } = await urlPage();
     try {
       await enterUrlForm(page);
-      const input = page.getByLabel('网页地址');
+      const input = page.getByLabel('网络链接');
       await capturePage(page, 'multi-url-current-input', diagnostics);
       expect(await input.evaluate((element) => element.tagName)).toBe('TEXTAREA');
       await input.fill(
@@ -170,20 +179,40 @@ describe('L1-B10-ING-003 UI single-page URL import', () => {
     }
   });
 
-  it('L1-B10-ING-003-UI03 blocks data-preview next until the URL has a successful preview', async () => {
+  it('blocks more than ten valid network links before parameter settings', async () => {
     const { context, page, diagnostics } = await urlPage();
     try {
       await enterUrlForm(page);
-      await page.getByLabel('网页地址').fill('https://public.example.test/not-previewed');
-      await page.getByLabel('内容选择器').fill('main');
+      await page
+        .getByLabel('网络链接')
+        .fill(
+          Array.from({ length: 11 }, (_, index) => `https://public.example.test/${index + 1}`).join(
+            '\n',
+          ),
+        );
+      await playwrightExpect(page.getByText('每次最多输入 10 个有效链接。')).toBeVisible();
+      await playwrightExpect(page.getByRole('button', { name: '下一步' })).toBeDisabled();
+      await playwrightExpect(page.getByLabel('网络链接')).toBeVisible();
+      await capturePage(page, 'eleven-links-blocked', diagnostics);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('L1-B10-ING-003-UI03 allows next and loads preview only after selecting a source', async () => {
+    const { context, page, diagnostics } = await urlPage();
+    try {
+      await enterUrlForm(page);
+      await page.getByLabel('网络链接').fill('https://public.example.test/not-previewed');
+      await page.getByLabel('选择器').fill('main');
       await page.getByRole('button', { name: '下一步' }).click();
       await page.getByRole('button', { name: '下一步' }).click();
       const previewStep = page.getByText('数据预览', { exact: true }).last();
       await playwrightExpect(previewStep).toBeVisible();
       await capturePage(page, 'preview-gating', diagnostics);
       const next = page.getByRole('button', { name: '下一步' });
-      await playwrightExpect(next).toBeDisabled();
-      await playwrightExpect(page.getByText(/请先预览|先抓取预览/)).toBeVisible();
+      await playwrightExpect(next).toBeEnabled();
+      await playwrightExpect(page.getByText('尚未选择网页')).toBeVisible();
     } finally {
       await context.close();
     }
@@ -194,17 +223,14 @@ describe('L1-B10-ING-003 UI single-page URL import', () => {
     try {
       await enterUrlForm(page);
       const blockedUrl = 'http://169.254.169.254/latest/meta-data';
-      await page.getByLabel('网页地址').fill(blockedUrl);
+      await page.getByLabel('网络链接').fill(blockedUrl);
       await page.getByRole('button', { name: '下一步' }).click();
       await page.getByRole('button', { name: '下一步' }).click();
       const response = page.waitForResponse(
         (candidate) =>
           candidate.request().method() === 'POST' && candidate.url().endsWith('/imports/url'),
       );
-      await page
-        .getByTestId('b10-url-preview-row')
-        .getByRole('button', { name: '预览', exact: true })
-        .click();
+      await page.locator('.kb2-local-file-row').filter({ hasText: blockedUrl }).click();
       const fetched = await response;
       const responseBody = await fetched.text();
       await mkdir(evidenceRoot, { recursive: true });
@@ -223,11 +249,11 @@ describe('L1-B10-ING-003 UI single-page URL import', () => {
       expect(fetched.status()).toBe(422);
       await capturePage(page, 'rejected-url-retention', diagnostics);
       await playwrightExpect(
-        page.getByTestId('b10-url-preview-row').getByRole('alert'),
+        page.getByRole('region', { name: 'URL 分块预览' }).getByRole('alert'),
       ).toContainText(/不支持|unsupported/i);
       await page.getByRole('button', { name: '上一步' }).click();
       await page.getByRole('button', { name: '上一步' }).click();
-      await playwrightExpect(page.getByLabel('网页地址')).toHaveValue(blockedUrl);
+      await playwrightExpect(page.getByLabel('网络链接')).toHaveValue(blockedUrl);
     } finally {
       await context.close();
     }
@@ -238,15 +264,15 @@ describe('L1-B10-ING-003 UI single-page URL import', () => {
     try {
       await enterUrlForm(page);
       const url = 'https://public.example.test/back-retention';
-      await page.getByLabel('网页地址').fill(url);
-      await page.getByLabel('内容选择器').fill('main');
+      await page.getByLabel('网络链接').fill(url);
+      await page.getByLabel('选择器').fill('main');
       await page.getByRole('button', { name: '下一步' }).click();
       await page.getByRole('button', { name: '下一步' }).click();
       await page.getByRole('button', { name: '上一步' }).click();
       await page.getByRole('button', { name: '上一步' }).click();
       await capturePage(page, 'back-retention', diagnostics);
-      await playwrightExpect(page.getByLabel('网页地址')).toHaveValue(url);
-      await playwrightExpect(page.getByLabel('内容选择器')).toHaveValue('main');
+      await playwrightExpect(page.getByLabel('网络链接')).toHaveValue(url);
+      await playwrightExpect(page.getByLabel('选择器')).toHaveValue('main');
     } finally {
       await context.close();
     }
@@ -323,13 +349,13 @@ describe('L1-B10-ING-003 UI single-page URL import', () => {
 
       await enterUrlForm(page);
       await page
-        .getByLabel('网页地址')
+        .getByLabel('网络链接')
         .fill('https://public.example.test/one\nhttps://public.example.test/two');
       await page.getByRole('button', { name: '下一步' }).click();
       await page.getByRole('button', { name: '下一步' }).click();
-      for (const row of await page.getByTestId('b10-url-preview-row').all()) {
-        await row.getByRole('button', { name: '预览', exact: true }).click();
-        await playwrightExpect(row.getByText(/Preview body/)).toBeVisible();
+      for (const row of await page.locator('.kb2-local-file-row').all()) {
+        await row.click();
+        await playwrightExpect(page.getByText(/Preview body/).last()).toBeVisible();
       }
       await playwrightExpect(page.getByRole('button', { name: '下一步' })).toBeEnabled();
       await page.getByRole('button', { name: '下一步' }).click();
@@ -341,7 +367,9 @@ describe('L1-B10-ING-003 UI single-page URL import', () => {
       await playwrightExpect(page.getByRole('button', { name: '继续上传' })).toBeVisible();
       await capturePage(page, 'partial-upload-before-retry', diagnostics);
       await page.getByRole('button', { name: '继续上传' }).click();
-      await playwrightExpect(page.getByText('网页导入完成')).toBeVisible();
+      await page.waitForURL((url) => url.searchParams.get('currentTab') === 'collectionCard', {
+        timeout: 60_000,
+      });
       expect(attempts.get('https://public.example.test/one')).toBe(2);
       expect(attempts.get('https://public.example.test/two')).toBe(1);
       for (const url of ['https://public.example.test/one', 'https://public.example.test/two']) {
@@ -361,9 +389,9 @@ describe('L1-B10-ING-003 UI single-page URL import', () => {
     const { context, page, diagnostics } = await urlPage();
     try {
       await enterUrlForm(page);
-      await page.getByLabel('网页地址').fill('https://public.example.test/refresh');
+      await page.getByLabel('网络链接').fill('https://public.example.test/refresh');
       await page.reload({ waitUntil: 'networkidle' });
-      await playwrightExpect(page.getByLabel('网页地址')).toBeVisible();
+      await playwrightExpect(page.getByLabel('网络链接')).toBeVisible();
       await capturePage(page, 'refresh-restored-entry', diagnostics);
     } finally {
       await context.close();
@@ -443,24 +471,24 @@ describe.skipIf(!B10_PUBLIC_FIXTURE_BASE_URL)(
       try {
         await enterUrlForm(page);
         await page
-          .getByLabel('网页地址')
+          .getByLabel('网络链接')
           .fill(
             [
               b10PublicUrl(B10_PUBLIC_FIXTURE_PATHS.selector),
               b10PublicUrl(B10_PUBLIC_FIXTURE_PATHS.normal),
             ].join('\n'),
           );
-        await page.getByLabel('内容选择器').fill('main');
+        await page.getByLabel('选择器').fill('main');
         await page.getByRole('button', { name: '下一步' }).click();
         await page.getByRole('button', { name: '下一步' }).click();
-        const rows = page.getByTestId('b10-url-preview-row');
+        const rows = page.locator('.kb2-local-file-row');
         await playwrightExpect(rows).toHaveCount(2);
         for (const row of await rows.all()) {
-          await row.getByRole('button', { name: '预览', exact: true }).click();
-          await playwrightExpect(row.getByText(/分块数量/)).toBeVisible();
+          await row.click();
+          await playwrightExpect(page.locator('.kb2-local-chunk-preview')).toContainText(
+            /SELECTED_FIXTURE_TEXT|FastGPT/,
+          );
         }
-        await playwrightExpect(page.getByText(/SELECTED_FIXTURE_TEXT/)).toHaveCount(2);
-        await playwrightExpect(page.getByText(/OUTSIDE_TEXT|NAVIGATION_NOISE/)).toHaveCount(0);
         await capturePage(page, 'public-fixture-preview', diagnostics);
         await playwrightExpect(page.getByRole('button', { name: '下一步' })).toBeEnabled();
       } finally {

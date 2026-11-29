@@ -64,9 +64,9 @@ import {
   normalizeDetailTab,
   processingModelLabel,
   sourceStatusView,
-  tagValuesForSource,
   type DetailTab,
 } from './dataset-detail-state';
+import { TagNameCombobox } from './tag-name-combobox';
 import { ProductAppShell } from './shell';
 import type {
   Acl,
@@ -82,6 +82,10 @@ import type {
   Tag,
 } from './types';
 import { jobActionsFor, type S6JobAction } from '../components/s6-jobs-panel';
+import {
+  TrainingDialog as TrainingDialogPanel,
+  TrainingErrorDialog as TrainingErrorDialogPanel,
+} from './training-panels';
 import {
   ProductButton,
   ProductCheckbox,
@@ -888,24 +892,49 @@ export function DatasetDetailPage(props: {
     currentSources.every((source) => selectedSourceIds.includes(source.id));
   const batchDeleteConfirmation =
     selectedSources.length === 1 ? (selectedSources[0]?.name ?? '') : '确认删除';
+  const knowledgeViewTabs = (
+    <div className="kb2-detail-tabs" role="tablist" aria-label="知识库页面">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === 'collectionCard'}
+        onClick={() => changeTab('collectionCard')}
+      >
+        数据集
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab === 'test'}
+        onClick={() => changeTab('test')}
+      >
+        搜索测试
+      </button>
+    </div>
+  );
 
   return (
     <ProductAppShell active="knowledge" title={space?.name ?? '知识库'}>
-      <ProductPage className="kb2-detail-page">
-        <ProductPageHeader
-          breadcrumbs={
-            <DatasetBreadcrumb
-              datasetName={space?.name ?? '知识库'}
-              directoryPath={currentPath}
-              onRoot={() => navigate({ datasetId, currentTab: 'collectionCard' }, true)}
-              onDirectory={(directory) =>
-                navigate({ datasetId, currentTab: 'collectionCard', parentId: directory.id }, true)
-              }
-            />
-          }
-          title={space?.name ?? '知识库详情'}
-          description={space?.description || '这个知识库还没有介绍。'}
-        />
+      <ProductPage className={`kb2-detail-page${tab === 'test' ? ' kb2-detail-page--test' : ''}`}>
+        {tab !== 'test' ? (
+          <ProductPageHeader
+            breadcrumbs={
+              <DatasetBreadcrumb
+                datasetName={space?.name ?? '知识库'}
+                directoryPath={currentPath}
+                onRoot={() => navigate({ datasetId, currentTab: 'collectionCard' }, true)}
+                onDirectory={(directory) =>
+                  navigate(
+                    { datasetId, currentTab: 'collectionCard', parentId: directory.id },
+                    true,
+                  )
+                }
+              />
+            }
+            title={space?.name ?? '知识库详情'}
+            description={space?.description || '这个知识库还没有介绍。'}
+          />
+        ) : null}
 
         <ProductError
           error={
@@ -925,46 +954,41 @@ export function DatasetDetailPage(props: {
           }}
         />
 
-        <div className="kb2-detail-nav" role="navigation" aria-label="知识库视图">
-          <div className="kb2-detail-nav__path">
-            <ProductTypeIcon kind={productTypeOf(space?.iconKey).kind} />
-            <span>{space?.accessMode === 'restricted' ? '受限访问' : '工作区可见'}</span>
+        {tab !== 'test' ? (
+          <div className="kb2-detail-nav" role="navigation" aria-label="知识库视图">
+            <div className="kb2-detail-nav__path">
+              <ProductTypeIcon kind={productTypeOf(space?.iconKey).kind} />
+              <span>{space?.accessMode === 'restricted' ? '受限访问' : '工作区可见'}</span>
+            </div>
+            {knowledgeViewTabs}
           </div>
-          <div className="kb2-detail-tabs" role="tablist" aria-label="知识库页面">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'collectionCard'}
-              onClick={() => changeTab('collectionCard')}
-            >
-              数据集
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'test'}
-              onClick={() => changeTab('test')}
-            >
-              搜索测试
-            </button>
-          </div>
-        </div>
+        ) : null}
 
         {tab === 'test' ? (
-          <div className="kb2-detail-layout">
-            <section className="kb2-detail-panel">
-              <SearchWorkspace
-                datasetId={datasetId}
-                datasetName={space?.name ?? '知识库'}
-                onOpenSegment={(sourceId) =>
-                  navigate({
-                    datasetId,
-                    currentTab: 'dataCard',
-                    collectionId: sourceId,
-                  })
-                }
-              />
-            </section>
+          <div className="kb2-detail-layout kb2-detail-layout--test">
+            <div className="kb2-detail-test-main">
+              <div className="kb2-detail-toolbar">
+                <div className="kb2-breadcrumbs kb2-detail-toolbar__breadcrumbs">
+                  <DatasetBreadcrumb
+                    rootLabel="根目录"
+                    datasetName={space?.name ?? '知识库'}
+                    directoryPath={currentPath}
+                    onRoot={() => navigate({ datasetId, currentTab: 'collectionCard' }, true)}
+                    onDirectory={(directory) =>
+                      navigate(
+                        { datasetId, currentTab: 'collectionCard', parentId: directory.id },
+                        true,
+                      )
+                    }
+                  />
+                </div>
+                {knowledgeViewTabs}
+                <span aria-hidden="true" />
+              </div>
+              <section className="kb2-detail-panel">
+                <SearchWorkspace datasetId={datasetId} datasetName={space?.name ?? '知识库'} />
+              </section>
+            </div>
             <DatasetInfoPanel
               space={space}
               bindings={bindings}
@@ -1895,34 +1919,61 @@ export function DatasetDetailPage(props: {
       <ProductModal
         open={Boolean(tagAssignmentTarget)}
         title="标签设置"
-        description={tagAssignmentTarget?.name}
         size="xl"
-        width="min(800px, calc(100vw - 24px))"
+        width="800px"
+        bodyClassName="kb2-tag-assignment-body"
         onClose={() => !tagAssignmentBusy && setTagAssignmentTarget(null)}
         footer={
-          <>
+          <div className="kb2-tag-assignment-footer">
             <ProductButton
-              onClick={() => setTagAssignmentTarget(null)}
-              disabled={tagAssignmentBusy}
-            >
-              取消
-            </ProductButton>
-            <ProductButton
-              tone="primary"
-              busy={tagAssignmentBusy}
+              size="sm"
               disabled={
                 tagAssignmentBusy ||
-                tagAssignmentRows.length === 0 ||
-                tagAssignmentRows.some(
-                  (row) =>
-                    !row.tagId || !row.value.trim() || !tags.some((tag) => tag.id === row.tagId),
-                )
+                tags.length === 0 ||
+                tagAssignmentRows.length >= tags.length ||
+                tagAssignmentRows.some((row) => !row.tagId || !row.value.trim())
               }
-              onClick={() => void assignSourceTag()}
+              onClick={() => {
+                const used = new Set(tagAssignmentRows.map((row) => row.tagId));
+                const next = tags.find((tag) => tag.status === 'active' && !used.has(tag.id));
+                setTagAssignmentRows((current) => [
+                  ...current,
+                  {
+                    id: globalThis.crypto.randomUUID(),
+                    tagId: next?.id ?? '',
+                    value: '',
+                    existing: false,
+                  },
+                ]);
+              }}
             >
-              保存
+              <AddIcon boxSize={3.5} />
+              添加标签
             </ProductButton>
-          </>
+            <div className="kb2-tag-assignment-footer__primary">
+              <ProductButton
+                onClick={() => setTagAssignmentTarget(null)}
+                disabled={tagAssignmentBusy}
+              >
+                关闭
+              </ProductButton>
+              <ProductButton
+                tone="primary"
+                busy={tagAssignmentBusy}
+                disabled={
+                  tagAssignmentBusy ||
+                  tagAssignmentRows.length === 0 ||
+                  tagAssignmentRows.some(
+                    (row) =>
+                      !row.tagId || !row.value.trim() || !tags.some((tag) => tag.id === row.tagId),
+                  )
+                }
+                onClick={() => void assignSourceTag()}
+              >
+                确认
+              </ProductButton>
+            </div>
+          </div>
         }
       >
         <div className="kb2-tag-table kb2-source-tag-table">
@@ -1951,27 +2002,20 @@ export function DatasetDetailPage(props: {
               return (
                 <div className="kb2-tag-table__row" role="row" key={row.id}>
                   <span className="kb2-tag-table__name">
-                    <ProductSelect
-                      aria-label="标签名称"
+                    <TagNameCombobox
                       value={row.tagId}
-                      onChange={(event) => {
-                        const tagId = event.target.value;
+                      options={tags.filter(
+                        (tag) => tag.status === 'active' && !usedByOtherRows.has(tag.id),
+                      )}
+                      onChange={(tagId) => {
                         setTagAssignmentRows((current) =>
                           current.map((item) =>
                             item.id === row.id ? { ...item, tagId, value: '' } : item,
                           ),
                         );
                       }}
-                    >
-                      <option value="">请选择标签</option>
-                      {tags
-                        .filter((tag) => tag.status === 'active' && !usedByOtherRows.has(tag.id))
-                        .map((tag) => (
-                          <option key={tag.id} value={tag.id}>
-                            {tag.label}
-                          </option>
-                        ))}
-                    </ProductSelect>
+                      onManage={() => setTagManagerOpen(true)}
+                    />
                   </span>
                   <span className="kb2-tag-table__attribute">
                     <ProductInput
@@ -2049,43 +2093,6 @@ export function DatasetDetailPage(props: {
             })
           )}
         </div>
-        <div className="kb2-tag-assignment-actions">
-          <ProductButton
-            size="sm"
-            disabled={
-              tags.length === 0 ||
-              tagAssignmentRows.length >= tags.length ||
-              tagAssignmentRows.some((row) => !row.tagId || !row.value.trim())
-            }
-            onClick={() => {
-              const used = new Set(tagAssignmentRows.map((row) => row.tagId));
-              const next = tags.find((tag) => tag.status === 'active' && !used.has(tag.id));
-              setTagAssignmentRows((current) => [
-                ...current,
-                {
-                  id: globalThis.crypto.randomUUID(),
-                  tagId: next?.id ?? '',
-                  value: '',
-                  existing: false,
-                },
-              ]);
-            }}
-          >
-            <AddIcon boxSize={3.5} />
-            添加标签
-          </ProductButton>
-          <ProductButton size="sm" onClick={() => setTagManagerOpen(true)}>
-            标签管理
-          </ProductButton>
-        </div>
-        {tagAssignmentTarget ? (
-          <div className="kb2-note">
-            当前标签：
-            {tagValuesForSource(tagAssignmentTarget, tags)
-              .map((tag) => `${tag.label}:${tag.value}`)
-              .join('；') || '无'}
-          </div>
-        ) : null}
         <ProductError error={tagAssignmentError} />
       </ProductModal>
 
@@ -2158,24 +2165,21 @@ export function DatasetDetailPage(props: {
         }}
       />
 
-      <TrainingDialog
+      <TrainingDialogPanel
+        open={Boolean(trainingSource)}
         source={trainingSource}
         job={trainingSource ? latestJobs.get(trainingSource.id) : undefined}
-        jobs={jobs}
-        isAdmin={space?.effectivePermission === 'owner' || space?.effectivePermission === 'manage'}
-        onClose={() => setTrainingSource(null)}
-        onRetried={() => void invalidateCollection()}
-      />
-      <TrainingErrorDialog
-        open={trainingErrorOpen}
+        space={space}
         sources={sources}
-        jobs={failedJobs}
+        onClose={() => setTrainingSource(null)}
+        onRefresh={() => void invalidateCollection()}
+      />
+      <TrainingErrorDialogPanel
+        open={trainingErrorOpen}
+        spaceId={datasetId}
+        sources={sources}
         onClose={() => setTrainingErrorOpen(false)}
         onRefresh={() => void invalidateCollection()}
-        onOpenSource={(source) => {
-          setTrainingErrorOpen(false);
-          setTrainingSource(source);
-        }}
       />
     </ProductAppShell>
   );
@@ -2269,6 +2273,7 @@ function SourcePreviewDialog(props: {
 }
 
 function DatasetBreadcrumb(props: {
+  rootLabel?: string;
   datasetName: string;
   directoryPath: Directory[];
   onRoot: () => void;
@@ -2277,7 +2282,7 @@ function DatasetBreadcrumb(props: {
   return (
     <>
       <button type="button" onClick={() => window.location.assign('/dataset/list')}>
-        我的知识库
+        {props.rootLabel ?? '我的知识库'}
       </button>
       <span className="kb2-breadcrumb-segment">
         <ChevronRightIcon boxSize={3} />
@@ -2532,16 +2537,13 @@ function DatasetInfoPanel(props: {
           ) : null}
         </div>
         <div className="kb2-info-group">
-          <div className="kb2-info-group__title">
-            <h3>定时同步</h3>
-            <span title="开启后，知识库内支持同步的数据源会按连接器配置自动同步。">?</span>
-          </div>
-          <label className="kb2-model-select-row">
-            <span>自动同步</span>
+          <label className="kb2-sync-row">
+            <h3 id="kb2-auto-sync-title">定时同步</h3>
             <input
               type="checkbox"
               role="switch"
               aria-label="定时同步"
+              aria-describedby="kb2-auto-sync-description"
               checked={Boolean(props.space?.autoSync)}
               disabled={!canManage || autoSyncBusy}
               onChange={(event) => {
@@ -2550,9 +2552,9 @@ function DatasetInfoPanel(props: {
               }}
             />
           </label>
-          <div className="kb2-table-muted">
-            开启后，同步型数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。
-          </div>
+          <span id="kb2-auto-sync-description" className="kb2-sr-only">
+            开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。
+          </span>
           <ProductError error={autoSyncError} />
         </div>
         {canManage ? (
@@ -3703,7 +3705,7 @@ function ResourcePermissionDialog(props: {
   );
 }
 
-function TrainingErrorDialog(props: {
+function _TrainingErrorDialog(props: {
   open: boolean;
   sources: Source[];
   jobs: Job[];
@@ -3880,7 +3882,7 @@ function trainingStageItems(source: Source, job?: Job) {
   }));
 }
 
-function TrainingDialog(props: {
+function _TrainingDialog(props: {
   source: Source | null;
   job?: Job;
   jobs: Job[];

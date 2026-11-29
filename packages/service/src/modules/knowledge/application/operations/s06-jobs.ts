@@ -235,7 +235,7 @@ function normalizeSegmentCreate(body: Record<string, unknown>, context: TenantCo
   if (segmentType === 'qa' && !answer) {
     throw validation(context, { field: 'answer', reason: 'required', segmentType });
   }
-  const storedAnswer = segmentType === 'chunk' && !answer ? question : answer;
+  const storedAnswer = segmentType === 'chunk' ? '' : answer;
   if (body.searchEnabled !== undefined && typeof body.searchEnabled !== 'boolean') {
     throw validation(context, { field: 'searchEnabled', reason: 'boolean_required' });
   }

@@ -4,7 +4,7 @@
   "info": {
     "title": "RAG-agent-platform Knowledge API",
     "version": "1.0.0",
-    "description": "Knowledge architecture contract: 98 paths, 127 operations and 149 schemas.",
+    "description": "Knowledge architecture contract: 102 paths, 131 operations and 158 schemas.",
     "license": {
       "name": "Proprietary",
       "identifier": "LicenseRef-Proprietary"
@@ -2718,6 +2718,119 @@
         }
       }
     },
+    "/v1/knowledge/spaces/{spaceId}/training-errors": {
+      "get": {
+        "operationId": "API-SPACE-TRAINING-ERRORS",
+        "summary": "按 Source 分组列出知识库训练异常",
+        "tags": [
+          "Source"
+        ],
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "训练异常分组",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingErrorGroupList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      }
+    },
     "/v1/knowledge/sources/{sourceId}": {
       "get": {
         "operationId": "API-SOURCE-GET",
@@ -3996,6 +4109,361 @@
             }
           }
         }
+      }
+    },
+    "/v1/knowledge/sources/{sourceId}/training-detail": {
+      "get": {
+        "operationId": "API-SOURCE-TRAINING-DETAIL",
+        "summary": "获取 Source 训练阶段详情",
+        "tags": [
+          "Source"
+        ],
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "训练详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingDetail"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/sources/{sourceId}/training-errors": {
+      "get": {
+        "operationId": "API-SOURCE-TRAINING-ERRORS",
+        "summary": "获取 Source 分块训练异常",
+        "tags": [
+          "Source"
+        ],
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "训练异常列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingErrorList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/sources/{sourceId}/training-errors/retry": {
+      "post": {
+        "operationId": "API-SOURCE-TRAINING-RETRY",
+        "summary": "重试 Source 训练异常",
+        "tags": [
+          "Source"
+        ],
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scope": "knowledge:write",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "全部重试已受理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingRetryResult"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "部分重试已受理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingRetryResult"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingRetryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:write"
+            ]
+          }
+        ]
       }
     },
     "/v1/knowledge/sources/{sourceId}/segments": {
@@ -21423,6 +21891,349 @@
           }
         }
       },
+      "TrainingStage": {
+        "type": "object",
+        "required": [
+          "mode",
+          "status",
+          "queuedCount",
+          "trainingCount",
+          "errorCount"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "parse",
+              "imageParse",
+              "qa",
+              "image",
+              "auto",
+              "index",
+              "rebuild",
+              "ready"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "waiting",
+              "running",
+              "ready",
+              "error"
+            ]
+          },
+          "queuedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trainingCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errorCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "TrainingDetail": {
+        "type": "object",
+        "required": [
+          "sourceId",
+          "trainingType",
+          "stages",
+          "totalErrors",
+          "trainedCount"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "trainingType": {
+            "type": "string",
+            "enum": [
+              "chunk",
+              "qa",
+              "imageParse"
+            ]
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingStage"
+            }
+          },
+          "totalErrors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trainedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "TrainingError": {
+        "type": "object",
+        "required": [
+          "id",
+          "sourceId",
+          "dataId",
+          "chunkIndex",
+          "stage",
+          "status",
+          "error",
+          "editable",
+          "deletable",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "dataId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "chunkIndex": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "parse",
+              "imageParse",
+              "qa",
+              "image",
+              "auto",
+              "index",
+              "rebuild"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "error",
+              "rebuild_failed"
+            ]
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              }
+            }
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "deletable": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      },
+      "TrainingErrorList": {
+        "type": "object",
+        "required": [
+          "items",
+          "pageInfo"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingError"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        }
+      },
+      "TrainingErrorSource": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "processingStatus"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "text",
+              "url",
+              "template",
+              "backup",
+              "api_library",
+              "feishu",
+              "yuque",
+              "dingtalk",
+              "image"
+            ]
+          },
+          "processingStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "TrainingErrorGroup": {
+        "type": "object",
+        "required": [
+          "source",
+          "errorCount",
+          "items",
+          "hasMoreItems",
+          "nextItemCursor"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/TrainingErrorSource"
+          },
+          "errorCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingError"
+            }
+          },
+          "hasMoreItems": {
+            "type": "boolean"
+          },
+          "nextItemCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TrainingErrorGroupList": {
+        "type": "object",
+        "required": [
+          "items",
+          "pageInfo"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingErrorGroup"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        }
+      },
+      "TrainingRetryRequest": {
+        "type": "object",
+        "properties": {
+          "errorIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            }
+          }
+        }
+      },
+      "TrainingRetryResult": {
+        "type": "object",
+        "required": [
+          "requested",
+          "succeeded",
+          "failed",
+          "items"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "KNOWLEDGE_PARTIAL_SUCCESS"
+          },
+          "requested": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "succeeded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "success"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "success": {
+                  "type": "boolean"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "jobId": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "PageInfo": {
         "type": "object",
         "required": [
@@ -28882,11 +29693,11 @@
   "x-kb-contract": {
     "version": "1.0.0",
     "source": "KnowledgeBase-System-Design.md 1.0.0 section 9.3",
-    "paths": 98,
-    "operations": 127,
-    "schemas": 149,
+    "paths": 102,
+    "operations": 131,
+    "schemas": 158,
     "parameters": 8,
-    "runtimeOperations": 127,
+    "runtimeOperations": 131,
     "deferredOperations": 0,
     "canonicalCollections": 25,
     "vectorProfiles": 4,

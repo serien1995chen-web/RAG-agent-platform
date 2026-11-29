@@ -21,6 +21,25 @@ function request() {
 }
 
 describe('S7 public API DTOs', () => {
+  it('enforces the FastGPT token-budget and similarity ranges', () => {
+    expect(SearchApiRequestSchema.safeParse({ ...request(), tokenBudget: 99 }).success).toBe(false);
+    expect(SearchApiRequestSchema.safeParse({ ...request(), tokenBudget: 100 }).success).toBe(true);
+    expect(SearchApiRequestSchema.safeParse({ ...request(), tokenBudget: 20_000 }).success).toBe(
+      true,
+    );
+    expect(SearchApiRequestSchema.safeParse({ ...request(), tokenBudget: 20_001 }).success).toBe(
+      false,
+    );
+    expect(SearchApiRequestSchema.safeParse({ ...request(), similarity: -0.01 }).success).toBe(
+      false,
+    );
+    expect(SearchApiRequestSchema.safeParse({ ...request(), similarity: 0 }).success).toBe(true);
+    expect(SearchApiRequestSchema.safeParse({ ...request(), similarity: 1 }).success).toBe(true);
+    expect(SearchApiRequestSchema.safeParse({ ...request(), similarity: 1.01 }).success).toBe(
+      false,
+    );
+  });
+
   it('strictly rejects unknown request fields', () => {
     expect(
       SearchApiRequestSchema.safeParse({

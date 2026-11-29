@@ -13,6 +13,7 @@ import type {
 } from './ports';
 import type { FileApplication } from './file.application';
 import type { SourceFileApplication } from './source-preview';
+import type { KnowledgeTrainingApplication } from './training.application';
 import { isS06Operation } from './operations/s06-jobs';
 import { isS7Operation } from './s7-search-operation.application';
 import { isS8Operation } from './s8-search-operation.application';
@@ -122,6 +123,7 @@ export class KnowledgeApplication {
     private readonly s09?: S09OperationApplication,
     private readonly s10?: S10OperationApplication,
     private readonly quotaGate?: SpaceQuotaGate,
+    private readonly training?: KnowledgeTrainingApplication,
   ) {}
 
   private async requireExistingPermission(
@@ -152,6 +154,15 @@ export class KnowledgeApplication {
       }
       throw error;
     }
+  }
+
+  private optionalApplicationError(context: TenantContext, operationId: string) {
+    return createKnowledgeError({
+      code: 'KNOWLEDGE_INTERNAL_ERROR',
+      requestId: context.requestId,
+      traceId: context.traceId,
+      details: { operationId, reason: 'training_application_missing' },
+    });
   }
 
   private normalizeBatchIds(value: unknown, context: TenantContext): string[] {
@@ -846,6 +857,46 @@ export class KnowledgeApplication {
           ),
         };
       }
+      case 'API-SOURCE-TRAINING-DETAIL': {
+        if (!this.training) throw this.optionalApplicationError(context, input.operationId);
+        return {
+          status: 200,
+          data: await this.training.detail(params.sourceId ?? '', context),
+        };
+      }
+      case 'API-SOURCE-TRAINING-ERRORS': {
+        if (!this.training) throw this.optionalApplicationError(context, input.operationId);
+        return {
+          status: 200,
+          data: await this.training.sourceErrors(
+            params.sourceId ?? '',
+            pageQuery(input.query),
+            context,
+          ),
+        };
+      }
+      case 'API-SOURCE-TRAINING-RETRY': {
+        if (!this.training) throw this.optionalApplicationError(context, input.operationId);
+        const errorIds = Array.isArray(body.errorIds)
+          ? [...new Set(body.errorIds.map(String))]
+          : undefined;
+        if (
+          (errorIds && (errorIds.length < 1 || errorIds.length > 100)) ||
+          (Array.isArray(body.errorIds) && errorIds?.length !== body.errorIds.length)
+        ) {
+          throw createKnowledgeError({
+            code: 'KNOWLEDGE_VALIDATION_FAILED',
+            requestId: context.requestId,
+            traceId: context.traceId,
+            details: { field: 'errorIds', min: 1, max: 100, unique: true },
+          });
+        }
+        const result = await this.training.retry(params.sourceId ?? '', errorIds, context);
+        return {
+          status: result.failed === 0 ? 200 : 207,
+          data: result,
+        };
+      }
       case 'API-SOURCE-GET': {
         const authorization = await this.access.assertPermission(
           'source',
@@ -1020,6 +1071,17 @@ export class KnowledgeApplication {
             failed: ids.length - succeeded,
             items,
           },
+        };
+      }
+      case 'API-SPACE-TRAINING-ERRORS': {
+        if (!this.training) throw this.optionalApplicationError(context, input.operationId);
+        return {
+          status: 200,
+          data: await this.training.spaceErrors(
+            params.spaceId ?? '',
+            pageQuery(input.query),
+            context,
+          ),
         };
       }
       case 'API-SEGMENT-LIST': {

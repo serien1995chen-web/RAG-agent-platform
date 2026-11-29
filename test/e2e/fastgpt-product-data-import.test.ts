@@ -198,6 +198,7 @@ describe('FastGPT product module 3 Data and Import', () => {
       .fill('退款多久到账？已更新\n\n退款通常会在五个工作日内到账。');
     await page.getByRole('button', { name: '更新索引', exact: true }).click();
     await playwrightExpect(page.getByText(/已更新/).first()).toBeVisible();
+    await playwrightExpect(page.getByRole('dialog')).toHaveCount(0);
 
     await page.getByRole('button', { name: '插入', exact: true }).click();
     await page.locator('.kb2-modal .kb2-data-editor textarea').first().fill('新增验收数据');

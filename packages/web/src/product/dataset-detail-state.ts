@@ -198,7 +198,13 @@ export function segmentModeForSource(source?: Source) {
 }
 
 export function segmentDisplayContent(segment: Segment) {
-  if (segment.question && segment.answer)
-    return { question: segment.question, answer: segment.answer };
-  return { question: segment.content || segment.question, answer: '' };
+  const question = segment.question || segment.content || '';
+  const answer = segment.answer || '';
+  const duplicatedLegacyAnswer =
+    Boolean(answer.trim()) &&
+    answer.trim() === question.trim() &&
+    answer.trim() === String(segment.content ?? '').trim();
+  return duplicatedLegacyAnswer
+    ? { question: segment.content || question, answer: '' }
+    : { question, answer };
 }

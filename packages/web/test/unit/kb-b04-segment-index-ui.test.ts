@@ -83,6 +83,15 @@ describe('B04 product Data UI state', () => {
         }),
       ),
     ).toEqual({ question: '只有正文内容', answer: '' });
+    expect(
+      segmentDisplayContent(
+        segment({
+          question: '重复正文',
+          answer: '重复正文',
+          content: '重复正文',
+        }),
+      ),
+    ).toEqual({ question: '重复正文', answer: '' });
     expect(segmentModeForSource(source('image'))).toBe('image');
     expect(segmentModeForSource(source('text'))).toBe('chunk');
   });

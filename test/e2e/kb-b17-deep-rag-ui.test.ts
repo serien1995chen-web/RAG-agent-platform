@@ -63,6 +63,7 @@ describe('FastGPT-aligned knowledge Search Test does not expose Deep RAG', () =>
       );
       await playwrightExpect(page.getByRole('radio')).toHaveCount(3);
       await page.getByRole('button', { name: '关闭', exact: true }).click();
+      await page.waitForTimeout(350);
 
       const accessibility = await new AxeBuilder({ page }).analyze();
       expect(

@@ -1,0 +1,307 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/model-bindings",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/directories",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/sources",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/tags",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/uploads",
+    "body": "{\"knowledgeSpaceId\":\"6b097e36ebf3ef5d024997fd\",\"name\":\"六项验收-4A75388759.md\",\"mimeType\":\"text/markdown\",\"sizeBytes\":2617,\"purpose\":\"source\"}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/uploads/b961cd47b6431442e53101ab/presign",
+    "body": "{\"partNumbers\":[1]}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/uploads/b961cd47b6431442e53101ab/complete",
+    "body": "{\"parts\":[{\"partNumber\":1,\"etag\":\"cf0d9e3d5c2500a6d36d9488985f6949\"}]}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/imports/files",
+    "body": "{\"uploadIds\":[\"b961cd47b6431442e53101ab\"],\"directoryId\":null,\"parseProvider\":\"liteparse\",\"parseConfig\":{\"customPdfParse\":true},\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100},\"dryRun\":true}"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/imports/files",
+    "body": "{\"uploadIds\":[\"b961cd47b6431442e53101ab\"],\"directoryId\":null,\"parseProvider\":\"liteparse\",\"parseConfig\":{\"customPdfParse\":true},\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100}}"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/sources",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/directories",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/sources",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/tags",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/model-bindings",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/directories",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/sources",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/tags",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/imports/url",
+    "body": "{\"url\":\"https://doc.fastgpt.cn/\",\"selector\":\"body\",\"directoryId\":null,\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100},\"dryRun\":true}"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/model-bindings",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/sources/18d19e213dd7d16b18a95c56",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/directories",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/sources",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/tags",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/sources/18d19e213dd7d16b18a95c56/retrain",
+    "body": "{\"version\":9,\"dryRun\":true,\"parseProvider\":\"liteparse\",\"parseConfig\":{\"customPdfParse\":true},\"chunking\":{\"trainingType\":\"chunk\",\"chunkSettingMode\":\"auto\",\"chunkSplitMode\":\"paragraph\",\"autoIndexes\":false,\"imageIndex\":false,\"indexPrefixTitle\":false,\"paragraphChunkAIMode\":\"forbid\",\"paragraphChunkDeep\":5,\"paragraphChunkMinSize\":100}}"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/directories",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/sources",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/tags",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/model-bindings",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/sources/6b097e36ebf3ef5d0249981f/training-detail",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/sources/6b097e36ebf3ef5d0249981f/training-errors",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/training-errors",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/directories",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/sources",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/tags",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/model-bindings",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/directories",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/sources",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/tags",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/jobs",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/models",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/spaces/6b097e36ebf3ef5d024997fd/model-bindings",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/sources/6b097e36ebf3ef5d02499825/training-detail",
+    "body": null
+  }
+]
