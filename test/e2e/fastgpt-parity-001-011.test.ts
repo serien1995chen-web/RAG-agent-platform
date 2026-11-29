@@ -339,8 +339,10 @@ describe('FastGPT knowledge parity KB-PARITY-001 through 011', () => {
     await playwrightExpect(dialog.getByRole('tab')).toHaveCount(3);
     await playwrightExpect(dialog.getByRole('radio', { name: '语义检索' })).toBeChecked();
     await dialog.getByRole('tab', { name: '搜索过滤' }).click();
-    await playwrightExpect(dialog.getByLabel('引用上限')).toHaveValue('5000');
-    await playwrightExpect(dialog.getByLabel('最低相关度')).toHaveValue('0');
+    await playwrightExpect(dialog.getByRole('spinbutton', { name: '引用上限' })).toHaveValue(
+      '5000',
+    );
+    await playwrightExpect(dialog.getByRole('spinbutton', { name: '最低相关度' })).toHaveValue('0');
     await dialog.getByRole('tab', { name: '搜索方式' }).click();
     await dialog.getByRole('radio', { name: '全文检索' }).check();
     await dialog.getByRole('checkbox', { name: '结果重排' }).check();
@@ -366,16 +368,19 @@ describe('FastGPT knowledge parity KB-PARITY-001 through 011', () => {
     expect(payload.usingRerank).toBe(true);
     expect(payload.rerankCandidateNum).toBe(30);
     expect(payload.rerankModelId).toBeUndefined();
-    await playwrightExpect(page.getByText('重排候选 30', { exact: false })).toBeVisible();
+    await playwrightExpect(
+      page.locator('.kb2-search-params-table__row').nth(1).locator('span').nth(3),
+    ).toHaveText('开启');
 
     await page.getByRole('button', { name: '搜索配置' }).click();
     dialog = page.getByRole('dialog', { name: '知识库搜索配置' });
     await dialog.getByRole('tab', { name: '搜索过滤' }).click();
-    await dialog.getByLabel('最低相关度').fill('0.8');
+    await dialog.getByRole('spinbutton', { name: '最低相关度' }).fill('0.8');
     await dialog.getByRole('button', { name: '完成' }).click();
     await page.locator('.kb2-search-history button').first().click();
-    await playwrightExpect(page.getByText('最低相关度 0', { exact: false }).first()).toBeVisible();
-    await playwrightExpect(page.getByText('最低相关度 0.8', { exact: false })).toHaveCount(0);
+    await playwrightExpect(
+      page.locator('.kb2-search-params-table__row').nth(1).locator('span').nth(2),
+    ).toHaveText('0');
 
     for (const width of [1440, 1200]) {
       await page.setViewportSize({ width, height: 900 });

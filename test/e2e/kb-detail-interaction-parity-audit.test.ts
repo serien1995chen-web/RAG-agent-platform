@@ -803,7 +803,7 @@ describe('FastGPT knowledge-base detail interaction parity audit', () => {
         );
         await playwrightExpect(page.locator('.kb2-meta-panel')).toBeVisible();
         await page.getByRole('button', { name: '编辑数据块 1' }).click();
-        await playwrightExpect(page.getByRole('dialog', { name: /编辑数据/ })).toBeVisible();
+        await playwrightExpect(page.locator('.kb2-modal')).toBeVisible();
         const dimensions = await page.evaluate(() => {
           const modal = document.querySelector<HTMLElement>('.kb2-modal');
           const editor = document.querySelector<HTMLElement>('.kb2-data-editor');

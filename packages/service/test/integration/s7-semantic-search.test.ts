@@ -400,7 +400,7 @@ describe('S7 search application integration fixture', () => {
   it('TEST-SEARCH-005-BLOCK trims text before returning and issuing citation', async () => {
     const longText = 'a'.repeat(2_000);
     const { application } = fixture({ text: longText });
-    const result = await application.searchSemantic(body({ tokenBudget: 10 }), context);
+    const result = await application.searchSemantic(body({ tokenBudget: 100 }), context);
     const content = result.items[0]?.segment.content ?? '';
     expect(content.length).toBeLessThan(longText.length);
     expect(result.items[0]?.citation.segmentRange.end).toBe([...content].length);

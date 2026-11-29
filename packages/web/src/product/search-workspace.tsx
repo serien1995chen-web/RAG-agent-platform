@@ -548,7 +548,12 @@ export function SearchWorkspace(props: { datasetId: string; datasetName: string 
               ) : null}
             </div>
             <h3 className="kb2-search-params-title">测试参数</h3>
-            <div className="kb2-search-params-table" role="table" aria-label="测试参数">
+            <div
+              className="kb2-search-params-table"
+              role="table"
+              aria-label="测试参数"
+              tabIndex={0}
+            >
               <div
                 className="kb2-search-params-table__row kb2-search-params-table__head"
                 role="row"

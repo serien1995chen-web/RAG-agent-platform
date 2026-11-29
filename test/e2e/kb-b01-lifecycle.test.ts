@@ -166,16 +166,20 @@ describe('B01 lifecycle desktop behavior', () => {
       const input = page.locator('#kb2-create-form input').first();
       await playwrightExpect(input).toBeFocused();
       await input.fill(name);
-      const responsePromise = page.waitForResponse(
-        (response) =>
-          response.request().method() === 'POST' &&
-          new URL(response.url()).pathname === '/v1/knowledge/spaces',
-      );
+      const responsePromise = page
+        .waitForResponse(
+          (response) =>
+            response.request().method() === 'POST' &&
+            new URL(response.url()).pathname === '/v1/knowledge/spaces',
+        )
+        .then(async (response) => ({
+          status: response.status(),
+          payload: (await response.json()) as { data: { id: string } },
+        }));
       await page.getByRole('button', { name: '创建', exact: true }).click();
       const response = await responsePromise;
-      expect(response.status()).toBe(201);
-      const payload = (await response.json()) as { data: { id: string } };
-      createdId = payload.data.id;
+      expect(response.status).toBe(201);
+      createdId = response.payload.data.id;
       await page.waitForURL(/\/dataset\/detail\?datasetId=/);
       await playwrightExpect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 
