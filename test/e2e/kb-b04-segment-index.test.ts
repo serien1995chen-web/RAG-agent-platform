@@ -252,11 +252,11 @@ describe.sequential('B04 product Data UI', () => {
     await playwrightExpect(page.locator('.kb2-data-card')).toHaveCount(4);
 
     await page.getByRole('button', { name: '编辑数据块 1' }).click();
-    const editor = page.locator('.kb2-modal').filter({ hasText: '编辑数据 #1' });
+    const editor = page.locator('.kb2-modal');
     await editor.getByRole('tab', { name: 'QA 模式' }).click();
     await editor.locator('textarea').first().fill('退款多久到账？已更新');
     await editor.locator('textarea').nth(1).fill('退款通常会在三个工作日内到账。');
-    await editor.getByRole('checkbox', { name: '参与检索' }).uncheck();
+    await playwrightExpect(editor.getByText('参与检索', { exact: true })).toHaveCount(0);
     const updateResponse = page.waitForResponse(
       (response) =>
         response.request().method() === 'PATCH' &&
@@ -312,11 +312,11 @@ describe.sequential('B04 product Data UI', () => {
     page.setDefaultTimeout(15_000);
     await gotoData(page);
     await page.getByRole('button', { name: '编辑数据块 1' }).click();
-    const editor = page.locator('.kb2-modal').filter({ hasText: '编辑数据 #1' });
+    const editor = page.locator('.kb2-modal');
     await playwrightExpect(editor.locator('.kb2-index-panel__head h3')).toContainText('数据索引');
     await playwrightExpect(editor.locator('.kb2-index-row')).toHaveCount(2);
     await playwrightExpect(editor.getByText('系统索引只读', { exact: true })).toBeVisible();
-    const defaultRow = editor.locator('.kb2-index-row').filter({ hasText: 'default' });
+    const defaultRow = editor.locator('.kb2-index-row').filter({ hasText: '默认索引' });
     await playwrightExpect(defaultRow.getByRole('button')).toHaveCount(0);
     const customRow = editor.locator('.kb2-index-row').filter({ has: page.locator('textarea') });
     await customRow.locator('textarea').fill('退款自定义索引最终值');
@@ -325,7 +325,7 @@ describe.sequential('B04 product Data UI', () => {
         response.request().method() === 'PATCH' &&
         response.url().endsWith(`/segments/${indexedSegmentId}/indexes/custom_refund`),
     );
-    await customRow.getByRole('button', { name: '重新保存', exact: true }).click();
+    await customRow.getByRole('button', { name: '保存', exact: true }).click();
     expect((await updateResponse).status()).toBe(200);
     await playwrightExpect(customRow.locator('textarea')).toHaveValue('退款自定义索引最终值');
     await page.screenshot({ path: join(resultDir, 'b04-custom-index.png'), fullPage: true });
@@ -346,7 +346,7 @@ describe.sequential('B04 product Data UI', () => {
     await context.close();
   });
 
-  it('L1-B04-DATA-002-UI02 persisted Segment and index history is discoverable from the Data editor', async () => {
+  it('L1-B04-DATA-002-UI02 Data editor matches the FastGPT information architecture', async () => {
     await registerKnowledgeModels(connection).KnowledgeSegment.updateOne(
       { _id: indexedSegmentId, workspaceId },
       { $set: { indexStatus: 'indexed', indexErrorCode: null } },
@@ -355,9 +355,12 @@ describe.sequential('B04 product Data UI', () => {
     const page = await context.newPage();
     await gotoData(page);
     await page.getByRole('button', { name: '编辑数据块 1' }).click();
-    const editor = page.locator('.kb2-modal').filter({ hasText: '编辑数据 #1' });
-    await page.screenshot({ path: join(resultDir, 'b04-history.png'), fullPage: true });
-    await playwrightExpect(editor.getByText(/编辑历史/, { exact: false }).first()).toBeVisible();
+    const editor = page.locator('.kb2-modal');
+    await page.screenshot({ path: join(resultDir, 'b04-editor-ia.png'), fullPage: true });
+    await playwrightExpect(editor.locator('.kb2-index-panel__head h3')).toContainText('数据索引');
+    await playwrightExpect(editor.getByText('参与检索', { exact: true })).toHaveCount(0);
+    await playwrightExpect(editor.getByText(/编辑历史/, { exact: false })).toHaveCount(0);
+    await playwrightExpect(editor.getByText('向量模型', { exact: true })).toHaveCount(0);
     await context.close();
   });
 
@@ -421,7 +424,7 @@ describe.sequential('B04 product Data UI', () => {
     await gotoData(page);
     await playwrightExpect(page.getByText('索引异常').first()).toBeVisible();
     await page.getByRole('button', { name: '编辑数据块 3' }).click();
-    const editor = page.locator('.kb2-modal').filter({ hasText: '编辑数据 #3' });
+    const editor = page.locator('.kb2-modal');
     await page.screenshot({ path: join(resultDir, 'b04-failure-detail.png'), fullPage: true });
     await playwrightExpect(
       editor.getByText('KNOWLEDGE_MODEL_FAILED', { exact: true }),

@@ -1,0 +1,605 @@
+{
+  "importedSource": {
+    "id": "18d19e213dd7d16b18a95c56",
+    "workspaceId": "ws_kb_six_audit_4A75388759",
+    "knowledgeSpaceId": "6b097e36ebf3ef5d024997fd",
+    "directoryId": null,
+    "kind": "file",
+    "name": "六项验收-4A75388759.md",
+    "externalId": null,
+    "connectorId": null,
+    "blobRefId": "b961cd47b6431442e53101ab",
+    "mimeType": "text/markdown",
+    "sizeBytes": 2617,
+    "contentHash": "e8aad832c344966a6f8cf2451aa1f5821911066b381fab7c89c45990b75ec803",
+    "processingStatus": "ready",
+    "sourceVersion": 1,
+    "searchEnabled": true,
+    "permissionState": "inherited",
+    "permissionRevision": 0,
+    "aclSnapshotVersion": 1,
+    "ownershipMemberId": "mem_kb_six_audit_4A75388759",
+    "tagValues": [],
+    "version": 9,
+    "segmentCount": 4,
+    "createdAt": "2026-11-27T12:57:27.945Z",
+    "updatedAt": "2026-11-27T12:57:30.374Z",
+    "parseProvider": "liteparse",
+    "processingModel": "chunk",
+    "parseConfig": {
+      "customPdfParse": true
+    },
+    "chunkSettings": {
+      "trainingType": "chunk",
+      "chunkSettingMode": "auto",
+      "chunkSplitMode": "paragraph",
+      "paragraphChunkAIMode": "forbid",
+      "paragraphChunkDeep": 5,
+      "paragraphChunkMinSize": 100,
+      "imageIndex": false,
+      "autoIndexes": false,
+      "indexPrefixTitle": false
+    },
+    "qaConfig": {},
+    "rawTextLength": 1147,
+    "resolvedTags": [],
+    "effectivePermission": "owner"
+  },
+  "urlInput": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=import&source=url",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": {
+        "x": 76,
+        "y": 16,
+        "width": 1348,
+        "height": 868,
+        "padding": "20px 36px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "16px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "importBody": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 720,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "0px",
+        "borderRadius": "0px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      },
+      "importMain": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 720,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "preview": null,
+      "retrainHeader": null,
+      "modal": null,
+      "tagActions": null,
+      "infoPanel": null
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 退出 1 输入链接 2 参数设置 3 数据预览 4 确认上传 网络链接 选择器 使用教程 下一步"
+  },
+  "urlInputExpectations": {
+    "linkLabel": 1,
+    "selectorLabel": 1,
+    "tutorialLink": 1,
+    "textareaRows": "10"
+  },
+  "urlPreview": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=import&source=url",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": {
+        "x": 76,
+        "y": 16,
+        "width": 1348,
+        "height": 868,
+        "padding": "20px 36px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "16px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "importBody": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 720,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "0px",
+        "borderRadius": "0px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      },
+      "importMain": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 720,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "preview": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 672,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "8px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "retrainHeader": null,
+      "modal": null,
+      "tagActions": null,
+      "infoPanel": null
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 上一步 输入链接 参数设置 3 数据预览 4 确认上传 文件列表 1 个来源 https://doc.fastgpt.cn/ 分块预览 共 20 个分块 #1 Sealos Desktop 正式上线 · ¥10 首登礼 Agent 一句话上线本地代码，现在下载登录，即可领取 ¥10 首登礼，快来体验！ 查看查看完整详情 [ FastGPT ](https://doc.fastgpt.cn/guide/getting-started) [ FastGPT ](https://doc.fastgpt.cn/) 搜索 ⌘K 使用 FastGPT 联系 FastGPT 我们将在 1～3 个工作日内与您取得联系 使用 FastGPT 开始使用 构建应用 知识库 工具与技能 应用发布 第三方渠道集成 运行与优化 团队与账号 核心概念与原理 常见问题 版本介绍 协议与条款 开发者 [ 开发者](https://doc.fastgpt.cn/developers) API 入门 集成任务 插件系统 历史参考 部署与运维 [ 部署与运维](https://doc.fastgpt.cn/self-host) 开始部署 系统配置 平台管理 运维与排障 迁移与备份 架构与设计方案 版本与升级 [ 版本时间轴](https://doc.fastgpt.cn/self-host/upgrading/version-timeline)[ 版本&升级说明](https://doc.fastgpt.cn/self-host/upgrading/upgrade-instruction) 4.18.x 4.17.x 4.16.x 4.15.x 4.14.x(不再维护) 4.13.x(不再维护) 4.12.x(不再维护) <4.12.0(不再维护) 🇨🇳简体中文 🇺🇸English🇨🇳简体中文 本页导航 #2 使用 FastGPT 掌握 FastGPT 核心概念、新手教程、深度指南与实操案例，构建企业级 AI 应用。 FastGPT 是一个大模型应用编排平台，提供开箱即用的大模型调用、精准知识库检索、Agent 自主规划与可视化工作流编排能力。 #3 使用 FastGPT 快速上手与新手教程（Tutorials） 跟随结构化教程，在 5 到 10 分钟内完成确定性的系统构建： #4 使用 FastGPT 快速上手与新手教程（Tutorials） 5 分钟极速上手 导入文档、关联对话 Agent、调试回答并生成可访问的公开分享链接。 ](https://doc.fastgpt.cn/guide/getting-started/quick-start)[](streamdown:incomplete-link) #5 使用 FastGPT 快速上手与新手教程（Tutorials） 构建对话 Agent V2 配置具备自主规划、工具调用与复杂推理能力的智能体助手。 ](https://doc.fastgpt.cn/guide/getting-started/first-agent)[](streamdown:incomplete-link) #6 使用 FastGPT 快速上手与新手教程（Tutorials） 编排首个可视化工作流 掌握画布连线、变量输入输出引用、回复输出方式与端到端调试。 ](https://doc.fastgpt.cn/guide/getting-started/first-workflow) #7 使用 FastGPT 核心概念与原理（Explanation） 理解系统底层设计、检索机制与选型原则（对应左侧“核心概念与原理”分组）： #8 使用 FastGPT 核心概念与原理（Explanation） 核心概念与实体拓扑 全景理解应用、集合、数据块、工具、Skill、版本快照与权限体系。 ](https://doc.fastgpt.cn/guide/getting-started/concepts)[](streamdown:incomplete-link) #9 使用 FastGPT 核心概念与原理（Explanation） 应用类型与选型策略 横向对比对话 Agent、对话 Agent V2 与工作流的运行机制与决策矩阵。 ](https://doc.fastgpt.cn/guide/getting-started/application-types)[](streamdown:incomplete-link) #10 使用 FastGPT 核心概念与原理（Explanation） 工作流编排介绍 理解节点调度、边状态流转、循环并发执行与断点恢复原理。 ](https://doc.fastgpt.cn/guide/build/workflow/intro)[](streamdown:incomplete-link) 下一步"
+  },
+  "urlConfirm": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=import&source=url",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": {
+        "x": 76,
+        "y": 16,
+        "width": 1348,
+        "height": 868,
+        "padding": "20px 36px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "16px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "importBody": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 720,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "0px",
+        "borderRadius": "0px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      },
+      "importMain": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 720,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "preview": null,
+      "retrainHeader": null,
+      "modal": null,
+      "tagActions": null,
+      "infoPanel": null
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 上一步 输入链接 参数设置 数据预览 4 确认上传 来源名 状态 操作 https://doc.fastgpt.cn/ 等待中 共 1 个文件 | 开始上传"
+  },
+  "retrainPreview": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=import&source=reTraining&collectionId=18d19e213dd7d16b18a95c56",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": {
+        "x": 76,
+        "y": 16,
+        "width": 1348,
+        "height": 868,
+        "padding": "20px 36px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "16px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "importBody": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 720,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "0px",
+        "borderRadius": "0px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      },
+      "importMain": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 720,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "preview": {
+        "x": 113,
+        "y": 143,
+        "width": 1274,
+        "height": 672,
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "8px",
+        "maxWidth": "none",
+        "overflowY": "hidden"
+      },
+      "retrainHeader": null,
+      "modal": null,
+      "tagActions": null,
+      "infoPanel": null
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 上一步 调整参数 2 数据预览 3 确认上传 文件列表 1 个来源 六项验收-4A75388759.md 分块预览 共 4 个分块，最多展示 4 个 #1 FastGPT 导入验收一级标题 二级标题：预览滚动 第 1 段：这是用于验收分块滚动、标题层级和固定操作区的人工合成文本。退款流程、引用依据和检索条件均不包含真实业务数据。 第 2 段：知识库导入应保持稳定的页面高度，让文件列表与分块预览在各自区域内滚动，而不是把整张导入页面不断拉长。 第 3 段：当标题、列表、表格和代码块同时出现时，Markdown 渲染结果需要维持清晰的视觉层级。 第 4 段：分块预览用于帮助用户确认参数设置是否符合预期，因此操作按钮应始终处于可发现的位置。 第 5 段：用户不应该为了点击下一步而先滚动整页，也不应该因为预览区域无限扩张而失去当前上下文。 第 6 段：本段继续提供足够长度以触发真实分块，并检查滚动容器是否具有明确的高度边界。 第 7 段：验收数据只用于结构、布局和状态测试，不描述任何真实客户或生产环境信息。 第 8 段：参数切换后应重新生成预览，避免用户看到旧参数产生的分块结果。 #2 FastGPT 导入验收一级标题 二级标题：预览滚动 三级标题：Markdown 层级 列表项一：标题字号应比正文更清晰。 列表项二：一级标题应明显重于二级和三级标题。 列表项三：行高与段间距应适合连续阅读。 检查项 预期 一级标题 字号更大且加粗 二级标题 层级低于一级标题 三级标题 层级低于二级标题 #3 FastGPT 导入验收一级标题 二级标题：预览滚动 三级标题：Markdown 层级 heading-scroll-matrix preview must stay bounded next action must stay visible confirmation must expose per-source status #4 FastGPT 导入验收一级标题 二级标题：预览滚动 三级标题：Markdown 层级 第 9 段：继续增加文本长度，让分块预览内容超过右侧面板的可视高度。 第 10 段：继续增加文本长度，让滚动行为在 1200×900 和 1440×900 视口下都可观察。 第 11 段：如果预览容器没有固定高度，内部滚动条不会出现，页面整体高度会随分块数量增长。 第 12 段：如果底部按钮随整页滚动，用户需要先滚动至页尾才能继续操作。 第 13 段：如果 Markdown 样式未配置，浏览器默认样式可能被应用主题重置，导致标题与正文没有视觉差异。 第 14 段：确认上传页面应展示待导入文件及状态，而不是把提交后的任务详情页当作确认页面。 第 15 段：验收完成后应保留该文件对应的知识源，报告中记录知识库、目录、文件及任务状态，供后续复核。 第 16 段：FASTGPT_IMPORT_PARITY_AUDIT_END 下一步"
+  },
+  "collection": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=collectionCard",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 1000,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": null,
+      "importBody": null,
+      "importMain": null,
+      "preview": null,
+      "retrainHeader": null,
+      "modal": null,
+      "tagActions": null,
+      "infoPanel": {
+        "x": 1123,
+        "y": 187,
+        "width": 280,
+        "height": 772,
+        "padding": "18px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "8px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      }
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 我的知识库 六项交互一致性验收-4A75388759 六项交互一致性验收-4A75388759 仅包含合成验收数据和受控失败任务 工作区可见 数据集 搜索测试 全部文件 0 个目录 · 3 个文件 训练异常列表 标签管理 新建 / 导入 目录优先排序 全部标签 批量管理 名称 处理模式 数据量 创建/更新时间 状态 启用 操作 六项验收-4A75388759.md 通用文本 4 2026/11/27 20:57:27 2026/11/27 20:57:30 已就绪 预览 ··· 受控复合索引任务-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 排队中 预览 ··· 受控训练异常-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 训练异常 预览 ··· 六项交互一致性验收-4A75388759 通用知识库 仅包含合成验收数据和受控失败任务 基本信息 知识库 ID 6b097e36ebf3ef5d024997fd 创建者 mem_kb_six_audit_4A75388759 访问模式 工作区可见 更新时间 2026/11/27 20:57 模型配置 索引模型 Mock embedding 768 文本理解模型 Mock general LLM 图片理解模型 不设置 定时同步 开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。 协作者 创 知识库创建者 知识库创建者与已授权成员"
+  },
+  "training": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=collectionCard",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 1000,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": null,
+      "importBody": null,
+      "importMain": null,
+      "preview": null,
+      "retrainHeader": null,
+      "modal": {
+        "x": 366,
+        "y": 142,
+        "width": 707,
+        "height": 616,
+        "padding": "0px",
+        "margin": "140px 364px",
+        "gap": "normal",
+        "borderRadius": "10px",
+        "maxWidth": "712px",
+        "overflowY": "hidden"
+      },
+      "tagActions": null,
+      "infoPanel": {
+        "x": 1123,
+        "y": 187,
+        "width": 280,
+        "height": 772,
+        "padding": "18px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "8px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      }
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 我的知识库 六项交互一致性验收-4A75388759 六项交互一致性验收-4A75388759 仅包含合成验收数据和受控失败任务 工作区可见 数据集 搜索测试 全部文件 0 个目录 · 3 个文件 训练异常列表 标签管理 新建 / 导入 目录优先排序 全部标签 批量管理 名称 处理模式 数据量 创建/更新时间 状态 启用 操作 六项验收-4A75388759.md 通用文本 4 2026/11/27 20:57:27 2026/11/27 20:57:30 已就绪 预览 ··· 受控复合索引任务-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 排队中 预览 ··· 受控训练异常-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 训练异常 预览 ··· 六项交互一致性验收-4A75388759 通用知识库 仅包含合成验收数据和受控失败任务 基本信息 知识库 ID 6b097e36ebf3ef5d024997fd 创建者 mem_kb_six_audit_4A75388759 访问模式 工作区可见 更新时间 2026/11/27 20:57 模型配置 索引模型 Mock embedding 768 文本理解模型 Mock general LLM 图片理解模型 不设置 定时同步 开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。 协作者 创 知识库创建者 知识库创建者与已授权成员 训练状态 受控训练异常-4A75388759.md 训练状态 异常 (1) 内容解析中 异常 (1) 索引向量化 等待处理 已就绪 0 组 重试任务"
+  },
+  "trainingErrors": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=collectionCard",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 1000,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": null,
+      "importBody": null,
+      "importMain": null,
+      "preview": null,
+      "retrainHeader": null,
+      "modal": {
+        "x": 325,
+        "y": 290,
+        "width": 791,
+        "height": 319,
+        "padding": "0px",
+        "margin": "288.5px 320px",
+        "gap": "normal",
+        "borderRadius": "10px",
+        "maxWidth": "800px",
+        "overflowY": "hidden"
+      },
+      "tagActions": null,
+      "infoPanel": {
+        "x": 1123,
+        "y": 187,
+        "width": 280,
+        "height": 772,
+        "padding": "18px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "8px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      }
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 我的知识库 六项交互一致性验收-4A75388759 六项交互一致性验收-4A75388759 仅包含合成验收数据和受控失败任务 工作区可见 数据集 搜索测试 全部文件 0 个目录 · 3 个文件 训练异常列表 标签管理 新建 / 导入 目录优先排序 全部标签 批量管理 名称 处理模式 数据量 创建/更新时间 状态 启用 操作 六项验收-4A75388759.md 通用文本 4 2026/11/27 20:57:27 2026/11/27 20:57:30 已就绪 预览 ··· 受控复合索引任务-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 排队中 预览 ··· 受控训练异常-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 训练异常 预览 ··· 六项交互一致性验收-4A75388759 通用知识库 仅包含合成验收数据和受控失败任务 基本信息 知识库 ID 6b097e36ebf3ef5d024997fd 创建者 mem_kb_six_audit_4A75388759 访问模式 工作区可见 更新时间 2026/11/27 20:57 模型配置 索引模型 Mock embedding 768 文本理解模型 Mock general LLM 图片理解模型 不设置 定时同步 开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。 协作者 创 知识库创建者 知识库创建者与已授权成员 训练异常列表 按来源查看失败分块和可执行操作 1. 受控训练异常-4A75388759.md 1 条异常 分块号 训练状态 报错信息 操作 - 内容解析中 不支持该内容类型或提供方能力。 关闭 全部重试"
+  },
+  "trainingRetry": {
+    "requested": 1,
+    "succeeded": 1,
+    "failed": 0,
+    "items": [
+      {
+        "id": "6b097e368ecbffd46cd1d9d6",
+        "success": true,
+        "jobId": "6b097e368ecbffd46cd1d9d6"
+      }
+    ]
+  },
+  "tagSettingsEmpty": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=collectionCard",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 1000,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": null,
+      "importBody": null,
+      "importMain": null,
+      "preview": null,
+      "retrainHeader": null,
+      "modal": {
+        "x": 325,
+        "y": 183,
+        "width": 791,
+        "height": 534,
+        "padding": "0px",
+        "margin": "180px 320px",
+        "gap": "normal",
+        "borderRadius": "10px",
+        "maxWidth": "800px",
+        "overflowY": "hidden"
+      },
+      "tagActions": null,
+      "infoPanel": {
+        "x": 1123,
+        "y": 187,
+        "width": 280,
+        "height": 772,
+        "padding": "18px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "8px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      }
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 我的知识库 六项交互一致性验收-4A75388759 六项交互一致性验收-4A75388759 仅包含合成验收数据和受控失败任务 工作区可见 数据集 搜索测试 全部文件 0 个目录 · 3 个文件 训练异常列表 标签管理 新建 / 导入 目录优先排序 全部标签 批量管理 名称 处理模式 数据量 创建/更新时间 状态 启用 操作 六项验收-4A75388759.md 通用文本 4 2026/11/27 20:57:27 2026/11/27 20:57:30 已就绪 预览 ··· 受控复合索引任务-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 排队中 预览 ··· 受控训练异常-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 训练异常 预览 ··· 六项交互一致性验收-4A75388759 通用知识库 仅包含合成验收数据和受控失败任务 基本信息 知识库 ID 6b097e36ebf3ef5d024997fd 创建者 mem_kb_six_audit_4A75388759 访问模式 工作区可见 更新时间 2026/11/27 20:57 模型配置 索引模型 Mock embedding 768 文本理解模型 Mock general LLM 图片理解模型 不设置 定时同步 开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。 协作者 创 知识库创建者 知识库创建者与已授权成员 标签设置 标签名称 标签值 操作 请选择标签 添加标签 关闭 确认"
+  },
+  "tagSettingsEmptyState": {
+    "addCount": 1,
+    "addDisabled": true,
+    "bottomManageCount": 0
+  },
+  "tagSettingsDefined": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=collectionCard",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 1000,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": null,
+      "importBody": null,
+      "importMain": null,
+      "preview": null,
+      "retrainHeader": null,
+      "modal": {
+        "x": 324,
+        "y": 183,
+        "width": 792,
+        "height": 535,
+        "padding": "0px",
+        "margin": "180px 320px",
+        "gap": "normal",
+        "borderRadius": "10px",
+        "maxWidth": "800px",
+        "overflowY": "hidden"
+      },
+      "tagActions": null,
+      "infoPanel": {
+        "x": 1123,
+        "y": 187,
+        "width": 280,
+        "height": 772,
+        "padding": "18px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "8px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      }
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 我的知识库 六项交互一致性验收-4A75388759 六项交互一致性验收-4A75388759 仅包含合成验收数据和受控失败任务 工作区可见 数据集 搜索测试 全部文件 0 个目录 · 3 个文件 标签管理 新建 / 导入 目录优先排序 全部标签 验收标签 批量管理 名称 处理模式 数据量 创建/更新时间 状态 启用 操作 六项验收-4A75388759.md 通用文本 4 2026/11/27 20:57:27 2026/11/27 20:57:30 已就绪 预览 ··· 受控复合索引任务-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 排队中 预览 ··· 受控训练异常-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 训练异常 预览 ··· 六项交互一致性验收-4A75388759 通用知识库 仅包含合成验收数据和受控失败任务 基本信息 知识库 ID 6b097e36ebf3ef5d024997fd 创建者 mem_kb_six_audit_4A75388759 访问模式 工作区可见 更新时间 2026/11/27 20:57 模型配置 索引模型 Mock embedding 768 文本理解模型 Mock general LLM 图片理解模型 不设置 定时同步 开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。 协作者 创 知识库创建者 知识库创建者与已授权成员 标签设置 标签名称 标签值 操作 请选择标签 添加标签 关闭 确认"
+  },
+  "sync": {
+    "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=collectionCard",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "document": {
+      "width": 1440,
+      "height": 1000,
+      "clientWidth": 1440,
+      "clientHeight": 900
+    },
+    "layout": {
+      "importPage": null,
+      "importBody": null,
+      "importMain": null,
+      "preview": null,
+      "retrainHeader": null,
+      "modal": null,
+      "tagActions": null,
+      "infoPanel": {
+        "x": 1123,
+        "y": 187,
+        "width": 280,
+        "height": 772,
+        "padding": "18px",
+        "margin": "0px",
+        "gap": "normal",
+        "borderRadius": "8px",
+        "maxWidth": "none",
+        "overflowY": "visible"
+      }
+    },
+    "bodyText": "跳到主要内容 知 知识库 知识库 KB 我的知识库 六项交互一致性验收-4A75388759 六项交互一致性验收-4A75388759 仅包含合成验收数据和受控失败任务 工作区可见 数据集 搜索测试 全部文件 0 个目录 · 3 个文件 标签管理 新建 / 导入 目录优先排序 全部标签 验收标签 批量管理 名称 处理模式 数据量 创建/更新时间 状态 启用 操作 六项验收-4A75388759.md 通用文本 4 2026/11/27 20:57:27 2026/11/27 20:57:30 已就绪 预览 ··· 受控复合索引任务-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 排队中 预览 ··· 受控训练异常-4A75388759.md 通用文本 0 2026/11/27 20:57:26 2026/11/27 20:57:26 训练异常 预览 ··· 六项交互一致性验收-4A75388759 通用知识库 仅包含合成验收数据和受控失败任务 基本信息 知识库 ID 6b097e36ebf3ef5d024997fd 创建者 mem_kb_six_audit_4A75388759 访问模式 工作区可见 更新时间 2026/11/27 20:57 模型配置 索引模型 Mock embedding 768 文本理解模型 Mock general LLM 图片理解模型 不设置 定时同步 开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。 协作者 创 知识库创建者 知识库创建者与已授权成员"
+  },
+  "syncText": {
+    "questionMark": 0,
+    "standaloneAutoSync": 0,
+    "text": "六项交互一致性验收-4A75388759\n通用知识库\n\n仅包含合成验收数据和受控失败任务\n\n基本信息\n知识库 ID\n6b097e36ebf3ef5d024997fd\n创建者\nmem_kb_six_audit_4A75388759\n访问模式\n工作区可见\n更新时间\n2026/11/27 20:57\n模型配置\n索引模型\nMock embedding 768\n文本理解模型\nMock general LLM\n图片理解模型\n不设置\n定时同步\n开启后，支持同步的数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。\n协作者\n创\n知识库创建者\n知识库创建者与已授权成员"
+  },
+  "advancedStatusButtonCount": 1,
+  "advancedTrainingText": "训练状态\n受控复合索引任务-4A75388759.md\n训练状态\n异常 (0)\n内容解析中\n等待处理\n图片索引生成\n等待处理\n自动索引生成\n等待处理\n索引向量化\n等待处理\n已就绪\n0 组",
+  "contract": {
+    "urlImport": [
+      "/v1/knowledge/spaces/{spaceId}/imports/url"
+    ],
+    "retrain": [
+      "/v1/knowledge/sources/{sourceId}/retrain"
+    ],
+    "sourceTagAssignments": [
+      "/v1/knowledge/sources/tag-assignments"
+    ],
+    "datasetTrainingErrors": [
+      "/v1/knowledge/spaces/{spaceId}/training-errors",
+      "/v1/knowledge/sources/{sourceId}/training-errors",
+      "/v1/knowledge/sources/{sourceId}/training-errors/retry"
+    ],
+    "jobActions": [
+      "/v1/knowledge/jobs/{jobId}/retry",
+      "/v1/knowledge/jobs/{jobId}/cancel",
+      "/v1/knowledge/jobs/{jobId}/pause",
+      "/v1/knowledge/jobs/{jobId}/resume",
+      "/v1/knowledge/jobs/{jobId}/replay"
+    ]
+  }
+}

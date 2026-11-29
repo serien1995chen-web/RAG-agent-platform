@@ -680,7 +680,7 @@ export class S06ProcessingApplication {
           rows.push({
             order: rows.length,
             question: chunk.text,
-            answer: chunk.text,
+            answer: '',
             content: chunk.text,
             contentHash: chunk.contentHash,
             chunkSettingsHash,

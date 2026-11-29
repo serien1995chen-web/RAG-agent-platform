@@ -180,8 +180,8 @@ describe('B13B product Job control UI', () => {
         .toEqual([]);
       expect.soft(failedRequests).toEqual([]);
       expect.soft(consoleErrors).toEqual([]);
-      await playwrightExpect.soft(page.getByRole('button', { name: '重试全部' })).toBeVisible();
-      await playwrightExpect.soft(page.getByRole('button', { name: /编辑/ })).toBeVisible();
+      await playwrightExpect.soft(page.getByRole('button', { name: '全部重试' })).toBeVisible();
+      await playwrightExpect.soft(page.getByRole('button', { name: /编辑/ })).toHaveCount(0);
       await playwrightExpect.soft(page.getByRole('button', { name: /删除/ })).toBeVisible();
       await capture(page, 'L1-B13-B-TRAIN-005-UI01');
     } catch (error) {

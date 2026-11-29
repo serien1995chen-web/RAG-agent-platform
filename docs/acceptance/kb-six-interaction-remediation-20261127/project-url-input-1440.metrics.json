@@ -1,0 +1,57 @@
+{
+  "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=import&source=url",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "document": {
+    "width": 1440,
+    "height": 900,
+    "clientWidth": 1440,
+    "clientHeight": 900
+  },
+  "layout": {
+    "importPage": {
+      "x": 76,
+      "y": 16,
+      "width": 1348,
+      "height": 868,
+      "padding": "20px 36px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "16px",
+      "maxWidth": "none",
+      "overflowY": "hidden"
+    },
+    "importBody": {
+      "x": 113,
+      "y": 143,
+      "width": 1274,
+      "height": 720,
+      "padding": "0px",
+      "margin": "0px",
+      "gap": "0px",
+      "borderRadius": "0px",
+      "maxWidth": "none",
+      "overflowY": "visible"
+    },
+    "importMain": {
+      "x": 113,
+      "y": 143,
+      "width": 1274,
+      "height": 720,
+      "padding": "0px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "0px",
+      "maxWidth": "none",
+      "overflowY": "hidden"
+    },
+    "preview": null,
+    "retrainHeader": null,
+    "modal": null,
+    "tagActions": null,
+    "infoPanel": null
+  },
+  "bodyText": "跳到主要内容 知 知识库 知识库 KB 退出 1 输入链接 2 参数设置 3 数据预览 4 确认上传 网络链接 选择器 使用教程 下一步"
+}

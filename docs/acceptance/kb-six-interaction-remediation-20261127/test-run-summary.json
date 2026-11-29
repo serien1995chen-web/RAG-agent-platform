@@ -1,0 +1,28 @@
+{
+  "executedAt": "2026-11-27T20:51:26+08:00",
+  "branch": "codex/kb-six-interaction-audit-20261127",
+  "baselineHead": "9db31c2d3da37045484ba96b87edaf6446f35f57",
+  "specialAudit": {
+    "command": "pnpm exec vitest run --config test/e2e/vitest.config.ts test/e2e/kb-six-interaction-audit.test.ts --reporter=dot",
+    "status": "passed",
+    "mismatchCount": 0,
+    "consoleErrorCount": 0
+  },
+  "targetedE2E": {
+    "filesPassed": 6,
+    "testsPassed": 18,
+    "testsSkipped": 1
+  },
+  "fullE2E": {
+    "testsPassed": 228,
+    "testsSkipped": 38,
+    "flakyAnimationTestRerun": "passed"
+  },
+  "contract": {
+    "paths": 102,
+    "operations": 131,
+    "schemas": 158,
+    "runtime": 131,
+    "deferred": 0
+  }
+}

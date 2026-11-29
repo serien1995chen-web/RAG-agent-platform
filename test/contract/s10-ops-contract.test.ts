@@ -30,18 +30,18 @@ const S10_OPERATIONS = [
 ];
 
 describe('S10 operations contract', () => {
-  it('TEST-X-OPENAPI keeps 98/127/149/8 and promotes only the ten S10 operations', () => {
+  it('TEST-X-OPENAPI keeps 102/131/158/8 and promotes only the ten S10 operations', () => {
     expect(artifacts.actualCounts).toEqual({
-      paths: 98,
-      operations: 127,
-      schemas: 149,
+      paths: 102,
+      operations: 131,
+      schemas: 158,
       parameters: 8,
     });
-    expect(artifacts.runtimeRegistry.count).toBe(127);
+    expect(artifacts.runtimeRegistry.count).toBe(131);
     expect(artifacts.deferredManifest.count).toBe(0);
     const ids = new Set(artifacts.runtimeRegistry.operations.map((entry) => entry.operationId));
     for (const operationId of S10_OPERATIONS) expect(ids.has(operationId)).toBe(true);
-    expect([...RUNTIME_OPERATION_IDS]).toHaveLength(127);
+    expect([...RUNTIME_OPERATION_IDS]).toHaveLength(131);
   });
 
   it('TEST-S10-NO-DEFERRED-FAKE generated artifacts contain no placeholder fallback', () => {

@@ -520,7 +520,7 @@ describe('FastGPT knowledge-base detail interaction parity audit', () => {
       observations.errorModalMetrics = errorModalMetrics;
       const errorModalText = await page.getByRole('dialog').innerText();
       observations.errorModalText = errorModalText;
-      for (const expectedText of ['受控失败文件', 'KNOWLEDGE_UNSUPPORTED_CONTENT', '重试']) {
+      for (const expectedText of ['受控失败文件', '不支持该内容类型或提供方能力。', '重试']) {
         if (!errorModalText.includes(expectedText)) {
           mismatches.push({
             id: `UI-TRAINING-STATUS-${expectedText}`,
@@ -539,7 +539,7 @@ describe('FastGPT knowledge-base detail interaction parity audit', () => {
       const stateMetrics = await capture(page, 'project-training-state-1440');
       observations.trainingStateMetrics = stateMetrics;
       const stateText = await stateDialog.innerText();
-      for (const expectedText of ['训练状态', '异常(1)', '内容解析', '向量化', '已就绪']) {
+      for (const expectedText of ['训练状态', '异常 (1)', '内容解析中', '索引向量化', '已就绪']) {
         if (!stateText.includes(expectedText)) {
           mismatches.push({
             id: `UI-TRAINING-STATE-${expectedText}`,
@@ -719,7 +719,7 @@ describe('FastGPT knowledge-base detail interaction parity audit', () => {
       await capture(page, 'project-retraining-preview-1440');
       await page.getByRole('button', { name: '下一步' }).click();
       await playwrightExpect(page.getByText(fileName, { exact: true })).toBeVisible();
-      await page.getByRole('button', { name: '确认上传', exact: true }).click();
+      await page.getByRole('button', { name: /共 1 个文件.*开始上传/ }).click();
       await page.waitForURL((url) => url.searchParams.get('currentTab') === 'collectionCard', {
         timeout: 90_000,
       });
@@ -803,7 +803,7 @@ describe('FastGPT knowledge-base detail interaction parity audit', () => {
         );
         await playwrightExpect(page.locator('.kb2-meta-panel')).toBeVisible();
         await page.getByRole('button', { name: '编辑数据块 1' }).click();
-        await playwrightExpect(page.getByRole('dialog', { name: /编辑数据/ })).toBeVisible();
+        await playwrightExpect(page.locator('.kb2-modal')).toBeVisible();
         const dimensions = await page.evaluate(() => {
           const modal = document.querySelector<HTMLElement>('.kb2-modal');
           const editor = document.querySelector<HTMLElement>('.kb2-data-editor');

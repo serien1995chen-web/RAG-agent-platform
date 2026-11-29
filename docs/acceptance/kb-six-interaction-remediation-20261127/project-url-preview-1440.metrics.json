@@ -1,0 +1,68 @@
+{
+  "url": "http://127.0.0.1:34723/dataset/detail?datasetId=6b097e36ebf3ef5d024997fd&currentTab=import&source=url",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "document": {
+    "width": 1440,
+    "height": 900,
+    "clientWidth": 1440,
+    "clientHeight": 900
+  },
+  "layout": {
+    "importPage": {
+      "x": 76,
+      "y": 16,
+      "width": 1348,
+      "height": 868,
+      "padding": "20px 36px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "16px",
+      "maxWidth": "none",
+      "overflowY": "hidden"
+    },
+    "importBody": {
+      "x": 113,
+      "y": 143,
+      "width": 1274,
+      "height": 720,
+      "padding": "0px",
+      "margin": "0px",
+      "gap": "0px",
+      "borderRadius": "0px",
+      "maxWidth": "none",
+      "overflowY": "visible"
+    },
+    "importMain": {
+      "x": 113,
+      "y": 143,
+      "width": 1274,
+      "height": 720,
+      "padding": "0px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "0px",
+      "maxWidth": "none",
+      "overflowY": "hidden"
+    },
+    "preview": {
+      "x": 113,
+      "y": 143,
+      "width": 1274,
+      "height": 672,
+      "padding": "0px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "8px",
+      "maxWidth": "none",
+      "overflowY": "hidden"
+    },
+    "retrainHeader": null,
+    "modal": null,
+    "tagActions": null,
+    "infoPanel": null
+  },
+  "bodyText": "跳到主要内容 知 知识库 知识库 KB 上一步 输入链接 参数设置 3 数据预览 4 确认上传 文件列表 1 个来源 https://doc.fastgpt.cn/ 分块预览 共 20 个分块 #1 Sealos Desktop 正式上线 · ¥10 首登礼 Agent 一句话上线本地代码，现在下载登录，即可领取 ¥10 首登礼，快来体验！ 查看查看完整详情 [ FastGPT ](https://doc.fastgpt.cn/guide/getting-started) [ FastGPT ](https://doc.fastgpt.cn/) 搜索 ⌘K 使用 FastGPT 联系 FastGPT 我们将在 1～3 个工作日内与您取得联系 使用 FastGPT 开始使用 构建应用 知识库 工具与技能 应用发布 第三方渠道集成 运行与优化 团队与账号 核心概念与原理 常见问题 版本介绍 协议与条款 开发者 [ 开发者](https://doc.fastgpt.cn/developers) API 入门 集成任务 插件系统 历史参考 部署与运维 [ 部署与运维](https://doc.fastgpt.cn/self-host) 开始部署 系统配置 平台管理 运维与排障 迁移与备份 架构与设计方案 版本与升级 [ 版本时间轴](https://doc.fastgpt.cn/self-host/upgrading/version-timeline)[ 版本&升级说明](https://doc.fastgpt.cn/self-host/upgrading/upgrade-instruction) 4.18.x 4.17.x 4.16.x 4.15.x 4.14.x(不再维护) 4.13.x(不再维护) 4.12.x(不再维护) <4.12.0(不再维护) 🇨🇳简体中文 🇺🇸English🇨🇳简体中文 本页导航 #2 使用 FastGPT 掌握 FastGPT 核心概念、新手教程、深度指南与实操案例，构建企业级 AI 应用。 FastGPT 是一个大模型应用编排平台，提供开箱即用的大模型调用、精准知识库检索、Agent 自主规划与可视化工作流编排能力。 #3 使用 FastGPT 快速上手与新手教程（Tutorials） 跟随结构化教程，在 5 到 10 分钟内完成确定性的系统构建： #4 使用 FastGPT 快速上手与新手教程（Tutorials） 5 分钟极速上手 导入文档、关联对话 Agent、调试回答并生成可访问的公开分享链接。 ](https://doc.fastgpt.cn/guide/getting-started/quick-start)[](streamdown:incomplete-link) #5 使用 FastGPT 快速上手与新手教程（Tutorials） 构建对话 Agent V2 配置具备自主规划、工具调用与复杂推理能力的智能体助手。 ](https://doc.fastgpt.cn/guide/getting-started/first-agent)[](streamdown:incomplete-link) #6 使用 FastGPT 快速上手与新手教程（Tutorials） 编排首个可视化工作流 掌握画布连线、变量输入输出引用、回复输出方式与端到端调试。 ](https://doc.fastgpt.cn/guide/getting-started/first-workflow) #7 使用 FastGPT 核心概念与原理（Explanation） 理解系统底层设计、检索机制与选型原则（对应左侧“核心概念与原理”分组）： #8 使用 FastGPT 核心概念与原理（Explanation） 核心概念与实体拓扑 全景理解应用、集合、数据块、工具、Skill、版本快照与权限体系。 ](https://doc.fastgpt.cn/guide/getting-started/concepts)[](streamdown:incomplete-link) #9 使用 FastGPT 核心概念与原理（Explanation） 应用类型与选型策略 横向对比对话 Agent、对话 Agent V2 与工作流的运行机制与决策矩阵。 ](https://doc.fastgpt.cn/guide/getting-started/application-types)[](streamdown:incomplete-link) #10 使用 FastGPT 核心概念与原理（Explanation） 工作流编排介绍 理解节点调度、边状态流转、循环并发执行与断点恢复原理。 ](https://doc.fastgpt.cn/guide/build/workflow/intro)[](streamdown:incomplete-link) 下一步"
+}

@@ -12,27 +12,17 @@ import {
 } from '@chakra-ui/icons';
 import { Spinner } from '@chakra-ui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { S7MarkdownRenderer } from '../components/s7-markdown-renderer';
-import {
-  batchSegments,
-  batchUpsertSegments,
-  createSegment,
-  createSegmentIndex,
-  deleteSegment,
-  deleteSegmentIndex,
-  productApi,
-  updateSegment,
-  updateSegmentIndex,
-} from './api';
+import { batchSegments, batchUpsertSegments, deleteSegment, productApi } from './api';
 import {
   segmentDisplayContent,
-  segmentModeForSource,
   processingModelLabel,
   sourceKindLabel,
   sourceStatusView,
 } from './dataset-detail-state';
-import type { BatchResult, KnowledgeSpace, Segment, SegmentHistory, Source } from './types';
+import { SegmentEditorModal, SegmentImage } from './segment-editor';
+import type { BatchResult, KnowledgeSpace, Segment, Source } from './types';
 import {
   ProductButton,
   ProductCheckbox,
@@ -40,12 +30,11 @@ import {
   ProductError,
   ProductField,
   ProductIconButton,
-  ProductInput,
   ProductModal,
+  ProductInput,
   ProductPage,
   ProductPageHeader,
   ProductSearchBox,
-  ProductSelect,
   ProductSkeleton,
   ProductTextarea,
   ProductTypeIcon,
@@ -54,8 +43,6 @@ import {
   productTypeOf,
   useProductToast,
 } from './ui';
-
-type SegmentMode = 'chunk' | 'qa' | 'image';
 
 const PAGE_SIZE = 20;
 
@@ -73,21 +60,6 @@ export function DataWorkspace(props: {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingSegment, setEditingSegment] = useState<Segment | null>(null);
-  const [editorMode, setEditorMode] = useState<SegmentMode>('chunk');
-  const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState('');
-  const [searchEnabled, setSearchEnabled] = useState(true);
-  const [editorBusy, setEditorBusy] = useState(false);
-  const [editorError, setEditorError] = useState<unknown>(null);
-  const [newIndexText, setNewIndexText] = useState('');
-  const [newIndexModelId, setNewIndexModelId] = useState('');
-  const [indexCreateOpen, setIndexCreateOpen] = useState(false);
-  const [createIndexes, setCreateIndexes] = useState<
-    Array<{ indexId: string; text: string; modelId: string }>
-  >([]);
-  const [indexDrafts, setIndexDrafts] = useState<Record<string, string>>({});
-  const [indexBusy, setIndexBusy] = useState(false);
-  const [indexError, setIndexError] = useState<unknown>(null);
   const [deleteTarget, setDeleteTarget] = useState<Segment | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<unknown>(null);
@@ -100,7 +72,6 @@ export function DataWorkspace(props: {
   const [batchDeleteOpen, setBatchDeleteOpen] = useState(false);
   const [batchDeleteText, setBatchDeleteText] = useState('');
   const [capabilityMessage, setCapabilityMessage] = useState('');
-  const [failureDetailOpen, setFailureDetailOpen] = useState(false);
 
   const sourceQuery = useQuery({
     queryKey: ['kb-product', 'source', props.sourceId],
@@ -119,32 +90,11 @@ export function DataWorkspace(props: {
         : false,
     refetchIntervalInBackground: false,
   });
-  const modelsQuery = useQuery({
-    queryKey: ['kb-product', 'models'],
-    queryFn: () => productApi.listModels(),
-    enabled: Boolean(props.space?.id),
-  });
-  const bindingsQuery = useQuery({
-    queryKey: ['kb-product', 'model-bindings', props.space?.id],
-    queryFn: () => productApi.getModelBindings(props.space!.id),
-    enabled: Boolean(props.space?.id),
-  });
   const tagsQuery = useQuery({
     queryKey: ['kb-product', 'tags', props.space?.id],
     queryFn: () => productApi.listTags(props.space!.id),
     enabled: Boolean(props.space?.id),
   });
-  const historyQuery = useQuery({
-    queryKey: ['kb-product', 'segment-history', editingSegment?.id],
-    queryFn: () => productApi.getSegmentHistory(editingSegment!.id),
-    enabled: Boolean(editingSegment?.id),
-  });
-  const failureJobsQuery = useQuery({
-    queryKey: ['kb-product', 'jobs'],
-    queryFn: () => productApi.listJobs(),
-    enabled: failureDetailOpen && Boolean(editingSegment?.id),
-  });
-
   const source = sourceQuery.data;
   const sourceMetadata = source?.metadata ?? {};
   const originalUrl =
@@ -157,15 +107,8 @@ export function DataWorkspace(props: {
         ? source.contentHash
         : null;
   const segments = segmentsQuery.data ?? [];
-  const models = modelsQuery.data ?? [];
-  const bindings = bindingsQuery.data?.items ?? [];
   const tags = tagsQuery.data ?? [];
   const tagById = useMemo(() => new Map(tags.map((tag) => [tag.id, tag])), [tags]);
-  const embeddingModelId =
-    bindings.find((binding) => binding.modelType === 'embedding' && binding.status === 'active')
-      ?.modelId ??
-    models.find((model) => model.type === 'embedding' && model.authorized)?.modelId ??
-    '';
   const filteredSegments = useMemo(() => {
     const keyword = search.trim().toLocaleLowerCase('zh-CN');
     if (!keyword) return segments;
@@ -184,12 +127,6 @@ export function DataWorkspace(props: {
     source?.effectivePermission === 'write' ||
     source?.effectivePermission === 'manage' ||
     source?.effectivePermission === 'owner';
-  const history = historyQuery.data?.items ?? [];
-  const failureJob = failureJobsQuery.data?.find(
-    (job) => job.resourceType === 'segment' && job.resourceId === editingSegment?.id,
-  );
-  const canSubmitEditor =
-    Boolean(question.trim()) && (editorMode !== 'qa' || Boolean(answer.trim())) && !editorBusy;
 
   const invalidate = async () => {
     await Promise.all([
@@ -199,9 +136,6 @@ export function DataWorkspace(props: {
         queryKey: ['kb-product', 'sources', source?.knowledgeSpaceId],
       }),
       queryClient.invalidateQueries({ queryKey: ['kb-product', 'jobs'] }),
-      queryClient.invalidateQueries({
-        queryKey: ['kb-product', 'segment-history', editingSegment?.id],
-      }),
     ]);
   };
 
@@ -213,18 +147,6 @@ export function DataWorkspace(props: {
       return;
     }
     setEditingSegment(null);
-    setEditorMode(segmentModeForSource(source));
-    setQuestion('');
-    setAnswer('');
-    setSearchEnabled(true);
-    setNewIndexText('');
-    setNewIndexModelId(embeddingModelId);
-    setCreateIndexes([]);
-    setIndexDrafts({});
-    setIndexCreateOpen(false);
-    setEditorError(null);
-    setIndexError(null);
-    setFailureDetailOpen(false);
     setEditorOpen(true);
   };
 
@@ -233,56 +155,8 @@ export function DataWorkspace(props: {
       toast.warning('数据索引中，暂不可更改');
       return;
     }
-    const display = segmentDisplayContent(segment);
     setEditingSegment(segment);
-    setEditorMode(source?.kind === 'image' ? 'image' : 'chunk');
-    setQuestion(display.question);
-    setAnswer(display.answer);
-    setSearchEnabled(segment.searchEnabled);
-    setIndexDrafts(Object.fromEntries(segment.indexes.map((index) => [index.indexId, index.text])));
-    setEditorError(null);
-    setIndexError(null);
-    setFailureDetailOpen(false);
     setEditorOpen(true);
-  };
-
-  const saveSegment = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!canSubmitEditor) return;
-    setEditorBusy(true);
-    setEditorError(null);
-    try {
-      if (editingSegment) {
-        const updated = await updateSegment(editingSegment, {
-          question: question,
-          answer: editorMode === 'qa' ? answer : '',
-          searchEnabled,
-        });
-        await batchSegments('reindex', [updated]);
-        toast.success('数据与索引已更新');
-      } else {
-        await createSegment(props.sourceId, {
-          question,
-          answer: editorMode === 'qa' ? answer : question,
-          segmentType: editorMode === 'qa' ? 'qa' : 'chunk',
-          searchEnabled,
-          indexes: createIndexes.map((index) => ({
-            indexId: index.indexId,
-            type: 'custom' as const,
-            text: index.text,
-            modelId: index.modelId,
-          })),
-        });
-      }
-      await invalidate();
-      setEditorOpen(false);
-      setCreateIndexes([]);
-      if (!editingSegment) toast.success('数据已插入');
-    } catch (caught) {
-      setEditorError(caught);
-    } finally {
-      setEditorBusy(false);
-    }
   };
 
   const removeSegment = async () => {
@@ -337,7 +211,7 @@ export function DataWorkspace(props: {
         props.sourceId,
         texts.map((text) => ({
           question: text,
-          answer: text,
+          answer: '',
           segmentType: 'chunk' as const,
           searchEnabled: true,
         })),
@@ -363,82 +237,6 @@ export function DataWorkspace(props: {
       setBatchError(caught);
     } finally {
       setBatchBusy(false);
-    }
-  };
-
-  const addIndex = async () => {
-    if (!editingSegment || !newIndexText.trim() || !newIndexModelId) return;
-    setIndexBusy(true);
-    setIndexError(null);
-    try {
-      const updated = await createSegmentIndex(editingSegment, {
-        indexId: `custom_${Date.now().toString(36)}`,
-        text: newIndexText.trim(),
-        modelId: newIndexModelId,
-      });
-      setEditingSegment(updated);
-      setIndexDrafts(
-        Object.fromEntries(updated.indexes.map((index) => [index.indexId, index.text])),
-      );
-      setNewIndexText('');
-      await invalidate();
-      toast.success('索引已添加');
-    } catch (caught) {
-      setIndexError(caught);
-    } finally {
-      setIndexBusy(false);
-    }
-  };
-
-  const addCreateIndex = () => {
-    const text = newIndexText.trim();
-    if (!text || !newIndexModelId) return;
-    setCreateIndexes((current) => [
-      ...current,
-      {
-        indexId: `custom_${Date.now().toString(36)}`,
-        text,
-        modelId: newIndexModelId,
-      },
-    ]);
-    setNewIndexText('');
-  };
-
-  const saveIndex = async (index: Segment['indexes'][number]) => {
-    if (!editingSegment) return;
-    setIndexBusy(true);
-    setIndexError(null);
-    try {
-      const updated = await updateSegmentIndex(
-        editingSegment,
-        index,
-        indexDrafts[index.indexId] ?? index.text,
-      );
-      setEditingSegment(updated);
-      setIndexDrafts(Object.fromEntries(updated.indexes.map((item) => [item.indexId, item.text])));
-      await invalidate();
-      toast.success('索引已保存');
-    } catch (caught) {
-      setIndexError(caught);
-    } finally {
-      setIndexBusy(false);
-    }
-  };
-
-  const removeIndex = async (indexId: string) => {
-    if (!editingSegment) return;
-    setIndexBusy(true);
-    setIndexError(null);
-    try {
-      await deleteSegmentIndex(editingSegment, indexId);
-      await invalidate();
-      await segmentsQuery.refetch();
-      setEditorOpen(false);
-      toast.success('索引已删除');
-    } catch (caught) {
-      setIndexError(caught);
-    } finally {
-      setIndexBusy(false);
     }
   };
 
@@ -599,13 +397,15 @@ export function DataWorkspace(props: {
                         alt={`数据块 ${segment.order + 1}`}
                       />
                     ) : null}
-                    <S7MarkdownRenderer className="kb2-data-content">
+                    <S7MarkdownRenderer className="kb2-data-content kb2-chunk-markdown">
                       {display.question}
                     </S7MarkdownRenderer>
                     {display.answer ? (
                       <div className="kb2-data-answer">
                         <span>答案</span>
-                        <S7MarkdownRenderer>{display.answer}</S7MarkdownRenderer>
+                        <S7MarkdownRenderer className="kb2-chunk-markdown">
+                          {display.answer}
+                        </S7MarkdownRenderer>
                       </div>
                     ) : null}
                     <div className="kb2-data-card__footer">
@@ -768,276 +568,15 @@ export function DataWorkspace(props: {
         </div>
       ) : null}
 
-      <ProductModal
+      <SegmentEditorModal
         open={editorOpen}
-        title={editingSegment ? `编辑数据 #${editingSegment.order + 1}` : '插入数据'}
-        description={source?.name}
-        width="800px"
-        height="620px"
-        bodyClassName="kb2-data-editor-modal-body"
-        onClose={() => !editorBusy && setEditorOpen(false)}
-      >
-        <div className="kb2-data-editor">
-          <form id="kb2-segment-form" className="kb2-data-editor__main" onSubmit={saveSegment}>
-            {source?.kind !== 'image' ? (
-              <div className="kb2-segment-tabs" role="tablist" aria-label="数据模式">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorMode === 'chunk'}
-                  onClick={() => setEditorMode('chunk')}
-                >
-                  常规模式
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorMode === 'qa'}
-                  onClick={() => setEditorMode('qa')}
-                >
-                  QA 模式
-                </button>
-              </div>
-            ) : null}
-            {editingSegment?.imageBlobRefId ? (
-              <SegmentImage blobId={editingSegment.imageBlobRefId} alt="数据图片" />
-            ) : null}
-            <ProductField label={editorMode === 'qa' ? '问题' : '内容'}>
-              <ProductTextarea
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-                rows={8}
-                autoFocus
-              />
-            </ProductField>
-            {editorMode === 'qa' ? (
-              <ProductField label="答案">
-                <ProductTextarea
-                  value={answer}
-                  onChange={(event) => setAnswer(event.target.value)}
-                  rows={7}
-                />
-              </ProductField>
-            ) : null}
-            <label className="kb2-checkbox-row kb2-checkbox-row--compact">
-              <input
-                type="checkbox"
-                checked={searchEnabled}
-                onChange={(event) => setSearchEnabled(event.target.checked)}
-              />
-              <span>参与检索</span>
-            </label>
-            <ProductError error={editorError} />
-            {editingSegment ? (
-              <details className="kb2-history-panel">
-                <summary>编辑历史 ({history.length})</summary>
-                <div className="kb2-history-panel__head">
-                  <h3 id="kb2-segment-history-title">编辑历史</h3>
-                  <span>{history.length} 条</span>
-                </div>
-                <ProductError
-                  error={historyQuery.error}
-                  onRetry={() => void historyQuery.refetch()}
-                />
-                {historyQuery.isLoading ? (
-                  <ProductSkeleton rows={2} />
-                ) : history.length === 0 ? (
-                  <p className="kb2-table-muted">暂无可追溯的历史记录。</p>
-                ) : (
-                  <div className="kb2-history-list">
-                    {history.map((entry) => (
-                      <HistoryItem
-                        key={`${entry.version}-${entry.changedAt}-${entry.operation ?? 'history'}`}
-                        entry={entry}
-                      />
-                    ))}
-                  </div>
-                )}
-              </details>
-            ) : null}
-            <div className="kb2-data-editor__actions">
-              <ProductButton
-                tone="primary"
-                busy={editorBusy}
-                disabled={!canSubmitEditor}
-                onClick={() =>
-                  (
-                    document.getElementById('kb2-segment-form') as HTMLFormElement | null
-                  )?.requestSubmit()
-                }
-              >
-                {editingSegment ? '更新索引' : '插入'}
-              </ProductButton>
-            </div>
-          </form>
-          <aside className="kb2-index-panel">
-            <div className="kb2-index-panel__head">
-              <h3>数据索引({editingSegment?.indexes.length ?? createIndexes.length})</h3>
-              <span>系统索引只读</span>
-              <ProductButton size="sm" onClick={() => setIndexCreateOpen((value) => !value)}>
-                + 新增
-              </ProductButton>
-            </div>
-            {editingSegment && ['error', 'rebuild_failed'].includes(editingSegment.indexStatus) ? (
-              <section className="kb2-failure-panel" aria-labelledby="kb2-failure-title">
-                <h3 id="kb2-failure-title">索引失败</h3>
-                <code>{editingSegment.indexErrorCode ?? 'KNOWLEDGE_UNKNOWN_INDEX_FAILURE'}</code>
-                <ProductButton size="sm" onClick={() => setFailureDetailOpen(true)}>
-                  训练详情
-                </ProductButton>
-              </section>
-            ) : null}
-            {editingSegment?.indexes.map((index) => (
-              <div className="kb2-index-row" key={index.indexId}>
-                <div>
-                  <strong>{index.type}</strong>
-                  <small>{index.modelId}</small>
-                </div>
-                {index.type === 'custom' ? (
-                  <ProductTextarea
-                    value={indexDrafts[index.indexId] ?? index.text}
-                    onChange={(event) =>
-                      setIndexDrafts((current) => ({
-                        ...current,
-                        [index.indexId]: event.target.value,
-                      }))
-                    }
-                    rows={3}
-                  />
-                ) : (
-                  <p>{index.text}</p>
-                )}
-                {index.type === 'custom' ? (
-                  <div className="kb2-inline-actions">
-                    <ProductButton size="sm" busy={indexBusy} onClick={() => void saveIndex(index)}>
-                      重新保存
-                    </ProductButton>
-                    <ProductIconButton
-                      label="删除索引"
-                      tone="danger"
-                      onClick={() => void removeIndex(index.indexId)}
-                    >
-                      <DeleteIcon boxSize={3.5} />
-                    </ProductIconButton>
-                  </div>
-                ) : null}
-              </div>
-            ))}
-            {!editingSegment
-              ? createIndexes.map((index) => (
-                  <div className="kb2-index-row" key={index.indexId}>
-                    <div>
-                      <strong>custom</strong>
-                      <small>{index.modelId}</small>
-                    </div>
-                    <p>{index.text}</p>
-                    <div className="kb2-inline-actions">
-                      <ProductIconButton
-                        label="删除索引草稿"
-                        tone="danger"
-                        onClick={() =>
-                          setCreateIndexes((current) =>
-                            current.filter((entry) => entry.indexId !== index.indexId),
-                          )
-                        }
-                      >
-                        <DeleteIcon boxSize={3.5} />
-                      </ProductIconButton>
-                    </div>
-                  </div>
-                ))
-              : null}
-            {indexCreateOpen ? (
-              <div className="kb2-index-create">
-                <ProductField label="自定义索引">
-                  <ProductTextarea
-                    value={newIndexText}
-                    onChange={(event) => setNewIndexText(event.target.value)}
-                    rows={3}
-                  />
-                </ProductField>
-                <ProductField label="向量模型">
-                  <ProductSelect
-                    value={newIndexModelId}
-                    onChange={(event) => setNewIndexModelId(event.target.value)}
-                  >
-                    <option value="">选择模型</option>
-                    {models
-                      .filter((model) => model.type === 'embedding' && model.authorized)
-                      .map((model) => (
-                        <option key={model.modelId} value={model.modelId}>
-                          {model.displayName}
-                        </option>
-                      ))}
-                  </ProductSelect>
-                </ProductField>
-                <ProductButton
-                  size="sm"
-                  busy={indexBusy}
-                  disabled={!newIndexText.trim() || !newIndexModelId}
-                  onClick={() => (editingSegment ? void addIndex() : addCreateIndex())}
-                >
-                  新增
-                </ProductButton>
-                <ProductError error={indexError} />
-              </div>
-            ) : null}
-          </aside>
-        </div>
-      </ProductModal>
-
-      <ProductModal
-        open={failureDetailOpen}
-        title="训练详情"
-        description={editingSegment ? `数据 #${editingSegment.order + 1}` : undefined}
-        onClose={() => setFailureDetailOpen(false)}
-      >
-        <ProductError
-          error={failureJobsQuery.error}
-          onRetry={() => void failureJobsQuery.refetch()}
-        />
-        {failureJobsQuery.isLoading ? (
-          <ProductSkeleton rows={3} />
-        ) : failureJob ? (
-          <div className="kb2-job-detail">
-            <div>
-              <span>Job</span>
-              <code>{failureJob.jobId}</code>
-            </div>
-            <div>
-              <span>状态</span>
-              <strong>{failureJob.status}</strong>
-            </div>
-            <div>
-              <span>错误码</span>
-              <code>{failureJob.error?.code ?? editingSegment?.indexErrorCode ?? '—'}</code>
-            </div>
-            <div>
-              <span>更新时间</span>
-              <strong>{new Date(failureJob.updatedAt).toLocaleString('zh-CN')}</strong>
-            </div>
-            <h3>执行步骤</h3>
-            {failureJob.steps?.length ? (
-              <ul>
-                {failureJob.steps.map((step, index) => {
-                  const error = step.error as { code?: unknown } | null | undefined;
-                  return (
-                    <li key={`${String(step.stepKey ?? index)}-${index}`}>
-                      <strong>{String(step.stepKey ?? `步骤 ${index + 1}`)}</strong>
-                      <span>{String(step.status ?? 'unknown')}</span>
-                      {error?.code ? <code>{String(error.code)}</code> : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="kb2-table-muted">该 Job 没有可展示的步骤记录。</p>
-            )}
-          </div>
-        ) : (
-          <p className="kb2-table-muted">暂无可展示的 Job 详情。</p>
-        )}
-      </ProductModal>
+        spaceId={props.space?.id ?? ''}
+        sourceId={props.sourceId}
+        segment={editingSegment}
+        onClose={() => setEditorOpen(false)}
+        onSaved={() => void invalidate()}
+        onChanged={() => void invalidate()}
+      />
 
       <ProductModal
         open={Boolean(deleteTarget)}
@@ -1185,63 +724,6 @@ export function DataWorkspace(props: {
       </ProductModal>
     </ProductPage>
   );
-}
-
-function HistoryItem(props: { entry: SegmentHistory }) {
-  const indexIds = [
-    ...new Set([
-      ...(props.entry.indexes ?? []).map((index) => index.indexId),
-      ...(props.entry.nextIndexes ?? []).map((index) => index.indexId),
-    ]),
-  ];
-  return (
-    <article className="kb2-history-item">
-      <div>
-        <strong>v{props.entry.version}</strong>
-        <span>{historyOperationLabel(props.entry.operation)}</span>
-        <time dateTime={props.entry.changedAt}>
-          {new Date(props.entry.changedAt).toLocaleString('zh-CN')}
-        </time>
-      </div>
-      <p>{props.entry.question || '空问题'}</p>
-      {props.entry.answer ? <p>{props.entry.answer}</p> : null}
-      <small>操作者 {props.entry.changedByMemberId}</small>
-      {indexIds.length > 0 ? (
-        <small>
-          索引变化：
-          {indexIds
-            .map((indexId) => (props.entry.indexId === indexId ? `[${indexId}]` : indexId))
-            .join('、')}
-        </small>
-      ) : null}
-    </article>
-  );
-}
-
-function historyOperationLabel(operation?: SegmentHistory['operation']) {
-  if (operation === 'segment.update') return '编辑内容';
-  if (operation === 'index.create') return '新增索引';
-  if (operation === 'index.update') return '更新索引';
-  if (operation === 'index.delete') return '删除索引';
-  if (operation === 'index.reindex') return '重建索引';
-  return '编辑记录';
-}
-
-function SegmentImage(props: { blobId: string; alt: string }) {
-  const ticket = useQuery({
-    queryKey: ['kb-product', 'file-preview', props.blobId],
-    queryFn: () => productApi.previewFile(props.blobId),
-  });
-  if (ticket.isLoading) {
-    return (
-      <div className="kb2-center-state">
-        <Spinner size="sm" />
-        正在读取图片
-      </div>
-    );
-  }
-  if (!ticket.data) return <ProductError error={ticket.error} />;
-  return <img className="kb2-data-image" src={ticket.data.url} alt={props.alt} />;
 }
 
 function InfoRow(props: { label: string; value: string; wrap?: boolean }) {

@@ -1,0 +1,12 @@
+03c9e87d6f74aebc135ce9f5c3d657115d9bb44ef0e87e4af29b996d7f3fb3b1  docs/acceptance/kb-six-interaction-remediation-20261127/project-collection-six-1440.png
+b6acb10eda031fe5d48d66ad3a6a634798415040fa6ab92b8e82d04cdf303afc  docs/acceptance/kb-six-interaction-remediation-20261127/project-retrain-preview-1440.png
+e200cf076ec91af3f4ed3dcb15658d3f9ecad00ab8542882c61645ffc0c00bd2  docs/acceptance/kb-six-interaction-remediation-20261127/project-sync-1440.png
+79323a4824b63df921bccd8387a560f33e27ff221db126ea7e51a4592df97683  docs/acceptance/kb-six-interaction-remediation-20261127/project-tag-settings-defined-1440.png
+d81edfffa5aee80aef9824ad4417fbba5c38a4fee8a61db1c728c04b095ad2a2  docs/acceptance/kb-six-interaction-remediation-20261127/project-tag-settings-empty-1440.png
+c4ddd9576ca34755e4db58b21570ae2dc348f9142aa4a0a5f304572ea71b04b5  docs/acceptance/kb-six-interaction-remediation-20261127/project-training-advanced-1440.png
+7536a312c9c8961ff25901c8eb6af9a2f698a8d1874659188259b0d69b51ee8c  docs/acceptance/kb-six-interaction-remediation-20261127/project-training-errors-1440.png
+3e97c052e13a2e1c4d94460eaef6014c334515e844134436d07247c617c125a8  docs/acceptance/kb-six-interaction-remediation-20261127/project-training-image-1440.png
+719e340011c5f5fad4a5d4d0b8bef00c90ab9fee6981cdd6c2e9a95e9f2caf2e  docs/acceptance/kb-six-interaction-remediation-20261127/project-training-status-1440.png
+00b5e2523e2f8c88657fc334b386fbce8dd201edfeba46b27137db58799f7872  docs/acceptance/kb-six-interaction-remediation-20261127/project-url-confirm-1440.png
+ca8ca09f9d2cbf094cbafac79c202a5c77007190dece8a2736808809b194af29  docs/acceptance/kb-six-interaction-remediation-20261127/project-url-input-1440.png
+af2c38ad8381d92e538a6fdb96c6b91c7d89ead70b5f4fc12d4417428e88387d  docs/acceptance/kb-six-interaction-remediation-20261127/project-url-preview-1440.png

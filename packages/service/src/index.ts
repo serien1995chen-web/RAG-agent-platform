@@ -74,6 +74,8 @@ export { withMongoTransaction } from './shared/persistence/with-mongo-transactio
 
 export {
   KnowledgeApplication,
+  KnowledgeTrainingApplication,
+  KnowledgeTrainingStatusRepository,
   S04IngestionApplication,
   FixtureScopedAuthPort,
   FixtureQuotaGatePort,

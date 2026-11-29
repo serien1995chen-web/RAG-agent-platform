@@ -1,0 +1,46 @@
+{
+  "url": "http://127.0.0.1:44853/dataset/detail?datasetId=6b09690dc471131b5bd9d5f4&currentTab=collectionCard",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "document": {
+    "width": 1440,
+    "height": 1095,
+    "clientWidth": 1440,
+    "clientHeight": 900
+  },
+  "layout": {
+    "importPage": null,
+    "importBody": null,
+    "importMain": null,
+    "preview": null,
+    "retrainHeader": null,
+    "modal": {
+      "x": 365,
+      "y": 141,
+      "width": 709,
+      "height": 618,
+      "padding": "0px",
+      "margin": "140px 364px",
+      "gap": "normal",
+      "borderRadius": "10px",
+      "maxWidth": "712px",
+      "overflowY": "hidden"
+    },
+    "tagActions": null,
+    "infoPanel": {
+      "x": 1123,
+      "y": 187,
+      "width": 280,
+      "height": 867,
+      "padding": "18px",
+      "margin": "0px",
+      "gap": "normal",
+      "borderRadius": "8px",
+      "maxWidth": "none",
+      "overflowY": "visible"
+    }
+  },
+  "bodyText": "跳到主要内容 知 知识库 知识库 KB 我的知识库 六项交互一致性验收-8F43B69C54 六项交互一致性验收-8F43B69C54 仅包含合成验收数据和受控失败任务 工作区可见 数据集 搜索测试 全部文件 0 个目录 · 3 个文件 训练异常列表 标签管理 新建 / 导入 目录优先排序 全部标签 验收标签 批量管理 名称 处理模式 数据量 创建/更新时间 状态 启用 操作 六项验收-8F43B69C54.md 通用文本 4 2026/11/27 19:27:11 2026/11/27 19:27:13 已就绪 预览 ··· 受控图片任务-8F43B69C54.png 图片处理 0 2026/11/27 19:27:09 2026/11/27 19:27:09 排队中 预览 ··· 受控训练异常-8F43B69C54.md 通用文本 0 2026/11/27 19:27:09 2026/11/27 19:27:09 训练异常 预览 ··· 六项交互一致性验收-8F43B69C54 通用知识库 仅包含合成验收数据和受控失败任务 基本信息 知识库 ID 6b09690dc471131b5bd9d5f4 创建者 mem_kb_six_audit_8F43B69C54 访问模式 工作区可见 更新时间 2026/11/27 19:27 模型配置 索引模型 Mock embedding 768 文本理解模型 Mock general LLM 图片理解模型 不设置 定时同步 ? 自动同步 开启后，同步型数据源会按既定周期更新；手动同步仍可在来源操作菜单中执行。 协作者 创 知识库创建者 知识库创建者与已授权成员 训练状态 受控图片任务-8F43B69C54.png 训练状态 异常(0) 图片解析 等待处理 向量化 等待处理 已就绪 等待处理"
+}

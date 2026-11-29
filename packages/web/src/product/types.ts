@@ -223,6 +223,74 @@ export interface Job {
   updatedAt: string;
 }
 
+export type TrainingStageMode =
+  | 'parse'
+  | 'imageParse'
+  | 'qa'
+  | 'image'
+  | 'auto'
+  | 'index'
+  | 'rebuild'
+  | 'ready';
+
+export interface TrainingStage {
+  mode: TrainingStageMode;
+  status: 'not_started' | 'waiting' | 'running' | 'ready' | 'error';
+  queuedCount: number;
+  trainingCount: number;
+  errorCount: number;
+}
+
+export interface TrainingDetail {
+  sourceId: string;
+  trainingType: 'chunk' | 'qa' | 'imageParse';
+  stages: TrainingStage[];
+  totalErrors: number;
+  trainedCount: number;
+}
+
+export interface TrainingError {
+  id: string;
+  sourceId: string;
+  dataId: string | null;
+  chunkIndex: number | null;
+  stage: Exclude<TrainingStageMode, 'ready'>;
+  status: 'error' | 'rebuild_failed';
+  error: {
+    code: string;
+    retryable: boolean;
+  };
+  editable: boolean;
+  deletable: boolean;
+  version: number | null;
+}
+
+export interface TrainingErrorGroup {
+  source: {
+    id: string;
+    name: string;
+    kind: SourceKind;
+    processingStatus: string;
+  };
+  errorCount: number;
+  items: TrainingError[];
+  hasMoreItems: boolean;
+  nextItemCursor: string | null;
+}
+
+export interface TrainingRetryResult {
+  code?: 'KNOWLEDGE_PARTIAL_SUCCESS';
+  requested: number;
+  succeeded: number;
+  failed: number;
+  items: Array<{
+    id: string;
+    success: boolean;
+    code?: string;
+    jobId?: string;
+  }>;
+}
+
 export interface Model {
   modelId: string;
   displayName: string;

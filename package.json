@@ -34,6 +34,7 @@
     "openapi:check": "node scripts/check-openapi.mjs",
     "knowledge:inventory": "node scripts/knowledge-inventory.mjs",
     "knowledge:check-runtime": "node scripts/knowledge-check-runtime.mjs",
+    "repair:ordinary-segment-answers": "pnpm --filter @kb/service exec node scripts/repair-ordinary-segment-answers.mjs",
     "architecture:check": "node scripts/check-architecture.mjs",
     "forbidden-files:check": "node scripts/check-forbidden-files.mjs",
     "sbom:generate": "node scripts/generate-sbom.mjs",

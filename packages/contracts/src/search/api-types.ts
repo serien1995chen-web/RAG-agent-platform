@@ -203,7 +203,7 @@ export const SearchFilterApiSchema = z
 const SearchRequestObject = z.object({
   knowledgeSpaceId: SearchObjectIdSchema,
   query: z.string().max(20_000),
-  tokenBudget: z.number().int().min(1).max(20_000),
+  tokenBudget: z.number().int().min(100).max(20_000),
   similarity: z.number().min(0).max(1).default(0.2),
   searchMode: z.enum(SEARCH_MODES).optional(),
   embeddingWeight: z.number().min(0).max(1).default(0.5),

@@ -509,6 +509,7 @@ describe('S6 C1/C2/C3 processing chain', () => {
     ).toBe('succeeded');
     const segment = await models.KnowledgeSegment.findOne({ workspaceId, sourceId }).lean();
     expect(segment?.indexStatus).toBe('indexed');
+    expect(segment?.answer).toBe('');
     expect(segment?.synonymVersion).toBe(7);
     expect(segment?.fullTextTokens.length).toBeGreaterThan(0);
     expect(segment?.indexes[0]).toMatchObject({

@@ -643,7 +643,7 @@ describe('L1-B18-B independent downstream consumers over real HTTP', () => {
           role: 'chat',
           requestId: `b18b-chat-${uniqueSuffix('id')}`,
           knowledgeSpaceId: spaceA,
-          tokenBudget: 12,
+          tokenBudget: 100,
         }),
         searchKey,
       ),
@@ -651,7 +651,7 @@ describe('L1-B18-B independent downstream consumers over real HTTP', () => {
     expect(chat.status).toBe(200);
     expect(chat.citationIds?.length).toBeGreaterThan(0);
     expect(chat.citationRecords?.length).toBe(chat.citationIds?.length);
-    expect(chat.contextCharacters).toBeLessThanOrEqual(48);
+    expect(chat.contextCharacters).toBeLessThanOrEqual(100);
     expect(['completed', 'token_budget']).toContain(chat.stopReason);
 
     const citationIds = chat.citationIds!;

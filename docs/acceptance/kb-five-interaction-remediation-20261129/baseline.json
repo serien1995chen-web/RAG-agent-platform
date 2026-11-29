@@ -1,0 +1,13 @@
+{
+  "capturedAt": "2026-11-29T12:09:54.272Z",
+  "branch": "codex/kb-six-interaction-audit-20261127",
+  "head": "9db31c2d3da37045484ba96b87edaf6446f35f57",
+  "workspaceId": "ws_kb_five_audit_9B03645BEC",
+  "memberId": "mem_kb_five_audit_9B03645BEC",
+  "spaceId": "6b0c1611845b3c408ac645c6",
+  "fixturePath": "/home/serien/RAG-agent-platform/test/fixtures/kb-import-heading-scroll-matrix.md",
+  "fixtureSha256": "e8aad832c344966a6f8cf2451aa1f5821911066b381fab7c89c45990b75ec803",
+  "sourceUrl": "https://doc.fastgpt.cn/",
+  "appBaseUrl": "http://127.0.0.1:33879",
+  "fastgptSource": "D:\\FastGPT\\FastGPT"
+}

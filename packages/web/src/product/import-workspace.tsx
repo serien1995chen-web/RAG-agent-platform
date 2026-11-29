@@ -72,6 +72,7 @@ import {
 import type { CatalogItem, Job, ProviderCatalogItem, RetrainPreview, Source } from './types';
 import { knowledgeMultipartUpload, type KnowledgeFileUploadState } from '../client/file-upload';
 import { modelsForRole } from './model-candidates';
+import { ImportConfirmation, SourcePreview } from './import-shared';
 
 // This product form mirrors the shared S5ParseSettingsPanel contract while preserving
 // the product workspace layout and its three-viewport import flow.
@@ -264,7 +265,9 @@ export function ImportWorkspace(props: {
   const [textBody, setTextBody] = useState('');
   const [urlText, setUrlText] = useState('');
   const [urlEntries, setUrlEntries] = useState<UrlEntry[]>([]);
-  const [selector, setSelector] = useState('body');
+  const [urlLimitError, setUrlLimitError] = useState('');
+  const [urlPreviewId, setUrlPreviewId] = useState<string | null>(null);
+  const [selector, setSelector] = useState('');
   const [dryRun, setDryRun] = useState(false);
   const [conflictStrategy, setConflictStrategy] = useState<'fail' | 'skip' | 'overwrite'>('fail');
   const [apiBaseUrl, setApiBaseUrl] = useState('');
@@ -285,7 +288,6 @@ export function ImportWorkspace(props: {
   const textNameRef = useRef<HTMLInputElement>(null);
   const textBodyRef = useRef<HTMLTextAreaElement>(null);
   const urlTextRef = useRef<HTMLTextAreaElement>(null);
-  const localPreviewScrollRef = useRef<HTMLDivElement>(null);
 
   const modelsQuery = useQuery({
     queryKey: ['kb-product', 'models'],
@@ -572,6 +574,7 @@ export function ImportWorkspace(props: {
   const normalizedSelector = selector.trim() || 'body';
   const urlPreviewSignature = JSON.stringify({ selector: normalizedSelector, chunking });
   const invalidateUrlPreviews = () => {
+    setUrlPreviewId(null);
     setUrlEntries((current) =>
       current.map((entry) => ({
         ...entry,
@@ -584,6 +587,7 @@ export function ImportWorkspace(props: {
   const updateUrlText = (nextText: string) => {
     setUrlText(nextText);
     const lines = urlLines(nextText);
+    setUrlLimitError(lines.length > 10 ? '每次最多输入 10 个有效链接。' : '');
     setUrlEntries((current) => {
       const used = new Set<number>();
       return lines.map((line) => {
@@ -600,8 +604,10 @@ export function ImportWorkspace(props: {
     const remaining = urlEntries.filter((entry) => entry.id !== target.id);
     setUrlEntries(remaining);
     setUrlText(remaining.map((entry) => entry.url).join('\n'));
+    if (urlPreviewId === target.id) setUrlPreviewId(remaining[0]?.id ?? null);
   };
   const previewUrl = async (target: UrlEntry) => {
+    setUrlPreviewId(target.id);
     setUrlEntries((current) =>
       current.map((entry) =>
         entry.id === target.id
@@ -639,16 +645,21 @@ export function ImportWorkspace(props: {
       );
     }
   };
+  const selectUrlPreview = (id: string) => {
+    const entry = urlEntries.find((candidate) => candidate.id === id);
+    if (!entry) return;
+    setUrlPreviewId(id);
+    if (
+      entry.phase !== 'ready' ||
+      !entry.preview ||
+      entry.previewSignature !== urlPreviewSignature
+    ) {
+      void previewUrl(entry);
+    }
+  };
   const completedUploads = uploaded.filter(
     (item) => item.phase === 'completed' && Boolean(item.id),
   );
-  const localCreatingCount = completedUploads.filter(
-    (item) => item.createStatus === 'creating',
-  ).length;
-  const localFinishedCount = completedUploads.filter(
-    (item) => item.createStatus === 'finish',
-  ).length;
-  const localRetryCount = completedUploads.length - localFinishedCount;
   const previewQuery = useQuery({
     queryKey: [
       'kb-product',
@@ -668,7 +679,6 @@ export function ImportWorkspace(props: {
       }),
     enabled: step === 2 && kind === 'text' && Boolean(textName.trim()) && Boolean(textBody.trim()),
   });
-  const localPreviewUpload = completedUploads.find((item) => item.id === localPreviewUploadId);
   const localFilePreviewQuery = useQuery({
     queryKey: [
       'kb-product',
@@ -688,9 +698,6 @@ export function ImportWorkspace(props: {
       }),
     enabled: step === 2 && (kind === 'local' || kind === 'image') && Boolean(localPreviewUploadId),
   });
-  useEffect(() => {
-    localPreviewScrollRef.current?.scrollTo({ top: 0, left: 0 });
-  }, [localPreviewUploadId]);
   const directSelection = DIRECT_SELECTION_KINDS.includes(kind);
   const isPreviewStep = kind === 'retraining' ? step === 1 : step === 2;
   const isConfirmStep = kind === 'retraining' ? step === 2 : step === 3;
@@ -1034,6 +1041,7 @@ export function ImportWorkspace(props: {
     ]);
     if (alreadyFinished + newlyFinished === urlEntries.length && urlEntries.length > 0) {
       props.onImported();
+      props.onExit();
     }
   };
 
@@ -1276,13 +1284,7 @@ export function ImportWorkspace(props: {
               !structuredPreviewQuery.error &&
               Boolean(structuredPreviewQuery.data)
             : kind === 'url'
-              ? urlEntries.length > 0 &&
-                urlEntries.every(
-                  (entry) =>
-                    entry.phase === 'ready' &&
-                    Boolean(entry.preview) &&
-                    entry.previewSignature === urlPreviewSignature,
-                )
+              ? true
               : true);
 
   const advanceStep = () => {
@@ -1300,8 +1302,33 @@ export function ImportWorkspace(props: {
       urlTextRef.current?.focus();
       return;
     }
+    if (step === 0 && kind === 'url' && urlEntries.length > 10) {
+      setUrlLimitError('每次最多输入 10 个有效链接。');
+      urlTextRef.current?.focus();
+      return;
+    }
     setStep((value) => Math.min(kind === 'retraining' ? 2 : 3, value + 1));
   };
+  const confirmationTotal =
+    kind === 'url'
+      ? urlEntries.length
+      : kind === 'retraining'
+        ? retrainingSource
+          ? 1
+          : 0
+        : completedUploads.length;
+  const confirmationFinished =
+    kind === 'url'
+      ? urlEntries.filter((entry) => entry.phase === 'finished').length
+      : kind === 'retraining'
+        ? 0
+        : completedUploads.filter((item) => item.createStatus === 'finish').length;
+  const confirmationCreating =
+    kind === 'url'
+      ? urlEntries.filter((entry) => entry.phase === 'creating').length
+      : kind === 'retraining'
+        ? 0
+        : completedUploads.filter((item) => item.createStatus === 'creating').length;
 
   return (
     <ProductPage className="kb2-import-page">
@@ -1517,28 +1544,47 @@ export function ImportWorkspace(props: {
               ) : null}
 
               {step === 0 && kind === 'url' ? (
-                <div className="kb2-form-grid">
-                  <ProductField
-                    label="网页地址"
-                    hint="每行一个 URL；空白行会忽略，每个条目只抓取当前页面"
-                  >
+                <div className="kb2-url-form">
+                  <label className="kb2-url-form__row">
+                    <span className="kb2-url-form__label">网络链接</span>
                     <ProductTextarea
                       ref={urlTextRef}
+                      aria-label="网络链接"
                       value={urlText}
                       onChange={(event) => updateUrlText(event.target.value)}
-                      rows={7}
-                      placeholder={'https://example.com/page\nhttps://example.com/another-page'}
+                      rows={10}
+                      placeholder={
+                        '仅支持静态链接，如果上传后数据为空，可能该链接无法被读取\n每行一个，每次最多 10 个链接'
+                      }
                     />
-                  </ProductField>
-                  <ProductField label="内容选择器" hint="默认抓取 body">
+                  </label>
+                  <div className="kb2-url-form__row">
+                    <span className="kb2-url-form__label">
+                      <span>选择器</span>
+                      <a
+                        href="https://doc.fastgpt.cn/guide/dataset/websync#selector"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        使用教程
+                      </a>
+                    </span>
                     <ProductInput
+                      aria-label="选择器"
+                      maxLength={200}
                       value={selector}
+                      placeholder="body .content #document"
                       onChange={(event) => {
                         setSelector(event.target.value);
                         invalidateUrlPreviews();
                       }}
                     />
-                  </ProductField>
+                  </div>
+                  {urlLimitError ? (
+                    <p className="kb2-url-form__error" role="alert">
+                      {urlLimitError}
+                    </p>
+                  ) : null}
                   <div className="kb2-url-tags" role="group" aria-label="待导入网页">
                     {urlEntries.map((entry) => (
                       <span className="kb2-url-tag" data-testid="b10-url-tag" key={entry.id}>
@@ -2032,7 +2078,7 @@ export function ImportWorkspace(props: {
 
           {isPreviewStep ? (
             <div className="kb2-import-preview">
-              {kind !== 'local' ? (
+              {!['local', 'image', 'retraining', 'url'].includes(kind) ? (
                 <div className="kb2-import-preview__header">
                   <CheckIcon boxSize={5} />
                   <div>
@@ -2041,7 +2087,7 @@ export function ImportWorkspace(props: {
                   </div>
                 </div>
               ) : null}
-              {kind !== 'local' && kind !== 'image' ? (
+              {!['local', 'image', 'retraining', 'url'].includes(kind) ? (
                 <div className="kb2-info-group">
                   {preview.rows.map((row) => (
                     <InfoRow key={row.label} label={row.label} value={row.value} />
@@ -2049,155 +2095,84 @@ export function ImportWorkspace(props: {
                 </div>
               ) : null}
               {kind === 'retraining' ? (
-                <section className="kb2-local-file-preview" aria-label="重训练数据预览">
-                  <div className="kb2-local-file-list">
-                    <header>
-                      <strong>文件列表</strong>
-                      <small>1 个来源</small>
-                    </header>
-                    <div role="listbox" aria-label="当前来源">
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected="true"
-                        className="kb2-local-file-row is-selected"
-                      >
-                        <AttachmentIcon boxSize={4} />
-                        <span>{retrainingSource?.name ?? '当前来源'}</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div className="kb2-local-chunk-preview">
-                    <header>
-                      <strong>分块预览</strong>
-                      <small>
-                        {retrainPreviewQuery.data
-                          ? retrainPreviewQuery.data.kind === 'chunks'
-                            ? `共 ${retrainPreviewQuery.data.totalChunks} 个分块，最多展示 ${retrainPreviewQuery.data.chunks.length} 个`
-                            : `图片 ${retrainPreviewQuery.data.images.length} 张`
-                          : '正在加载'}
-                      </small>
-                    </header>
-                    <ProductError
-                      error={retrainingSourceQuery.error ?? retrainPreviewQuery.error}
-                      onRetry={() => void retrainPreviewQuery.refetch()}
-                    />
-                    <div className="kb2-local-chunk-scroll">
-                      {retrainPreviewQuery.isLoading ? (
-                        <div className="kb2-center-state" role="status">
-                          <Spinner size="sm" /> 正在按新参数生成真实预览…
-                        </div>
-                      ) : retrainPreviewQuery.data?.kind === 'chunks' ? (
-                        retrainPreviewQuery.data.totalChunks === 0 ? (
-                          <ProductEmpty title="没有生成分块" description="请返回调整参数后重试。" />
-                        ) : (
-                          <div className="kb2-chunk-preview-list">
-                            {retrainPreviewQuery.data.chunks.map((chunk) => (
-                              <article className="kb2-chunk-preview" key={chunk.index}>
-                                <span>#{chunk.index + 1}</span>
-                                <S7MarkdownRenderer className="kb2-chunk-markdown">
-                                  {chunk.text}
-                                </S7MarkdownRenderer>
-                              </article>
-                            ))}
-                          </div>
-                        )
-                      ) : retrainPreviewQuery.data?.kind === 'image' ? (
-                        <div className="kb2-info-group">
-                          <InfoRow
-                            label="图片数量"
-                            value={String(retrainPreviewQuery.data.images.length)}
-                          />
-                          <InfoRow
-                            label="内容哈希"
-                            value={retrainPreviewQuery.data.contentHash || '-'}
-                          />
-                        </div>
-                      ) : (
-                        <div className="kb2-note">暂无可展示的预览数据。</div>
-                      )}
-                    </div>
-                  </div>
-                </section>
+                <SourcePreview
+                  ariaLabel="重训练数据预览"
+                  sources={
+                    retrainingSource
+                      ? [
+                          {
+                            id: retrainingSource.id,
+                            name: retrainingSource.name,
+                            icon: <AttachmentIcon boxSize={4} />,
+                          },
+                        ]
+                      : []
+                  }
+                  selectedId={retrainingSource?.id ?? null}
+                  onSelect={() => undefined}
+                  chunks={
+                    retrainPreviewQuery.data?.kind === 'chunks'
+                      ? retrainPreviewQuery.data.chunks.map((chunk) => ({
+                          key: String(chunk.index),
+                          index: chunk.index,
+                          content: <S7MarkdownRenderer>{chunk.text}</S7MarkdownRenderer>,
+                        }))
+                      : retrainPreviewQuery.data?.kind === 'image'
+                        ? [
+                            {
+                              key: 'images',
+                              index: 0,
+                              content: (
+                                <span>
+                                  图片 {retrainPreviewQuery.data.images.length} 张，内容哈希{' '}
+                                  {retrainPreviewQuery.data.contentHash || '-'}
+                                </span>
+                              ),
+                            },
+                          ]
+                        : []
+                  }
+                  summary={
+                    retrainPreviewQuery.data
+                      ? retrainPreviewQuery.data.kind === 'chunks'
+                        ? `共 ${retrainPreviewQuery.data.totalChunks} 个分块，最多展示 ${retrainPreviewQuery.data.chunks.length} 个`
+                        : `图片 ${retrainPreviewQuery.data.images.length} 张`
+                      : '正在加载'
+                  }
+                  loading={retrainPreviewQuery.isLoading}
+                  error={retrainingSourceQuery.error ?? retrainPreviewQuery.error}
+                  onRetry={() => void retrainPreviewQuery.refetch()}
+                  emptyTitle="没有生成分块"
+                  emptyDescription="请返回调整参数后重试。"
+                />
               ) : kind === 'local' || kind === 'image' ? (
-                <section className="kb2-local-file-preview" aria-label="本地文件分块预览">
-                  <div className="kb2-local-file-list">
-                    <header>
-                      <strong>文件列表</strong>
-                      <small>{completedUploads.length} 个文件</small>
-                    </header>
-                    <div role="listbox" aria-label="选择要预览的文件">
-                      {completedUploads.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          role="option"
-                          aria-selected={localPreviewUploadId === item.id}
-                          className={
-                            localPreviewUploadId === item.id
-                              ? 'kb2-local-file-row is-selected'
-                              : 'kb2-local-file-row'
-                          }
-                          onClick={() => setLocalPreviewUploadId(item.id)}
-                        >
-                          <AttachmentIcon boxSize={4} />
-                          <span>{item.name}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="kb2-local-chunk-preview">
-                    <header>
-                      <strong>分块预览</strong>
-                      <small>
-                        {localFilePreviewQuery.data
-                          ? `共 ${localFilePreviewQuery.data.totalChunks} 个分块，最多展示 ${localFilePreviewQuery.data.chunks.length} 个`
-                          : '选择文件后加载'}
-                      </small>
-                    </header>
-                    <ProductError
-                      error={localFilePreviewQuery.error}
-                      onRetry={() => void localFilePreviewQuery.refetch()}
-                    />
-                    <div ref={localPreviewScrollRef} className="kb2-local-chunk-scroll">
-                      {!localPreviewUploadId ? (
-                        <ProductEmpty
-                          title="尚未选择文件"
-                          description="从左侧文件列表选择一个文件查看真实分块。"
-                        />
-                      ) : localFilePreviewQuery.isLoading ? (
-                        <div className="kb2-center-state" role="status">
-                          <Spinner size="sm" /> 正在解析并生成分块…
-                        </div>
-                      ) : localFilePreviewQuery.data ? (
-                        localFilePreviewQuery.data.totalChunks === 0 ? (
-                          <div className="kb2-error-panel" role="alert">
-                            <WarningIcon boxSize={4} />
-                            <div>
-                              <strong>没有生成分块</strong>
-                              <span>请返回参数设置调整解析方式或分块条件后重试。</span>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="kb2-chunk-preview-list">
-                            {localFilePreviewQuery.data.chunks.map((chunk) => (
-                              <article className="kb2-chunk-preview" key={chunk.index}>
-                                <span>#{chunk.index + 1}</span>
-                                <S7MarkdownRenderer className="kb2-chunk-markdown">
-                                  {chunk.text}
-                                </S7MarkdownRenderer>
-                              </article>
-                            ))}
-                          </div>
-                        )
-                      ) : (
-                        <div className="kb2-note">
-                          {localPreviewUpload?.name ?? '文件'} 尚未生成可预览内容。
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </section>
+                <SourcePreview
+                  ariaLabel="本地文件分块预览"
+                  sources={completedUploads.map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    icon: <AttachmentIcon boxSize={4} />,
+                  }))}
+                  selectedId={localPreviewUploadId}
+                  onSelect={setLocalPreviewUploadId}
+                  chunks={
+                    localFilePreviewQuery.data?.chunks.map((chunk) => ({
+                      key: String(chunk.index),
+                      index: chunk.index,
+                      content: <S7MarkdownRenderer>{chunk.text}</S7MarkdownRenderer>,
+                    })) ?? []
+                  }
+                  summary={
+                    localFilePreviewQuery.data
+                      ? `共 ${localFilePreviewQuery.data.totalChunks} 个分块，最多展示 ${localFilePreviewQuery.data.chunks.length} 个`
+                      : '选择文件后加载'
+                  }
+                  loading={localFilePreviewQuery.isLoading}
+                  error={localFilePreviewQuery.error}
+                  onRetry={() => void localFilePreviewQuery.refetch()}
+                  notSelectedTitle="尚未选择文件"
+                  notSelectedDescription="从左侧文件列表选择一个文件查看真实分块。"
+                />
               ) : kind === 'text' ? (
                 <section aria-label="文本分块预览">
                   <ProductError
@@ -2238,97 +2213,45 @@ export function ImportWorkspace(props: {
                   )}
                 </section>
               ) : kind === 'url' ? (
-                <section aria-label="URL 分块预览">
-                  {!urlEntries.some(
-                    (entry) =>
-                      entry.phase === 'ready' &&
-                      entry.preview &&
-                      entry.previewSignature === urlPreviewSignature,
-                  ) ? (
-                    <div className="kb2-note">请先预览：逐个抓取网页后继续。</div>
-                  ) : null}
-                  <div className="kb2-url-preview-list">
-                    {urlEntries.map((entry) => {
-                      const preview = entry.preview;
-                      const errorView = entry.error ? productErrorView(entry.error) : null;
-                      return (
-                        <article
-                          className="kb2-url-preview"
-                          data-testid="b10-url-preview-row"
-                          key={entry.id}
-                        >
-                          <header>
-                            <div>
-                              <strong>{preview?.title ?? entry.url}</strong>
-                              <small>{entry.url}</small>
-                            </div>
-                            <StatusTag
-                              value={
-                                entry.phase === 'ready'
-                                  ? '已预览'
-                                  : entry.phase === 'previewing'
-                                    ? '抓取中'
-                                    : entry.phase === 'error'
-                                      ? '失败'
-                                      : '等待预览'
-                              }
-                              tone={
-                                entry.phase === 'ready'
-                                  ? 'success'
-                                  : entry.phase === 'error'
-                                    ? 'danger'
-                                    : entry.phase === 'previewing'
-                                      ? 'info'
-                                      : 'neutral'
-                              }
-                            />
-                            <ProductButton
-                              size="sm"
-                              busy={entry.phase === 'previewing'}
-                              onClick={() => void previewUrl(entry)}
-                            >
-                              {preview ? '重新预览' : '预览'}
-                            </ProductButton>
-                          </header>
-                          <ProductError error={entry.error} />
-                          {preview ? (
-                            <>
-                              <div className="kb2-info-group">
-                                <InfoRow label="安全 URL" value={preview.safeUrl} />
-                                <InfoRow label="正文选择器" value={preview.selector} />
-                                <InfoRow label="分块数量" value={String(preview.totalChunks)} />
-                                <InfoRow label="正文哈希" value={preview.contentHash} />
-                              </div>
-                              <div className="kb2-chunk-preview-list">
-                                {preview.chunks.map((chunk, index) => (
-                                  <article
-                                    className="kb2-chunk-preview"
-                                    key={`${entry.id}:${index}`}
-                                  >
-                                    <span>#{index + 1}</span>
-                                    <S7MarkdownRenderer className="kb2-chunk-markdown">
-                                      {chunk.q}
-                                    </S7MarkdownRenderer>
-                                  </article>
-                                ))}
-                              </div>
-                              {preview.truncated ? (
-                                <p className="kb2-table-muted">
-                                  仅展示前 {preview.chunks.length} 个分块。
-                                </p>
-                              ) : null}
-                            </>
-                          ) : errorView ? (
-                            <p className="kb2-table-muted">
-                              {errorView.code}
-                              {errorView.traceId ? ` · Trace ${errorView.traceId}` : ''}
-                            </p>
-                          ) : null}
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
+                <SourcePreview
+                  ariaLabel="URL 分块预览"
+                  sources={urlEntries.map((entry) => ({
+                    id: entry.id,
+                    name: entry.url,
+                    icon: <LinkIcon boxSize={4} />,
+                  }))}
+                  selectedId={urlPreviewId}
+                  onSelect={selectUrlPreview}
+                  chunks={
+                    urlEntries
+                      .find((entry) => entry.id === urlPreviewId)
+                      ?.preview?.chunks.map((chunk, index) => ({
+                        key: `${urlPreviewId}:${index}`,
+                        index,
+                        content: <S7MarkdownRenderer>{chunk.q}</S7MarkdownRenderer>,
+                      })) ?? []
+                  }
+                  summary={
+                    urlEntries.find((entry) => entry.id === urlPreviewId)?.preview
+                      ? `共 ${
+                          urlEntries.find((entry) => entry.id === urlPreviewId)?.preview
+                            ?.totalChunks ?? 0
+                        } 个分块`
+                      : '选择来源后加载'
+                  }
+                  loading={
+                    urlEntries.find((entry) => entry.id === urlPreviewId)?.phase === 'previewing'
+                  }
+                  error={urlEntries.find((entry) => entry.id === urlPreviewId)?.error}
+                  onRetry={() => {
+                    const entry = urlEntries.find((candidate) => candidate.id === urlPreviewId);
+                    if (entry) void previewUrl(entry);
+                  }}
+                  notSelectedTitle="尚未选择网页"
+                  notSelectedDescription="点击左侧网页后在右侧查看真实分块。"
+                  emptyTitle="网页没有可预览内容"
+                  emptyDescription="请检查链接是否可访问、选择器是否正确。"
+                />
               ) : kind === 'template' || kind === 'backup' ? (
                 <section aria-label="结构化导入预览">
                   <ProductError
@@ -2405,124 +2328,60 @@ export function ImportWorkspace(props: {
                   导入任务已提交：{jobId}
                 </div>
               ) : null}
-              {kind === 'url' ? (
-                <section aria-label="网页导入状态" className="kb2-url-submit-list">
-                  {urlEntries.map((entry) => (
-                    <article
-                      className="kb2-url-submit-row"
-                      data-testid="b10-url-submit-row"
-                      key={entry.id}
-                    >
-                      <div>
-                        <strong>{entry.preview?.title ?? entry.url}</strong>
-                        <small>{entry.url}</small>
-                      </div>
-                      <StatusTag
-                        value={
-                          entry.phase === 'finished'
-                            ? '完成'
-                            : entry.phase === 'creating'
-                              ? '创建中'
-                              : entry.phase === 'error'
-                                ? '错误'
-                                : '等待中'
-                        }
-                        tone={
-                          entry.phase === 'finished'
-                            ? 'success'
-                            : entry.phase === 'creating'
-                              ? 'info'
-                              : entry.phase === 'error'
-                                ? 'danger'
-                                : 'neutral'
-                        }
-                      />
-                      {entry.jobId ? <code>{entry.jobId}</code> : null}
-                      <ProductError error={entry.error} />
-                    </article>
-                  ))}
-                </section>
-              ) : null}
-              {(kind === 'local' || kind === 'retraining') && !jobId ? (
-                <LocalUploadConfirmation
+              {['url', 'local', 'image', 'retraining'].includes(kind) && !jobId ? (
+                <ImportConfirmation
+                  ariaLabel="确认上传来源"
                   items={
-                    kind === 'retraining' && retrainingSource
-                      ? [
-                          {
-                            rowId: retrainingSource.id,
-                            id: retrainingSource.id,
-                            name: retrainingSource.name,
-                            sizeBytes: retrainingSource.sizeBytes ?? 0,
-                            progress: 100,
-                            phase: 'completed',
-                            error: null,
-                            createStatus: 'waiting',
-                            createError: null,
-                          },
-                        ]
-                      : completedUploads
+                    kind === 'url'
+                      ? urlEntries.map((entry) => ({
+                          id: entry.id,
+                          name: entry.url,
+                          status:
+                            entry.phase === 'finished'
+                              ? ('finish' as const)
+                              : entry.phase === 'creating'
+                                ? ('creating' as const)
+                                : entry.phase === 'error'
+                                  ? ('error' as const)
+                                  : ('waiting' as const),
+                          error: entry.error,
+                          removable: !['creating', 'finished'].includes(entry.phase),
+                          icon: <LinkIcon boxSize={4} />,
+                        }))
+                      : kind === 'retraining' && retrainingSource
+                        ? [
+                            {
+                              id: retrainingSource.id,
+                              name: retrainingSource.name,
+                              status: 'waiting' as const,
+                              removable: true,
+                              icon: <AttachmentIcon boxSize={4} />,
+                            },
+                          ]
+                        : completedUploads.map((item) => ({
+                            id: item.rowId,
+                            name: item.name,
+                            status: item.createStatus,
+                            error: item.createError,
+                            removable: !['creating', 'finish'].includes(item.createStatus),
+                            icon: <AttachmentIcon boxSize={4} />,
+                          }))
                   }
                   busy={busy}
-                  onRemove={removeUpload}
+                  onRemove={(id) => {
+                    if (kind === 'url') {
+                      const entry = urlEntries.find((candidate) => candidate.id === id);
+                      if (entry) removeUrlEntry(entry);
+                      return;
+                    }
+                    removeUpload(id);
+                  }}
                 />
               ) : !jobId ? (
                 <>
                   <ProductEmpty
-                    title={
-                      kind === 'url'
-                        ? urlEntries.every((entry) => entry.phase === 'finished')
-                          ? '网页导入完成'
-                          : urlEntries.some((entry) => entry.phase === 'finished')
-                            ? '网页导入部分完成'
-                            : '准备提交网页导入'
-                        : '准备提交导入'
-                    }
-                    description={
-                      kind === 'url'
-                        ? `完成 ${urlEntries.filter((entry) => entry.phase === 'finished').length} / ${urlEntries.length}；只重试失败或等待项。`
-                        : '提交后以服务端返回的 Job ID、状态和进度为准。'
-                    }
-                    action={
-                      <div className="kb2-inline-actions">
-                        {kind === 'url' &&
-                        urlEntries.some((entry) => entry.phase === 'error') &&
-                        !urlEntries.some((entry) => entry.phase === 'finished') ? (
-                          <ProductButton
-                            disabled={busy}
-                            onClick={() => {
-                              setStep(1);
-                              setSubmitError(null);
-                            }}
-                          >
-                            重新编辑
-                          </ProductButton>
-                        ) : null}
-                        <ProductButton
-                          tone="primary"
-                          busy={busy}
-                          disabled={kind === 'retraining'}
-                          onClick={() => {
-                            if (
-                              kind === 'url' &&
-                              urlEntries.every((entry) => entry.phase === 'finished')
-                            ) {
-                              props.onExit();
-                              return;
-                            }
-                            void submit();
-                          }}
-                        >
-                          {kind === 'url' && urlEntries.every((entry) => entry.phase === 'finished')
-                            ? '返回 Collection'
-                            : kind === 'url' &&
-                                urlEntries.some((entry) => entry.phase === 'finished')
-                              ? '继续上传'
-                              : kind === 'url'
-                                ? '开始上传'
-                                : '确认上传'}
-                        </ProductButton>
-                      </div>
-                    }
+                    title="准备提交导入"
+                    description="提交后以服务端返回的 Job ID、状态和进度为准。"
                   />
                   <ProductError error={submitError} />
                 </>
@@ -2553,20 +2412,14 @@ export function ImportWorkspace(props: {
                 提交导入
               </ProductButton>
             ) : null}
-            {kind === 'retraining' && step === 2 ? (
-              <ProductButton
-                tone="primary"
-                busy={busy}
-                disabled={!retrainingSource || !previewReady}
-                onClick={() => void submit()}
-              >
-                确认上传
-              </ProductButton>
-            ) : step < 3 ? (
+            {step < 3 && !(kind === 'retraining' && step === 2) ? (
               <ProductButton
                 tone="primary"
                 disabled={
                   (step === 0 && directSelection && kind === 'local' && !uploadsReady) ||
+                  (step === 0 &&
+                    kind === 'url' &&
+                    (urlEntries.length === 0 || Boolean(urlLimitError))) ||
                   (kind === 'retraining' && step === 0 && !uploadsReady) ||
                   (step === 1 && !uploadsReady) ||
                   (step === 2 && !previewReady)
@@ -2576,19 +2429,39 @@ export function ImportWorkspace(props: {
                 下一步
                 <ChevronRightIcon boxSize={3.5} />
               </ProductButton>
-            ) : kind === 'local' && !jobId ? (
+            ) : isConfirmStep && !jobId ? (
               <ProductButton
                 tone="primary"
                 busy={busy}
-                disabled={!uploadsReady || localCreatingCount > 0}
-                onClick={() => void submit()}
+                disabled={
+                  (['url', 'local', 'image', 'retraining'].includes(kind) &&
+                    (confirmationTotal === 0 ||
+                      confirmationCreating > 0 ||
+                      (kind === 'retraining' && (!retrainingSource || !previewReady)))) ||
+                  (!['url', 'local', 'image', 'retraining'].includes(kind) && !uploadsReady)
+                }
+                onClick={() => {
+                  if (confirmationFinished === confirmationTotal && confirmationTotal > 0) {
+                    props.onExit();
+                    return;
+                  }
+                  void submit();
+                }}
               >
-                {completedUploads.length > 0 ? `共 ${completedUploads.length} 个文件 | ` : ''}
-                {localCreatingCount > 0
-                  ? '创建中'
-                  : localFinishedCount > 0 && localRetryCount > 0
-                    ? '继续上传'
-                    : '开始上传'}
+                {['url', 'local', 'image', 'retraining'].includes(kind) ? (
+                  <>
+                    {confirmationTotal > 0 ? `共 ${confirmationTotal} 个文件 | ` : ''}
+                    {confirmationCreating > 0
+                      ? '创建中'
+                      : confirmationFinished === confirmationTotal && confirmationTotal > 0
+                        ? '上传完成'
+                        : confirmationFinished > 0
+                          ? '继续上传'
+                          : '开始上传'}
+                  </>
+                ) : (
+                  '确认上传'
+                )}
               </ProductButton>
             ) : jobId ? (
               <ProductButton tone="primary" onClick={props.onExit}>
@@ -2599,77 +2472,6 @@ export function ImportWorkspace(props: {
         </main>
       </div>
     </ProductPage>
-  );
-}
-
-function LocalUploadConfirmation(props: {
-  items: ImportedUpload[];
-  busy: boolean;
-  onRemove: (rowId: string) => void;
-}) {
-  return (
-    <section className="kb2-import-upload-confirmation" aria-label="确认上传来源">
-      <div className="kb2-table-wrap">
-        <table className="kb2-table">
-          <thead>
-            <tr>
-              <th>来源名</th>
-              <th>状态</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {props.items.map((item) => {
-              const createError =
-                item.createError === null ? null : productErrorView(item.createError);
-              const status =
-                item.createStatus === 'finish'
-                  ? { label: '完成', tone: 'success' as const }
-                  : item.createStatus === 'creating'
-                    ? { label: '创建中', tone: 'info' as const }
-                    : item.createStatus === 'error'
-                      ? { label: '错误', tone: 'danger' as const }
-                      : { label: '等待中', tone: 'neutral' as const };
-              return (
-                <tr key={item.rowId}>
-                  <td>
-                    <span className="kb2-import-upload-confirmation__name">
-                      <AttachmentIcon boxSize={4} />
-                      <span>{item.name}</span>
-                    </span>
-                  </td>
-                  <td>
-                    <StatusTag value={status.label} tone={status.tone} />
-                    {createError ? (
-                      <small
-                        className="kb2-import-upload-confirmation__error"
-                        title={createError.message}
-                      >
-                        {createError.message}
-                      </small>
-                    ) : null}
-                  </td>
-                  <td>
-                    <ProductIconButton
-                      label={`移除 ${item.name}`}
-                      tone="danger"
-                      disabled={
-                        props.busy ||
-                        item.createStatus === 'creating' ||
-                        item.createStatus === 'finish'
-                      }
-                      onClick={() => props.onRemove(item.rowId)}
-                    >
-                      <CloseIcon boxSize={3} />
-                    </ProductIconButton>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
   );
 }
 

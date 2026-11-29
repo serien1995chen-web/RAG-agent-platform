@@ -1,0 +1,14 @@
+{
+  "capturedAt": "2026-11-27T12:57:26.700Z",
+  "branch": "codex/kb-six-interaction-audit-20261127",
+  "head": "9db31c2d3da37045484ba96b87edaf6446f35f57",
+  "workspaceId": "ws_kb_six_audit_4A75388759",
+  "memberId": "mem_kb_six_audit_4A75388759",
+  "spaceId": "6b097e36ebf3ef5d024997fd",
+  "fixturePath": "/home/serien/RAG-agent-platform/test/fixtures/kb-import-heading-scroll-matrix.md",
+  "importedName": "六项验收-4A75388759.md",
+  "failedName": "受控训练异常-4A75388759.md",
+  "advancedName": "受控复合索引任务-4A75388759.md",
+  "appBaseUrl": "http://127.0.0.1:34723",
+  "fastgptSource": "D:\\FastGPT\\FastGPT"
+}

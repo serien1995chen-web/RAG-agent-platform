@@ -48,12 +48,12 @@ describe('S6 Job and index contract', () => {
       expect(runtimeIds.has(operationId), operationId).toBe(true);
       expect(deferredIds.has(operationId), operationId).toBe(false);
     }
-    expect(RUNTIME_ROUTE_REGISTRY).toHaveLength(127);
+    expect(RUNTIME_ROUTE_REGISTRY).toHaveLength(131);
     expect(DEFERRED_OPERATION_MANIFEST).toHaveLength(0);
     expect(TARGET_CONTRACT_COUNTS).toEqual({
-      paths: 98,
-      operations: 127,
-      schemas: 149,
+      paths: 102,
+      operations: 131,
+      schemas: 158,
       parameters: 8,
     });
   });

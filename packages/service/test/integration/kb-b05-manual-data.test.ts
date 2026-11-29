@@ -189,6 +189,10 @@ describe('B05 DATA-004 direct Segment creation and batch processing', () => {
     const list = await catalog.listSegments(sourceId, { limit: 20, sort: 'order' }, context);
     expect(list.items.map((item) => item.id)).toEqual([chunk.id, qa.id]);
     expect(list.items.map((item) => item.indexStatus)).toEqual(['pending', 'pending']);
+    const chunkSegment = await catalog.getSegment(chunk.id, context);
+    const qaSegment = await catalog.getSegment(qa.id, context);
+    expect(chunkSegment.answer).toBe('');
+    expect(qaSegment.answer).toBe(segmentInput(2).answer);
 
     const models = registerKnowledgeModels(connection);
     const indexJobs = await models.KnowledgeJob.find({
@@ -504,7 +508,7 @@ describe('B05 DATA-004 direct Segment creation and batch processing', () => {
     expect(created).toMatchObject({
       id: expect.any(String),
       question: segmentInput(20).question,
-      answer: segmentInput(20).answer,
+      answer: '',
       indexStatus: 'pending',
     });
   });

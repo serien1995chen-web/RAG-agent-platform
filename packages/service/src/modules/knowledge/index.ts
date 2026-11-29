@@ -114,6 +114,8 @@ export type {
 } from './repository/catalog.repository';
 export { KnowledgeJobRepository } from './repository/job.repository';
 export { KnowledgeJobExecutionRepository } from './repository/job-execution.repository';
+export { KnowledgeTrainingApplication } from './application/training.application';
+export { KnowledgeTrainingStatusRepository } from './repository/training-status.repository';
 export { KnowledgeSegmentIndexRepository } from './repository/segment-index.repository';
 export { KnowledgeFullTextRepository } from './repository/fulltext.repository';
 export { S6ProcessingRepository } from './repository/s06-processing.repository';
