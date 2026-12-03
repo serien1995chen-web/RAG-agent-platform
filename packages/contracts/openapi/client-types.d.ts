@@ -20,6 +20,7 @@ export type OperationId =
   | 'API-FILE-CONTENT'
   | 'API-FILE-DOWNLOAD'
   | 'API-FILE-PREVIEW'
+  | 'API-SEARCH-CHAT-RETRIEVAL'
   | 'API-JOB-LIST'
   | 'API-JOB-CREATE'
   | 'API-JOB-GET'
@@ -153,6 +154,7 @@ export type RuntimeOperationId =
   | 'API-FILE-CONTENT'
   | 'API-FILE-DOWNLOAD'
   | 'API-FILE-PREVIEW'
+  | 'API-SEARCH-CHAT-RETRIEVAL'
   | 'API-JOB-LIST'
   | 'API-JOB-CREATE'
   | 'API-JOB-GET'
@@ -285,6 +287,9 @@ export type SchemaName =
   | 'AuditEventList'
   | 'BatchResult'
   | 'BinaryStream'
+  | 'ChatRetrievalFragment'
+  | 'ChatRetrievalRequest'
+  | 'ChatRetrievalResponse'
   | 'ChunkingSettings'
   | 'Citation'
   | 'CleanupCreate'
@@ -445,6 +450,9 @@ export interface SchemaPropertyMap {
   "AuditEventList": "items" | "pageInfo";
   "BatchResult": "code" | "failed" | "items" | "requested" | "succeeded";
   "BinaryStream": never;
+  "ChatRetrievalFragment": "citationId" | "knowledgeSpaceId" | "knowledgeSpaceName" | "score" | "segmentId" | "sourceId" | "sourceName" | "sourceUrl" | "text" | "title";
+  "ChatRetrievalRequest": "knowledgeSpaceIds" | "maxFragments" | "query" | "searchMode" | "similarity" | "tokenBudget" | "usingRerank";
+  "ChatRetrievalResponse": "contextText" | "degraded" | "durationMs" | "fragments" | "partial" | "searchId";
   "ChunkingSettings": "autoIndexes" | "chunkSettingMode" | "chunkSize" | "chunkSplitMode" | "chunkSplitter" | "chunkTriggerMinSize" | "chunkTriggerType" | "dataEnhanceCollectionName" | "imageIndex" | "indexPrefixTitle" | "indexSize" | "overlap" | "paragraphChunkAIMode" | "paragraphChunkDeep" | "paragraphChunkMinSize" | "qaPrompt" | "trainingType";
   "Citation": "citationId" | "expiresAt" | "knowledgeSpaceId" | "quoteText" | "score" | "segmentId" | "segmentRange" | "snapshotHash" | "sourceId" | "sourceUrl" | "title" | "version";
   "CleanupCreate": "scope";
@@ -606,6 +614,9 @@ export interface RequiredSchemaPropertyMap {
   "AuditEventList": "items" | "pageInfo";
   "BatchResult": "failed" | "items" | "requested" | "succeeded";
   "BinaryStream": never;
+  "ChatRetrievalFragment": "citationId" | "knowledgeSpaceId" | "knowledgeSpaceName" | "score" | "segmentId" | "sourceId" | "sourceName" | "sourceUrl" | "text" | "title";
+  "ChatRetrievalRequest": "knowledgeSpaceIds" | "query";
+  "ChatRetrievalResponse": "contextText" | "degraded" | "durationMs" | "fragments" | "partial" | "searchId";
   "ChunkingSettings": "chunkSettingMode" | "trainingType";
   "Citation": "citationId" | "expiresAt" | "knowledgeSpaceId" | "quoteText" | "score" | "segmentId" | "segmentRange" | "snapshotHash" | "sourceId" | "sourceUrl" | "title" | "version";
   "CleanupCreate": "scope";
@@ -771,6 +782,7 @@ export interface RuntimeRouteMethodPathMap {
   'API-FILE-CONTENT': 'GET /v1/knowledge/files/{blobId}/content';
   'API-FILE-DOWNLOAD': 'POST /v1/knowledge/files/{blobId}/download';
   'API-FILE-PREVIEW': 'POST /v1/knowledge/files/{blobId}/preview';
+  'API-SEARCH-CHAT-RETRIEVAL': 'POST /v1/knowledge/integrations/chat/retrieval';
   'API-JOB-LIST': 'GET /v1/knowledge/jobs';
   'API-JOB-CREATE': 'POST /v1/knowledge/jobs';
   'API-JOB-GET': 'GET /v1/knowledge/jobs/{jobId}';

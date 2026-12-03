@@ -16,6 +16,7 @@ export type S7SearchPersistenceMode = SearchApiMode | 'multi_space' | 'image' | 
 
 export interface S7AuthorizedSpace {
   spaceId: string;
+  name?: string;
   workspaceId: string;
   sourcePermissionEnabled: boolean;
 }

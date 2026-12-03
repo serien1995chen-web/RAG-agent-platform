@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const TARGET_CONTRACT_COUNTS = Object.freeze({
-  paths: 102,
-  operations: 131,
-  schemas: 158,
+  paths: 103,
+  operations: 132,
+  schemas: 161,
   parameters: 8,
 });
 
@@ -123,6 +123,7 @@ export const RUNTIME_OPERATION_IDS = Object.freeze([
   'API-SEARCH-FULLTEXT',
   'API-SEARCH-HYBRID',
   'API-SEARCH-MULTI',
+  'API-SEARCH-CHAT-RETRIEVAL',
   'API-SEARCH-IMAGE',
   'API-SEARCH-DEEP',
   'API-CITATION-GET',
@@ -316,6 +317,9 @@ function capabilityIdsOf(operationId) {
     }
     if (operationId.endsWith('IMAGE')) return ['SEARCH-006', 'MULTI-001', 'DOWN-002'];
     if (operationId.endsWith('MULTI')) return ['SEARCH-005', 'SEARCH-007', 'DOWN-001'];
+    if (operationId.endsWith('CHAT-RETRIEVAL')) {
+      return ['SEARCH-005', 'SEARCH-007', 'DOWN-001'];
+    }
     return ['SEARCH-008'];
   }
   if (operationId.startsWith('API-CITATION-')) return ['SEARCH-009', 'DOWN-003'];

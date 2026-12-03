@@ -15809,6 +15809,181 @@
         }
       }
     },
+    "/v1/knowledge/integrations/chat/retrieval": {
+      "post": {
+        "operationId": "API-SEARCH-CHAT-RETRIEVAL",
+        "summary": "面向会话式 RAG 的多知识库检索与上下文聚合",
+        "tags": [
+          "检索"
+        ],
+        "parameters": [
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_01JABCDEF123"
+          },
+          {
+            "name": "traceparent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            },
+            "example": "8c45a1f2-0ee1-4e21-937b-1a2e4c2f0921"
+          }
+        ],
+        "x-required-scope": "knowledge:search",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 60000,
+        "x-audit": true,
+        "x-downstream-allowed": true,
+        "responses": {
+          "200": {
+            "description": "聊天知识上下文",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatRetrievalResponse"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "聊天知识上下文（部分空间降级）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ChatRetrievalResponse"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem503"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:search"
+            ]
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRetrievalRequest"
+              },
+              "example": {
+                "knowledgeSpaceIds": [
+                  "65f1e5b2a1c9d4b7e8f01234",
+                  "65f1e5b2a1c9d4b7e8f01235"
+                ],
+                "query": "How long does a refund take?",
+                "tokenBudget": 4000,
+                "searchMode": "hybrid",
+                "maxFragments": 8
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/knowledge/search/multi-space": {
       "post": {
         "operationId": "API-SEARCH-MULTI",
@@ -24420,6 +24595,113 @@
           }
         }
       },
+      "ChatRetrievalFragment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "citationId",
+          "knowledgeSpaceId",
+          "knowledgeSpaceName",
+          "sourceId",
+          "sourceName",
+          "segmentId",
+          "title",
+          "text",
+          "score",
+          "sourceUrl"
+        ],
+        "properties": {
+          "citationId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "knowledgeSpaceId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "knowledgeSpaceName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "sourceName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "segmentId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "score": {
+            "type": "number"
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "pattern": "^https?://"
+          }
+        }
+      },
+      "ChatRetrievalResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "searchId",
+          "partial",
+          "degraded",
+          "fragments",
+          "contextText",
+          "durationMs"
+        ],
+        "properties": {
+          "searchId": {
+            "type": "string",
+            "pattern": "^search_"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "degraded": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "fragments": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ChatRetrievalFragment"
+            }
+          },
+          "contextText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
       "DeepSearchResponse": {
         "allOf": [
           {
@@ -28775,6 +29057,61 @@
           }
         ]
       },
+      "ChatRetrievalRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "knowledgeSpaceIds",
+          "query"
+        ],
+        "properties": {
+          "knowledgeSpaceIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            }
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "tokenBudget": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 20000,
+            "default": 4000
+          },
+          "searchMode": {
+            "type": "string",
+            "enum": [
+              "semantic",
+              "fulltext",
+              "hybrid"
+            ],
+            "default": "hybrid"
+          },
+          "similarity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.2
+          },
+          "usingRerank": {
+            "type": "boolean",
+            "default": false
+          },
+          "maxFragments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 8
+          }
+        }
+      },
       "DeepSearchRequest": {
         "allOf": [
           {
@@ -29693,11 +30030,11 @@
   "x-kb-contract": {
     "version": "1.0.0",
     "source": "KnowledgeBase-System-Design.md 1.0.0 section 9.3",
-    "paths": 102,
-    "operations": 131,
-    "schemas": 158,
+    "paths": 103,
+    "operations": 132,
+    "schemas": 161,
     "parameters": 8,
-    "runtimeOperations": 131,
+    "runtimeOperations": 132,
     "deferredOperations": 0,
     "canonicalCollections": 25,
     "vectorProfiles": 4,

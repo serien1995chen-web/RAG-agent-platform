@@ -35,16 +35,16 @@ const S2_OPERATIONS = [
 ];
 
 describe('FILE OpenAPI and runtime contract', () => {
-  it('keeps 102/131/158/8 and promotes exactly the 12 S2 operations', () => {
+  it('keeps 103/132/161/8 and promotes exactly the 12 S2 operations', () => {
     const operations = Object.values(openapi.paths).flatMap((path) =>
       Object.values(path)
         .map((operation) => operation.operationId)
         .filter((id): id is string => typeof id === 'string'),
     );
-    expect(Object.keys(openapi.paths)).toHaveLength(102);
-    expect(operations).toHaveLength(131);
-    expect(Object.keys(openapi.components.schemas)).toHaveLength(158);
-    expect(runtime.count).toBe(131);
+    expect(Object.keys(openapi.paths)).toHaveLength(103);
+    expect(operations).toHaveLength(132);
+    expect(Object.keys(openapi.components.schemas)).toHaveLength(161);
+    expect(runtime.count).toBe(132);
     expect(runtime.operations.map((operation) => operation.operationId)).toEqual(
       expect.arrayContaining(S2_OPERATIONS),
     );

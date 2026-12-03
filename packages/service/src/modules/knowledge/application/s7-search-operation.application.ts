@@ -8,6 +8,7 @@ export const S7_OPERATION_IDS = Object.freeze([
   'API-SEARCH-FULLTEXT',
   'API-SEARCH-HYBRID',
   'API-SEARCH-MULTI',
+  'API-SEARCH-CHAT-RETRIEVAL',
   'API-CITATION-GET',
 ] as const);
 
@@ -43,7 +44,8 @@ export class S7SearchOperationApplication {
       input.operationId === 'API-SEARCH-SEMANTIC' ||
       input.operationId === 'API-SEARCH-FULLTEXT' ||
       input.operationId === 'API-SEARCH-HYBRID' ||
-      input.operationId === 'API-SEARCH-MULTI'
+      input.operationId === 'API-SEARCH-MULTI' ||
+      input.operationId === 'API-SEARCH-CHAT-RETRIEVAL'
     ) {
       return this.search.dispatch(input);
     }

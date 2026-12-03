@@ -46,9 +46,9 @@ describe('source training interaction contract', () => {
     expect(openapi.components.schemas.TrainingErrorGroup).toBeDefined();
     expect(openapi.components.schemas.TrainingRetryRequest).toBeDefined();
     expect(TARGET_CONTRACT_COUNTS).toEqual({
-      paths: 102,
-      operations: 131,
-      schemas: 158,
+      paths: 103,
+      operations: 132,
+      schemas: 161,
       parameters: 8,
     });
     expect(validateRouteRegistry()).toEqual([]);

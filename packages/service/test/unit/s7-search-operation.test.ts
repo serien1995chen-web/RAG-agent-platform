@@ -42,7 +42,13 @@ function fixture() {
 }
 
 describe('S7 five-operation handler surface', () => {
-  it.each(['API-SEARCH-SEMANTIC', 'API-SEARCH-FULLTEXT', 'API-SEARCH-HYBRID', 'API-SEARCH-MULTI'])(
+  it.each([
+    'API-SEARCH-SEMANTIC',
+    'API-SEARCH-FULLTEXT',
+    'API-SEARCH-HYBRID',
+    'API-SEARCH-MULTI',
+    'API-SEARCH-CHAT-RETRIEVAL',
+  ])(
     'delegates %s',
     async (operationId) => {
       const { application, dispatch } = fixture();

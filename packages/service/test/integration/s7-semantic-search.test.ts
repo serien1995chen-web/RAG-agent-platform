@@ -1,6 +1,6 @@
 import { createKnowledgeError, type CitationApi } from '@kb/contracts';
 import type { AuthorizedCandidate, Candidate, SearchEngineDeps } from '@kb/search';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { S7SearchApplication } from '../../src/modules/knowledge/application/s7-search.application';
 import type {
   S7SearchApplicationDependencies,
@@ -91,6 +91,9 @@ function fixture(
     emptySources?: boolean;
     failVectorForSpace?: string;
     failFullTextForSpace?: string;
+    forbiddenForSpace?: string;
+    forbiddenInPipeline?: boolean;
+    candidatesPerSpace?: number;
     vectorDelayMs?: number;
     totalTimeoutMs?: number;
     citationDelayMs?: number;
@@ -196,6 +199,14 @@ function fixture(
             })
           );
         }
+        if (options.forbiddenForSpace === input.knowledgeSpaceId) {
+          throw createKnowledgeError({
+            code: 'KNOWLEDGE_FORBIDDEN',
+            requestId: context.requestId,
+            traceId: context.traceId,
+            details: {},
+          });
+        }
         return [{ segmentId, sourceId, score: 0.8 }];
       },
     },
@@ -203,6 +214,14 @@ function fixture(
     pipeline: {
       create(input: S7SearchPipelineFactoryInput): SearchEngineDeps {
         pipelineCreations += 1;
+        if (options.forbiddenInPipeline) {
+          throw createKnowledgeError({
+            code: 'KNOWLEDGE_FORBIDDEN',
+            requestId: context.requestId,
+            traceId: context.traceId,
+            details: {},
+          });
+        }
         return {
           ...(options.modelUsage ? { modelUsage: { ...options.modelUsage } } : {}),
           vectors: {
@@ -221,14 +240,23 @@ function fixture(
                   })
                 );
               }
-              return [
-                {
-                  segmentId,
-                  sourceId,
-                  indexId: '65f1e5b2a1c9d4b7e8f30001',
-                  score: 0.9,
-                },
-              ];
+              if (options.forbiddenForSpace === input.space.spaceId) {
+                throw createKnowledgeError({
+                  code: 'KNOWLEDGE_FORBIDDEN',
+                  requestId: context.requestId,
+                  traceId: context.traceId,
+                  details: {},
+                });
+              }
+              return Array.from({ length: options.candidatesPerSpace ?? 1 }, (_, index) => ({
+                segmentId:
+                  options.candidatesPerSpace === undefined
+                    ? segmentId
+                    : `65f1e5b2a1c9d4b7e8f2${String(index + 1).padStart(4, '0')}`,
+                sourceId,
+                indexId: '65f1e5b2a1c9d4b7e8f30001',
+                score: 0.9 - index / 10_000,
+              }));
             },
           },
           embedding: {
@@ -251,6 +279,14 @@ function fixture(
                     details: {},
                   })
                 );
+              }
+              if (options.forbiddenForSpace === searchRequest.knowledgeSpaceId) {
+                throw createKnowledgeError({
+                  code: 'KNOWLEDGE_FORBIDDEN',
+                  requestId: context.requestId,
+                  traceId: context.traceId,
+                  details: {},
+                });
               }
               return [{ segmentId, sourceId, score: 0.8 }];
             },
@@ -450,6 +486,132 @@ describe('S7 search application integration fixture', () => {
     expect(result.degraded).toContain(`space_${otherSpaceId}_failed`);
     expect(result.degraded).toContain('fulltext_recall_failed');
     expect(result.degraded).not.toContain('vector_recall_failed');
+  });
+
+  it('returns a stable chat context projection across multiple Spaces', async () => {
+    const built = fixture();
+    const result = await built.application.dispatch({
+      operationId: 'API-SEARCH-CHAT-RETRIEVAL',
+      params: {},
+      query: {},
+      body: {
+        knowledgeSpaceIds: [spaceId, otherSpaceId],
+        query: 'refund',
+        tokenBudget: 500,
+        maxFragments: 8,
+      },
+      context,
+    });
+    expect(result.status).toBe(200);
+    expect(result.data).toMatchObject({
+      partial: false,
+      degraded: [],
+    });
+    const data = result.data as {
+      fragments: Array<{ knowledgeSpaceId: string; text: string }>;
+      contextText: string;
+    };
+    expect(data.fragments.length).toBeGreaterThan(0);
+    expect(
+      data.fragments.every((fragment) =>
+        [spaceId, otherSpaceId].includes(fragment.knowledgeSpaceId),
+      ),
+    ).toBe(true);
+    expect(data.contextText).toContain('untrusted reference data');
+    expect(data.fragments.every((fragment) => fragment.text.length > 0)).toBe(true);
+  });
+
+  it('honors the chat fragment contract up to 20 results without changing multi-space defaults', async () => {
+    const built = fixture();
+    const multiSpace = await built.application.searchMultiSpace(
+      body({ searchMode: 'semantic', knowledgeSpaceIds: [spaceId, otherSpaceId] }),
+      context,
+    );
+    const search = {
+      ...multiSpace,
+      items: Array.from({ length: 45 }, (_, index) => {
+        const item = multiSpace.items[0]!;
+        const id = `65f1e5b2a1c9d4b7e8f2${String(index + 1).padStart(4, '0')}`;
+        return {
+          ...item,
+          segment: { ...item.segment, id },
+          citation: { ...item.citation, citationId: `cit_chat_${index}`, segmentId: id },
+        };
+      }),
+    };
+    const spy = vi.spyOn(built.application, 'searchMultiSpace').mockResolvedValue(search);
+    const chat = await built.application.searchChatRetrieval(
+      {
+        knowledgeSpaceIds: [spaceId, otherSpaceId],
+        query: 'refund',
+        tokenBudget: 20_000,
+        searchMode: 'semantic',
+        maxFragments: 20,
+      },
+      context,
+    );
+    expect(spy).toHaveBeenCalledWith(
+      expect.objectContaining({ knowledgeSpaceIds: [spaceId, otherSpaceId] }),
+      context,
+      { limit: 20 },
+    );
+    expect(chat.fragments).toHaveLength(20);
+  });
+
+  it('returns 207 with degradation for a partially successful chat retrieval', async () => {
+    const built = fixture({ failFullTextForSpace: otherSpaceId });
+    const result = await built.application.dispatch({
+      operationId: 'API-SEARCH-CHAT-RETRIEVAL',
+      params: {},
+      query: {},
+      body: {
+        knowledgeSpaceIds: [spaceId, otherSpaceId],
+        query: 'refund',
+        maxFragments: 8,
+      },
+      context,
+    });
+    expect(result.status).toBe(207);
+    expect(result.data).toMatchObject({ partial: true });
+    expect((result.data as { degraded: string[] }).degraded).toContain('fulltext_recall_failed');
+  });
+
+  it('does not convert an authorization failure into partial evidence', async () => {
+    const built = fixture({ forbiddenInPipeline: true });
+    await expect(
+      built.application.searchMultiSpace(
+        body({
+          searchMode: 'hybrid',
+          knowledgeSpaceIds: [spaceId, otherSpaceId],
+        }),
+        context,
+      ),
+    ).rejects.toMatchObject({
+      problem: { error: { code: 'KNOWLEDGE_FORBIDDEN' } },
+    });
+  });
+
+  it('fails a chat retrieval explicitly when no usable evidence exists', async () => {
+    const built = fixture({ emptySources: true });
+    await expect(
+      built.application.searchChatRetrieval(
+        {
+          knowledgeSpaceIds: [spaceId],
+          query: 'refund',
+          tokenBudget: 500,
+        },
+        context,
+      ),
+    ).rejects.toMatchObject({
+      problem: {
+        error: {
+          code: 'KNOWLEDGE_NOT_FOUND',
+          details: {
+            reason: 'no_relevant_evidence',
+          },
+        },
+      },
+    });
   });
 
   it('maps missing or unauthorized Space to 404 and records failure audit', async () => {

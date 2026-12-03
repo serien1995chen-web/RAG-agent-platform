@@ -46,8 +46,8 @@
 
 ## 合同与运行时
 
-1. 当前完整目标合同为 102 paths、131 operations、158 schemas。
-2. 当前 runtime registry 注册 131 个 operation。
+1. 当前完整目标合同为 103 paths、132 operations、161 schemas。
+2. 当前 runtime registry 注册 132 个 operation。
 3. deferred manifest 当前为 0；不得注册未登记 operation 或占位路由、
    不得用占位错误伪装、不得在 UI 显示为可用。
 4. 修改合同后必须执行 `pnpm openapi:generate`，再执行
