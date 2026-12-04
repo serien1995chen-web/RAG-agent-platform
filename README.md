@@ -1,7 +1,7 @@
 # RAG-agent-platform
 
-知识库服务与工作台。目标合同为 92 paths、120 operations、139 schemas；
-当前运行时已注册全部 120 个 operation，并提供 18 个可操作的控制台页面。
+知识库服务与工作台。目标合同为 103 paths、132 operations、161 schemas；
+当前运行时已注册全部 132 个 operation，并提供 18 个可操作的控制台页面。
 
 ## 当前边界
 
@@ -23,6 +23,9 @@ pnpm knowledge:inventory
 pnpm knowledge:check-runtime
 pnpm test:contract
 ```
+
+聊天集成合同见
+[`docs/contracts/harness-chat-retrieval-v1.md`](docs/contracts/harness-chat-retrieval-v1.md)。
 
 依赖安装只能由维护者在 WSL 终端执行。详细边界见
 `docs/architecture/knowledge-baseline.md` 与 `docs/acceptance/`。

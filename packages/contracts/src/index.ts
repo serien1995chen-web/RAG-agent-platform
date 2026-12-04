@@ -125,6 +125,9 @@ export type {
 export { OPENAPI_DOCUMENT } from './openapi/document';
 
 export {
+  ChatRetrievalApiRequestSchema,
+  ChatRetrievalApiResponseSchema,
+  ChatRetrievalFragmentSchema,
   CitationApiSchema,
   DeepSearchApiRequestSchema,
   DeepSearchApiResponseSchema,
@@ -150,6 +153,9 @@ export {
   withPipelineImageQueries,
 } from './search/api-types';
 export type {
+  ChatRetrievalApiRequest,
+  ChatRetrievalApiResponse,
+  ChatRetrievalFragment,
   CitationApi,
   DeepSearchApiRequest,
   DeepSearchApiResponse,

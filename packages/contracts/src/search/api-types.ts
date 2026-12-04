@@ -247,6 +247,27 @@ export const MultiSpaceSearchApiRequestSchema = SearchRequestObject.extend({
     }
   });
 
+export const ChatRetrievalApiRequestSchema = z
+  .object({
+    knowledgeSpaceIds: z.array(SearchObjectIdSchema).min(1).max(20),
+    query: z.string().trim().min(1).max(20_000),
+    tokenBudget: z.number().int().min(100).max(20_000).default(4_000),
+    searchMode: z.enum(SEARCH_MODES).default('hybrid'),
+    similarity: z.number().min(0).max(1).default(0.2),
+    usingRerank: z.boolean().default(false),
+    maxFragments: z.number().int().min(1).max(20).default(8),
+  })
+  .strict()
+  .superRefine((request, context) => {
+    if (new Set(request.knowledgeSpaceIds).size !== request.knowledgeSpaceIds.length) {
+      context.addIssue({
+        code: 'custom',
+        path: ['knowledgeSpaceIds'],
+        message: 'knowledgeSpaceIds must be unique',
+      });
+    }
+  });
+
 export const ImageSearchApiRequestSchema = SearchRequestObject.extend({
   imageUploadIds: z.array(z.string().min(1).max(64)).max(10).default([]),
 })
@@ -421,6 +442,32 @@ export const SearchApiResponseSchema = z
   })
   .strict();
 
+export const ChatRetrievalFragmentSchema = z
+  .object({
+    citationId: z.string().min(1),
+    knowledgeSpaceId: SearchObjectIdSchema,
+    knowledgeSpaceName: z.string().min(1).max(120),
+    sourceId: SearchObjectIdSchema,
+    sourceName: z.string().min(1),
+    segmentId: SearchObjectIdSchema,
+    title: z.string().min(1),
+    text: z.string().min(1),
+    score: z.number().finite(),
+    sourceUrl: CitationSourceUrlSchema.nullable(),
+  })
+  .strict();
+
+export const ChatRetrievalApiResponseSchema = z
+  .object({
+    searchId: z.string().startsWith('search_'),
+    partial: z.boolean(),
+    degraded: z.array(z.string().min(1).max(64)).max(64),
+    fragments: z.array(ChatRetrievalFragmentSchema).max(20),
+    contextText: z.string().min(1),
+    durationMs: z.number().int().nonnegative(),
+  })
+  .strict();
+
 export const DeepSearchRoundSchema = z
   .object({
     round: z.number().int().min(1).max(3),
@@ -474,6 +521,7 @@ export type SearchFilterApi = z.infer<typeof SearchFilterApiSchema>;
 export type TagFilterCondition = z.infer<typeof TagFilterConditionSchema>;
 export type SearchApiRequest = z.infer<typeof SearchApiRequestSchema>;
 export type MultiSpaceSearchApiRequest = z.infer<typeof MultiSpaceSearchApiRequestSchema>;
+export type ChatRetrievalApiRequest = z.infer<typeof ChatRetrievalApiRequestSchema>;
 export type ImageSearchApiRequest = z.infer<typeof ImageSearchApiRequestSchema>;
 export type DeepSearchApiRequest = z.infer<typeof DeepSearchApiRequestSchema>;
 export type DeepSearchRound = z.infer<typeof DeepSearchRoundSchema>;
@@ -481,6 +529,8 @@ export type DeepPlannerOutput = z.infer<typeof DeepPlannerOutputSchema>;
 export type SearchApiResponse = z.infer<typeof SearchApiResponseSchema>;
 export type DeepSearchApiResponse = z.infer<typeof DeepSearchApiResponseSchema>;
 export type SearchApiItem = z.infer<typeof SearchApiItemSchema>;
+export type ChatRetrievalFragment = z.infer<typeof ChatRetrievalFragmentSchema>;
+export type ChatRetrievalApiResponse = z.infer<typeof ChatRetrievalApiResponseSchema>;
 export type SearchImagePreviewApi = z.infer<typeof SearchImagePreviewApiSchema>;
 export type CitationApi = z.infer<typeof CitationApiSchema>;
 export type SearchSegmentApi = z.infer<typeof SearchSegmentApiSchema>;

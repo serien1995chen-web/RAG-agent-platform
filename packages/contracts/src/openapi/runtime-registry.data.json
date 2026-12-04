@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "count": 131,
+  "count": 132,
   "operations": [
     {
       "operationId": "API-HEALTH-LIVE",
@@ -481,6 +481,31 @@
       "capabilityIds": [
         "FILE-003",
         "FILE-004"
+      ]
+    },
+    {
+      "operationId": "API-SEARCH-CHAT-RETRIEVAL",
+      "method": "POST",
+      "path": "/v1/knowledge/integrations/chat/retrieval",
+      "group": "search",
+      "requestSchema": "ChatRetrievalRequest",
+      "responseSchema": "ChatRetrievalResponse",
+      "scopes": [
+        "knowledge:search"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 60000,
+      "audit": true,
+      "downstreamAllowed": true,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-SEARCH-005",
+      "capabilityIds": [
+        "SEARCH-005",
+        "SEARCH-007",
+        "DOWN-001"
       ]
     },
     {

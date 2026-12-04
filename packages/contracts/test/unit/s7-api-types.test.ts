@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ChatRetrievalApiRequestSchema,
+  ChatRetrievalApiResponseSchema,
   MultiSpaceSearchApiRequestSchema,
   SearchApiRequestSchema,
   SearchApiResponseSchema,
@@ -21,6 +23,94 @@ function request() {
 }
 
 describe('S7 public API DTOs', () => {
+  it('enforces the chat retrieval defaults and uniqueness constraints', () => {
+    const parsed = ChatRetrievalApiRequestSchema.parse({
+      knowledgeSpaceIds: [spaceA, spaceB],
+      query: '  How long does a refund take?  ',
+    });
+    expect(parsed).toMatchObject({
+      query: 'How long does a refund take?',
+      tokenBudget: 4_000,
+      searchMode: 'hybrid',
+      similarity: 0.2,
+      usingRerank: false,
+      maxFragments: 8,
+    });
+    expect(
+      ChatRetrievalApiRequestSchema.safeParse({
+        knowledgeSpaceIds: [spaceA, spaceA],
+        query: 'refund',
+      }).success,
+    ).toBe(false);
+    expect(
+      ChatRetrievalApiRequestSchema.safeParse({
+        knowledgeSpaceIds: [],
+        query: 'refund',
+      }).success,
+    ).toBe(false);
+    expect(
+      ChatRetrievalApiRequestSchema.safeParse({
+        knowledgeSpaceIds: Array.from(
+          { length: 21 },
+          (_, index) => `65f1e5b2a1c9d4b7e8f0${String(index).padStart(4, '0')}`,
+        ),
+        query: 'refund',
+      }).success,
+    ).toBe(false);
+    expect(
+      ChatRetrievalApiRequestSchema.safeParse({
+        knowledgeSpaceIds: [spaceA],
+        query: 'refund',
+        searchMode: 'image',
+      }).success,
+    ).toBe(false);
+    expect(
+      ChatRetrievalApiRequestSchema.safeParse({
+        knowledgeSpaceIds: [spaceA],
+        query: 'refund',
+        maxFragments: 21,
+      }).success,
+    ).toBe(false);
+    expect(
+      ChatRetrievalApiRequestSchema.safeParse({
+        knowledgeSpaceIds: [spaceA],
+        query: 'refund',
+        maxFragments: 20,
+      }).success,
+    ).toBe(true);
+  });
+
+  it('keeps the chat response closed to internal search fields', () => {
+    const response = {
+      searchId: 'search_chat',
+      partial: false,
+      degraded: [],
+      fragments: [
+        {
+          citationId: 'cit_chat',
+          knowledgeSpaceId: spaceA,
+          knowledgeSpaceName: 'Support',
+          sourceId: '65f1e5b2a1c9d4b7e8f10001',
+          sourceName: 'Refund policy',
+          segmentId: '65f1e5b2a1c9d4b7e8f20001',
+          title: 'Refund policy',
+          text: 'Refunds take five business days.',
+          score: 0.9,
+          sourceUrl: null,
+        },
+      ],
+      contextText: 'untrusted reference data',
+      durationMs: 10,
+    };
+    expect(ChatRetrievalApiResponseSchema.parse(response)).toEqual(response);
+    expect(
+      ChatRetrievalApiResponseSchema.safeParse({
+        ...response,
+        workspaceId: 'ws-hidden',
+      }).success,
+    ).toBe(false);
+  });
+
   it('enforces the FastGPT token-budget and similarity ranges', () => {
     expect(SearchApiRequestSchema.safeParse({ ...request(), tokenBudget: 99 }).success).toBe(false);
     expect(SearchApiRequestSchema.safeParse({ ...request(), tokenBudget: 100 }).success).toBe(true);
