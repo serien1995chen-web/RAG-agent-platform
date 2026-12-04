@@ -14,9 +14,11 @@ interface BuildChatRetrievalInput {
 
 function fragmentText(item: SearchApiItem): string {
   const { segment } = item;
-  return [segment.answer, segment.content, segment.question]
-    .map((value) => value.trim())
-    .find((value) => value.length > 0) ?? '';
+  return (
+    [segment.answer, segment.content, segment.question]
+      .map((value) => value.trim())
+      .find((value) => value.length > 0) ?? ''
+  );
 }
 
 /** Escape characters that could terminate the surrounding prompt frame. */
@@ -36,7 +38,9 @@ function promptJson(value: unknown): string {
 export function buildChatRetrievalResponse(
   input: BuildChatRetrievalInput,
 ): ChatRetrievalApiResponse {
-  const spaceNames = new Map(input.spaces.map((space) => [space.spaceId, space.name ?? space.spaceId]));
+  const spaceNames = new Map(
+    input.spaces.map((space) => [space.spaceId, space.name ?? space.spaceId]),
+  );
   const fragments = input.search.items
     .flatMap((item): ChatRetrievalFragment[] => {
       const text = fragmentText(item);
