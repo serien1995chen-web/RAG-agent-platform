@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import {
+  ChatRetrievalApiRequestSchema,
   MultiSpaceSearchApiRequestSchema,
   SearchApiRequestSchema,
   SearchApiResponseSchema,
@@ -7,6 +8,8 @@ import {
   createKnowledgeError,
   toPipelineSearchRequest,
   type CitationApi,
+  type ChatRetrievalApiRequest,
+  type ChatRetrievalApiResponse,
   type KnowledgeErrorCode,
   type KnowledgeProblem,
   type MultiSpaceSearchApiRequest,
@@ -36,6 +39,7 @@ import type {
   S7SearchApplicationDependencies,
 } from './s7-search.ports';
 import { preservesQueryOptimizationFacts } from './s7-query-facts';
+import { buildChatRetrievalResponse } from './s7-chat-retrieval';
 import {
   buildPublicSearchItem,
   issueSearchImagePreviews,
@@ -221,6 +225,12 @@ export class S7SearchApplication {
 
   private parseMulti(body: unknown, context: TenantContext): MultiSpaceSearchApiRequest {
     const parsed = MultiSpaceSearchApiRequestSchema.safeParse(body);
+    if (!parsed.success) throw validationError(context, parsed.error);
+    return parsed.data;
+  }
+
+  private parseChat(body: unknown, context: TenantContext): ChatRetrievalApiRequest {
+    const parsed = ChatRetrievalApiRequestSchema.safeParse(body);
     if (!parsed.success) throw validationError(context, parsed.error);
     return parsed.data;
   }
@@ -691,7 +701,18 @@ export class S7SearchApplication {
     }
   }
 
-  async searchMultiSpace(body: unknown, context: TenantContext): Promise<SearchApiResponse> {
+  /**
+   * Search several authorized Spaces through the canonical multi-space pipeline.
+   * @param body - strict multi-space request.
+   * @param context - authenticated tenant context.
+   * @param options - optional finalization cap used by the chat integration.
+   * @returns merged evidence and partial-failure metadata.
+   */
+  async searchMultiSpace(
+    body: unknown,
+    context: TenantContext,
+    options: { limit?: number } = {},
+  ): Promise<SearchApiResponse> {
     this.input.access.assertSearchScope(context);
     const request = this.parseMulti(body, context);
     const mode = request.searchMode ?? 'hybrid';
@@ -727,7 +748,8 @@ export class S7SearchApplication {
                   execution: await this.executeSpace(request, space, mode, context, 'defer'),
                 };
               } catch (error) {
-                if (statusOf(error) === 400) throw error;
+                const status = statusOf(error);
+                if (status === 400 || status === 401 || status === 403) throw error;
                 return { space, error };
               }
             },
@@ -776,7 +798,7 @@ export class S7SearchApplication {
           memberId: context.memberId,
           models: { embeddingModel: 'multi-space' },
           mode,
-          limit: 10,
+          limit: options.limit ?? 10,
           knowledgeSpaceIds,
         });
       } catch (error) {
@@ -843,6 +865,57 @@ export class S7SearchApplication {
       );
       throw error;
     }
+  }
+
+  /**
+   * Search selected knowledge spaces and return one prompt-ready integration payload.
+   * The wrapper keeps the chat consumer independent of canonical storage DTOs while
+   * reusing the same authorization, search, citation, audit, and partial-failure paths.
+   * @param body - strict chat retrieval request.
+   * @param context - authenticated tenant context.
+   * @returns stable fragments and an untrusted-data context block.
+   * @throws KNOWLEDGE_NOT_FOUND when no usable evidence is available.
+   */
+  async searchChatRetrieval(
+    body: unknown,
+    context: TenantContext,
+  ): Promise<ChatRetrievalApiResponse> {
+    const request = this.parseChat(body, context);
+    const result = await this.searchMultiSpace(
+      {
+        knowledgeSpaceId: request.knowledgeSpaceIds[0],
+        knowledgeSpaceIds: request.knowledgeSpaceIds,
+        query: request.query,
+        tokenBudget: request.tokenBudget,
+        searchMode: request.searchMode,
+        similarity: request.similarity,
+        usingRerank: request.usingRerank,
+      },
+      context,
+      { limit: request.maxFragments },
+    );
+    const usedSpaceIds = [...new Set(result.items.map((item) => item.segment.knowledgeSpaceId))];
+    const spaces = await Promise.all(
+      usedSpaceIds.map((spaceId) => this.input.access.getAuthorizedSpace(spaceId, context)),
+    );
+    const response = buildChatRetrievalResponse({
+      search: result,
+      spaces,
+      maxFragments: request.maxFragments,
+    });
+    if (response.fragments.length === 0) {
+      throw createKnowledgeError({
+        code: 'KNOWLEDGE_NOT_FOUND',
+        requestId: context.requestId,
+        traceId: context.traceId,
+        details: {
+          reason: 'no_relevant_evidence',
+          searchId: result.searchId,
+          knowledgeSpaceIds: request.knowledgeSpaceIds,
+        },
+      });
+    }
+    return response;
   }
 
   async collectCandidates(input: {
@@ -985,6 +1058,13 @@ export class S7SearchApplication {
     }
     if (input.operationId === 'API-SEARCH-MULTI') {
       const data = await this.searchMultiSpace(input.body, input.context);
+      return {
+        status: data.partial ? 207 : 200,
+        data,
+      };
+    }
+    if (input.operationId === 'API-SEARCH-CHAT-RETRIEVAL') {
+      const data = await this.searchChatRetrieval(input.body, input.context);
       return {
         status: data.partial ? 207 : 200,
         data,

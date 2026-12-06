@@ -492,6 +492,119 @@ describe('L1-B18-B independent downstream consumers over real HTTP', () => {
     );
   });
 
+  it('DOWN-001-CHAT returns real HTTP chat context from an API-Key scoped scope', async () => {
+    const result = await request(
+      appA,
+      workspaceA,
+      searchKey,
+      '/v1/knowledge/integrations/chat/retrieval',
+      {
+        method: 'POST',
+        body: {
+          knowledgeSpaceIds: [spaceA, spaceB],
+          query: 'refund policy',
+          tokenBudget: 5_000,
+          searchMode: 'hybrid',
+          maxFragments: 8,
+        },
+      },
+    );
+    expect(result.response.status, result.text).toBe(200);
+    expect(result.payload).toMatchObject({
+      success: true,
+      data: {
+        partial: false,
+        degraded: [],
+      },
+    });
+    const data = result.payload.data as {
+      fragments: Array<{
+        knowledgeSpaceId: string;
+        sourceId: string;
+        segmentId: string;
+        text: string;
+        sourceUrl: string | null;
+      }>;
+      contextText: string;
+    };
+    expect(data.fragments.length).toBeGreaterThan(0);
+    expect(data.fragments.length).toBeLessThanOrEqual(8);
+    expect(
+      data.fragments.every((fragment) => [spaceA, spaceB].includes(fragment.knowledgeSpaceId)),
+    ).toBe(true);
+    expect(
+      data.fragments.every(
+        (fragment) =>
+          fragment.sourceId.length > 0 && fragment.segmentId.length > 0 && fragment.text.length > 0,
+      ),
+    ).toBe(true);
+    expect(data.contextText).toContain('untrusted reference data');
+    expect(JSON.stringify(result.payload)).not.toContain(workspaceA);
+    expect(JSON.stringify(result.payload)).not.toContain(searchKey);
+  });
+
+  it('DOWN-001-CHAT rejects API-Key scope escape, duplicates, and empty evidence', async () => {
+    const escaped = await request(
+      appA,
+      workspaceA,
+      scopeKey,
+      '/v1/knowledge/integrations/chat/retrieval',
+      {
+        method: 'POST',
+        body: {
+          knowledgeSpaceIds: [spaceA, spaceB],
+          query: 'refund policy',
+        },
+      },
+    );
+    expect(escaped.response.status).toBe(403);
+    expect(escaped.payload).toMatchObject({
+      success: false,
+      error: { code: 'KNOWLEDGE_FORBIDDEN' },
+    });
+
+    const duplicate = await request(
+      appA,
+      workspaceA,
+      searchKey,
+      '/v1/knowledge/integrations/chat/retrieval',
+      {
+        method: 'POST',
+        body: {
+          knowledgeSpaceIds: [spaceA, spaceA],
+          query: 'refund policy',
+        },
+      },
+    );
+    expect(duplicate.response.status).toBe(400);
+    expect(duplicate.payload).toMatchObject({
+      success: false,
+      error: { code: 'KNOWLEDGE_VALIDATION_FAILED' },
+    });
+
+    const empty = await request(
+      appA,
+      workspaceA,
+      searchKey,
+      '/v1/knowledge/integrations/chat/retrieval',
+      {
+        method: 'POST',
+        body: {
+          knowledgeSpaceIds: [spacePartial],
+          query: `no-chat-hit-${suffixA}`,
+        },
+      },
+    );
+    expect(empty.response.status).toBe(404);
+    expect(empty.payload).toMatchObject({
+      success: false,
+      error: {
+        code: 'KNOWLEDGE_NOT_FOUND',
+        details: { reason: 'no_relevant_evidence' },
+      },
+    });
+  });
+
   it('DOWN-002-P01/N01 validates Agent input and consumes a Citation', async () => {
     const agent = requiredOk(
       await spawnConsumer(

@@ -4,12 +4,12 @@
 
 | 项目                 | 数量 |
 | -------------------- | ---: |
-| paths                |   92 |
-| operations           |  120 |
-| component schemas    |  139 |
+| paths                |  103 |
+| operations           |  132 |
+| component schemas    |  161 |
 | component parameters |    8 |
-| runtime operations   |   65 |
-| deferred operations  |   55 |
+| runtime operations   |  132 |
+| deferred operations  |    0 |
 
 完整合同是唯一目标合同；运行时只注册当前阶段批准的 operation。Deferred
 operation 不得用占位路由、骨架占位码、200 空对象或其他假成功实现。
@@ -29,23 +29,13 @@ operation 不得用占位路由、骨架占位码、200 空对象或其他假成
 | 错误响应  | `{ success:false, error:{code,message,retryable,details}, traceId, requestId }` |
 | 错误码    | 只允许 `KNOWLEDGE_*`                                                            |
 
-## Runtime 65
+## Runtime 132
 
-`4 + 6 + 3 + 2 + 13 + 5 + 10 + 7 + 9 + 6 = 65`
-
-| 分组      | Operation                                                              |
-| --------- | ---------------------------------------------------------------------- |
-| System    | `API-HEALTH-LIVE`、`API-HEALTH-READY`、`API-OPENAPI`、`API-OPS-STATUS` |
-| Space     | `LIST`、`CREATE`、`GET`、`UPDATE`、`DELETE`                            |
-| Directory | `LIST`、`CREATE`、`GET`、`UPDATE`、`DELETE`                            |
-| Source    | `LIST`、`CREATE`、`GET`、`UPDATE`、`DELETE`                            |
-| Segment   | `LIST`、`CREATE`、`GET`、`UPDATE`、`DELETE`                            |
-| Tag       | `LIST`、`CREATE`、`GET`、`UPDATE`、`DELETE`、`VALUES`、`APPLY`         |
-| ACL       | 3 ACL + 4 collaborator + 4 permission + 2 ownership                    |
-| Job       | `LIST`、`GET`                                                          |
+完整目标合同当前全部注册为 runtime。唯一 machine-readable 清单为
+`packages/contracts/src/openapi/runtime-registry.data.json`；聊天 RAG
+集成使用 `API-SEARCH-CHAT-RETRIEVAL`。
 
 ## Deferred
 
-74 个 deferred operation 的唯一清单见
-`docs/contracts/deferred-operations.md`。runtime registry 与 deferred manifest
-必须无交集，并集恰为 120。
+当前 deferred manifest 为 0。runtime registry 与 deferred manifest 必须无交集，
+并集恰为 132。

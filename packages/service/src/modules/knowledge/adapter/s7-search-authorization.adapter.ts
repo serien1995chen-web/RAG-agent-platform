@@ -124,6 +124,7 @@ export class S7SearchAuthorizationAdapter
       if (!space) throw tenantError(context, 'KNOWLEDGE_NOT_FOUND');
       return {
         spaceId,
+        name: space.name,
         workspaceId: space.workspaceId,
         sourcePermissionEnabled: space.sourcePermissionEnabled,
       };

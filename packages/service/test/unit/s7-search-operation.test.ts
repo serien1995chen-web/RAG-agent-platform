@@ -42,21 +42,24 @@ function fixture() {
 }
 
 describe('S7 five-operation handler surface', () => {
-  it.each(['API-SEARCH-SEMANTIC', 'API-SEARCH-FULLTEXT', 'API-SEARCH-HYBRID', 'API-SEARCH-MULTI'])(
-    'delegates %s',
-    async (operationId) => {
-      const { application, dispatch } = fixture();
-      const result = await application.dispatch({
-        operationId,
-        params: {},
-        query: {},
-        body: {},
-        context,
-      });
-      expect(dispatch).toHaveBeenCalledOnce();
-      expect(result.status).toBe(operationId === 'API-SEARCH-HYBRID' ? 207 : 200);
-    },
-  );
+  it.each([
+    'API-SEARCH-SEMANTIC',
+    'API-SEARCH-FULLTEXT',
+    'API-SEARCH-HYBRID',
+    'API-SEARCH-MULTI',
+    'API-SEARCH-CHAT-RETRIEVAL',
+  ])('delegates %s', async (operationId) => {
+    const { application, dispatch } = fixture();
+    const result = await application.dispatch({
+      operationId,
+      params: {},
+      query: {},
+      body: {},
+      context,
+    });
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(result.status).toBe(operationId === 'API-SEARCH-HYBRID' ? 207 : 200);
+  });
 
   it('delegates API-CITATION-GET without writing search audit', async () => {
     const { application, get } = fixture();
