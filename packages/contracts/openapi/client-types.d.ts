@@ -452,7 +452,7 @@ export interface SchemaPropertyMap {
   "BinaryStream": never;
   "ChatRetrievalFragment": "citationId" | "knowledgeSpaceId" | "knowledgeSpaceName" | "score" | "segmentId" | "sourceId" | "sourceName" | "sourceUrl" | "text" | "title";
   "ChatRetrievalRequest": "knowledgeSpaceIds" | "maxFragments" | "query" | "searchMode" | "similarity" | "tokenBudget" | "usingRerank";
-  "ChatRetrievalResponse": "contextText" | "degraded" | "durationMs" | "fragments" | "partial" | "searchId";
+  "ChatRetrievalResponse": "contextText" | "degraded" | "durationMs" | "failedSpaces" | "fragments" | "partial" | "searchId";
   "ChunkingSettings": "autoIndexes" | "chunkSettingMode" | "chunkSize" | "chunkSplitMode" | "chunkSplitter" | "chunkTriggerMinSize" | "chunkTriggerType" | "dataEnhanceCollectionName" | "imageIndex" | "indexPrefixTitle" | "indexSize" | "overlap" | "paragraphChunkAIMode" | "paragraphChunkDeep" | "paragraphChunkMinSize" | "qaPrompt" | "trainingType";
   "Citation": "citationId" | "expiresAt" | "knowledgeSpaceId" | "quoteText" | "score" | "segmentId" | "segmentRange" | "snapshotHash" | "sourceId" | "sourceUrl" | "title" | "version";
   "CleanupCreate": "scope";
@@ -616,7 +616,7 @@ export interface RequiredSchemaPropertyMap {
   "BinaryStream": never;
   "ChatRetrievalFragment": "citationId" | "knowledgeSpaceId" | "knowledgeSpaceName" | "score" | "segmentId" | "sourceId" | "sourceName" | "sourceUrl" | "text" | "title";
   "ChatRetrievalRequest": "knowledgeSpaceIds" | "query";
-  "ChatRetrievalResponse": "contextText" | "degraded" | "durationMs" | "fragments" | "partial" | "searchId";
+  "ChatRetrievalResponse": "contextText" | "degraded" | "durationMs" | "failedSpaces" | "fragments" | "partial" | "searchId";
   "ChunkingSettings": "chunkSettingMode" | "trainingType";
   "Citation": "citationId" | "expiresAt" | "knowledgeSpaceId" | "quoteText" | "score" | "segmentId" | "segmentRange" | "snapshotHash" | "sourceId" | "sourceUrl" | "title" | "version";
   "CleanupCreate": "scope";

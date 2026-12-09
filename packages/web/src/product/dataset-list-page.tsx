@@ -24,7 +24,7 @@ import {
   updateSpace,
 } from './api';
 import type { BatchResult, KnowledgeSpace, ModelBinding, PermissionLevel } from './types';
-import { ProductAppShell } from './shell';
+import { ProductAppShell, useEmbeddedFrame } from './shell';
 import { CollaboratorManagerDialog } from './collaborator-manager';
 import { ModelSelect } from './model-selector';
 import { modelsForRole } from './model-candidates';
@@ -124,6 +124,7 @@ function isHttpUrl(value: string): boolean {
 }
 
 export function DatasetListPage(props: { parentId: string }) {
+  const embedded = useEmbeddedFrame();
   const queryClient = useQueryClient();
   const toast = useProductToast();
   const [parentId, setParentId] = useState(props.parentId);
@@ -658,32 +659,40 @@ export function DatasetListPage(props: { parentId: string }) {
   });
 
   return (
-    <ProductAppShell active="knowledge" title={currentFolder?.name ?? '我的知识库'}>
+    <ProductAppShell
+      active="knowledge"
+      title={currentFolder?.name ?? (embedded ? '知识库' : '我的知识库')}
+      embedded={embedded}
+    >
       <ProductPage>
         <ProductPageHeader
           breadcrumbs={
-            <>
-              <button type="button" onClick={() => navigateToParent('')}>
-                我的知识库
-              </button>
-              {currentPath.map((folder) => (
-                <span key={folder.id} className="kb2-breadcrumb-segment">
-                  <ChevronRightIcon boxSize={3} />
-                  {folder.id === currentFolder?.id ? (
-                    <strong>{folder.name}</strong>
-                  ) : (
-                    <button type="button" onClick={() => navigateToParent(folder.id)}>
-                      {folder.name}
-                    </button>
-                  )}
-                </span>
-              ))}
-            </>
+            embedded && currentFolder === undefined ? undefined : (
+              <>
+                <button type="button" onClick={() => navigateToParent('')}>
+                  {embedded ? '知识库' : '我的知识库'}
+                </button>
+                {currentPath.map((folder) => (
+                  <span key={folder.id} className="kb2-breadcrumb-segment">
+                    <ChevronRightIcon boxSize={3} />
+                    {folder.id === currentFolder?.id ? (
+                      <strong>{folder.name}</strong>
+                    ) : (
+                      <button type="button" onClick={() => navigateToParent(folder.id)}>
+                        {folder.name}
+                      </button>
+                    )}
+                  </span>
+                ))}
+              </>
+            )
           }
-          title={currentFolder?.name ?? '我的知识库'}
+          title={currentFolder?.name ?? (embedded ? '知识库' : '我的知识库')}
           description={
-            currentFolder?.description ||
-            '集中管理和组织知识库。选择文件夹可继续浏览，选择一个知识库可进入其数据集。'
+            embedded && currentFolder === undefined
+              ? undefined
+              : currentFolder?.description ||
+                '集中管理和组织知识库。选择文件夹可继续浏览，选择一个知识库可进入其数据集。'
           }
           actions={
             <>

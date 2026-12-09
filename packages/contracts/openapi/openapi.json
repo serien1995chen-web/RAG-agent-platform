@@ -24665,6 +24665,7 @@
           "partial",
           "degraded",
           "fragments",
+          "failedSpaces",
           "contextText",
           "durationMs"
         ],
@@ -24690,6 +24691,35 @@
             "maxItems": 20,
             "items": {
               "$ref": "#/components/schemas/ChatRetrievalFragment"
+            }
+          },
+          "failedSpaces": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "knowledgeSpaceId",
+                "code",
+                "reason"
+              ],
+              "properties": {
+                "knowledgeSpaceId": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
             }
           },
           "contextText": {

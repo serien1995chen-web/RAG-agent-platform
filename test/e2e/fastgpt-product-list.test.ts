@@ -121,6 +121,12 @@ describe('FastGPT product module 1 list', () => {
     await playwrightExpect(
       page.getByRole('heading', { level: 1, name: '我的知识库' }),
     ).toBeVisible();
+    await playwrightExpect(page.locator('.kb2-rail')).toBeVisible();
+    await playwrightExpect(
+      page.getByText('集中管理和组织知识库。选择文件夹可继续浏览，选择一个知识库可进入其数据集。', {
+        exact: true,
+      }),
+    ).toBeVisible();
     await playwrightExpect(page.getByText(`模块一文件夹 ${suffix}`, { exact: true })).toBeVisible();
     await playwrightExpect(page.getByText(`模块一根库 ${suffix}`, { exact: true })).toBeVisible();
     await playwrightExpect(page.getByText(`模块一子库 ${suffix}`, { exact: true })).toHaveCount(0);
@@ -196,6 +202,56 @@ describe('FastGPT product module 1 list', () => {
       path: join(resultDir, 'dataset-list-folder-1440.png'),
       fullPage: true,
     });
+    await context.close();
+  });
+
+  it('removes repeated chrome in an iframe while keeping folder navigation', async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1200, height: 900 },
+      locale: 'zh-CN',
+    });
+    await context.addCookies([cookie]);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
+    await page.route('**/__knowledge-iframe-host', (route) =>
+      route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: `
+          <iframe
+            title="Knowledge product"
+            src="/dataset/list"
+            style="width: 100vw; height: 100vh; border: 0"
+          ></iframe>
+        `,
+      }),
+    );
+    await page.goto(`${app.baseUrl}/__knowledge-iframe-host`, { waitUntil: 'load' });
+    const frame = page.frameLocator('iframe[title="Knowledge product"]');
+
+    await playwrightExpect(frame.getByRole('heading', { level: 1, name: '知识库' })).toBeVisible();
+    await playwrightExpect(frame.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await playwrightExpect(frame.getByText('我的知识库', { exact: true })).toHaveCount(0);
+    await playwrightExpect(frame.locator('.kb2-rail')).toHaveCount(0);
+    await playwrightExpect(frame.locator('.kb2-mobile-header')).toHaveCount(0);
+    await playwrightExpect(
+      frame.getByText(
+        '集中管理和组织知识库。选择文件夹可继续浏览，选择一个知识库可进入其数据集。',
+        {
+          exact: true,
+        },
+      ),
+    ).toHaveCount(0);
+
+    await playwrightExpect(
+      frame.getByText(`模块一文件夹 ${suffix}`, { exact: true }),
+    ).toBeVisible();
+    await frame.getByRole('button', { name: `模块一文件夹 ${suffix} 文件夹` }).click();
+    await playwrightExpect(
+      frame.getByRole('heading', { level: 1, name: `模块一文件夹 ${suffix}` }),
+    ).toBeVisible();
+    await frame.getByRole('button', { name: '知识库', exact: true }).click();
+    await playwrightExpect(frame.getByRole('heading', { level: 1, name: '知识库' })).toBeVisible();
+
     await context.close();
   });
 
