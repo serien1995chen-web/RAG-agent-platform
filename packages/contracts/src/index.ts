@@ -127,6 +127,7 @@ export { OPENAPI_DOCUMENT } from './openapi/document';
 export {
   ChatRetrievalApiRequestSchema,
   ChatRetrievalApiResponseSchema,
+  ChatRetrievalFailureSchema,
   ChatRetrievalFragmentSchema,
   CitationApiSchema,
   DeepSearchApiRequestSchema,
@@ -155,6 +156,7 @@ export {
 export type {
   ChatRetrievalApiRequest,
   ChatRetrievalApiResponse,
+  ChatRetrievalFailure,
   ChatRetrievalFragment,
   CitationApi,
   DeepSearchApiRequest,

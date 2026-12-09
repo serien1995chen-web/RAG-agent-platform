@@ -1,5 +1,6 @@
 import type {
   ChatRetrievalApiResponse,
+  ChatRetrievalFailure,
   ChatRetrievalFragment,
   SearchApiItem,
   SearchApiResponse,
@@ -10,6 +11,7 @@ interface BuildChatRetrievalInput {
   search: SearchApiResponse;
   spaces: readonly Pick<S7AuthorizedSpace, 'spaceId' | 'name'>[];
   maxFragments: number;
+  failedSpaces?: readonly ChatRetrievalFailure[];
 }
 
 function fragmentText(item: SearchApiItem): string {
@@ -86,6 +88,7 @@ export function buildChatRetrievalResponse(
     partial: input.search.partial,
     degraded: input.search.degraded ?? [],
     fragments,
+    failedSpaces: [...(input.failedSpaces ?? [])],
     contextText,
     durationMs: input.search.durationMs,
   };

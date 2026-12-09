@@ -457,12 +457,21 @@ export const ChatRetrievalFragmentSchema = z
   })
   .strict();
 
+export const ChatRetrievalFailureSchema = z
+  .object({
+    knowledgeSpaceId: SearchObjectIdSchema,
+    code: z.string().min(1).max(64),
+    reason: z.string().min(1).max(128),
+  })
+  .strict();
+
 export const ChatRetrievalApiResponseSchema = z
   .object({
     searchId: z.string().startsWith('search_'),
     partial: z.boolean(),
     degraded: z.array(z.string().min(1).max(64)).max(64),
     fragments: z.array(ChatRetrievalFragmentSchema).max(20),
+    failedSpaces: z.array(ChatRetrievalFailureSchema).max(20),
     contextText: z.string().min(1),
     durationMs: z.number().int().nonnegative(),
   })
@@ -530,6 +539,7 @@ export type SearchApiResponse = z.infer<typeof SearchApiResponseSchema>;
 export type DeepSearchApiResponse = z.infer<typeof DeepSearchApiResponseSchema>;
 export type SearchApiItem = z.infer<typeof SearchApiItemSchema>;
 export type ChatRetrievalFragment = z.infer<typeof ChatRetrievalFragmentSchema>;
+export type ChatRetrievalFailure = z.infer<typeof ChatRetrievalFailureSchema>;
 export type ChatRetrievalApiResponse = z.infer<typeof ChatRetrievalApiResponseSchema>;
 export type SearchImagePreviewApi = z.infer<typeof SearchImagePreviewApiSchema>;
 export type CitationApi = z.infer<typeof CitationApiSchema>;

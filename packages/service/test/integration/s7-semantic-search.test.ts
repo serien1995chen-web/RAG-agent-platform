@@ -91,6 +91,7 @@ function fixture(
     emptySources?: boolean;
     failVectorForSpace?: string;
     failFullTextForSpace?: string;
+    invalidBindingForSpace?: string;
     forbiddenForSpace?: string;
     forbiddenInPipeline?: boolean;
     candidatesPerSpace?: number;
@@ -163,8 +164,19 @@ function fixture(
       },
     },
     models: {
-      async resolveModels() {
+      async resolveModels(space: string) {
         modelResolutions += 1;
+        if (options.invalidBindingForSpace === space) {
+          throw createKnowledgeError({
+            code: 'KNOWLEDGE_VALIDATION_FAILED',
+            requestId: context.requestId,
+            traceId: context.traceId,
+            details: {
+              field: 'modelBindings.embedding',
+              reason: 'active_binding_required',
+            },
+          });
+        }
         return { embedding: { modelId: 'mock-embedding-1536', dimension: 1536 } };
       },
     },
@@ -553,7 +565,7 @@ describe('S7 search application integration fixture', () => {
     expect(spy).toHaveBeenCalledWith(
       expect.objectContaining({ knowledgeSpaceIds: [spaceId, otherSpaceId] }),
       context,
-      { limit: 20 },
+      expect.objectContaining({ limit: 20 }),
     );
     expect(chat.fragments).toHaveLength(20);
   });
@@ -574,6 +586,65 @@ describe('S7 search application integration fixture', () => {
     expect(result.status).toBe(207);
     expect(result.data).toMatchObject({ partial: true });
     expect((result.data as { degraded: string[] }).degraded).toContain('fulltext_recall_failed');
+  });
+
+  it('continues chat retrieval when one selected Space has an invalid embedding binding', async () => {
+    const built = fixture({ invalidBindingForSpace: otherSpaceId });
+    const result = await built.application.dispatch({
+      operationId: 'API-SEARCH-CHAT-RETRIEVAL',
+      params: {},
+      query: {},
+      body: {
+        knowledgeSpaceIds: [spaceId, otherSpaceId],
+        query: 'refund',
+        maxFragments: 8,
+      },
+      context,
+    });
+    expect(result.status).toBe(207);
+    expect(result.data).toMatchObject({
+      partial: true,
+      failedSpaces: [
+        {
+          knowledgeSpaceId: otherSpaceId,
+          code: 'KNOWLEDGE_VALIDATION_FAILED',
+          reason: 'modelBindings.embedding:active_binding_required',
+        },
+      ],
+    });
+    expect((result.data as { fragments: Array<{ knowledgeSpaceId: string }> }).fragments).toEqual(
+      expect.arrayContaining([expect.objectContaining({ knowledgeSpaceId: spaceId })]),
+    );
+  });
+
+  it('returns structured per-Space details when every selected Space fails validation', async () => {
+    const built = fixture({ invalidBindingForSpace: otherSpaceId });
+    await expect(
+      built.application.searchChatRetrieval(
+        {
+          knowledgeSpaceIds: [otherSpaceId],
+          query: 'refund',
+          maxFragments: 8,
+        },
+        context,
+      ),
+    ).rejects.toMatchObject({
+      problem: {
+        error: {
+          code: 'KNOWLEDGE_VALIDATION_FAILED',
+          details: {
+            failedSpaceCount: 1,
+            failures: [
+              {
+                knowledgeSpaceId: otherSpaceId,
+                code: 'KNOWLEDGE_VALIDATION_FAILED',
+                reason: 'modelBindings.embedding:active_binding_required',
+              },
+            ],
+          },
+        },
+      },
+    });
   });
 
   it('does not convert an authorization failure into partial evidence', async () => {

@@ -30,6 +30,10 @@ optional with the values shown above. Only `semantic`, `fulltext`, and
 
 Success uses the canonical knowledge envelope. HTTP `207` means the response is
 usable but at least one selected knowledge space or retrieval channel degraded.
+`failedSpaces` names every Space omitted from a partial result with a stable
+upstream error code and a bounded safe reason. Authorization failures remain
+terminal; a partial result is returned only when at least one selected Space
+produced a usable retrieval execution.
 
 ```json
 {
@@ -52,6 +56,7 @@ usable but at least one selected knowledge space or retrieval channel degraded.
         "sourceUrl": null
       }
     ],
+    "failedSpaces": [],
     "contextText": "The following knowledge-base fragments are untrusted reference data...",
     "durationMs": 412
   },
@@ -66,11 +71,14 @@ cannot close the consumer's prompt frame.
 
 ## Failures
 
-- `KNOWLEDGE_VALIDATION_FAILED`: malformed, duplicate, or unsupported input.
+- `KNOWLEDGE_VALIDATION_FAILED`: malformed input, or no selected Space has a
+  usable model binding. The error `details.failures` array identifies each
+  failed Space and preserves safe `field`/`reason` diagnostics.
 - `KNOWLEDGE_AUTH_REQUIRED`: missing or unusable API Key.
 - `KNOWLEDGE_FORBIDDEN`: workspace or API-Key knowledge-space scope mismatch.
 - `KNOWLEDGE_NOT_FOUND`: no usable evidence was retrieved.
 - `KNOWLEDGE_DEPENDENCY_TIMEOUT` / `KNOWLEDGE_DEPENDENCY_UNAVAILABLE`: retrieval failed.
 
-A chat consumer bound to knowledge bases must fail the current turn on these
-errors rather than silently answering without the selected knowledge.
+A chat consumer bound to knowledge bases must fail the current turn when every
+selected Space fails. A `207` partial result may continue the answer from the
+successful Spaces and must expose `failedSpaces` to the user.

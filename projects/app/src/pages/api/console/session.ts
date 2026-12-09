@@ -27,6 +27,7 @@ export default function handler(request: NextApiRequest, response: NextApiRespon
       'Set-Cookie',
       `kb_console_session=${session}; Path=/; HttpOnly; SameSite=Strict; Max-Age=3600`,
     );
+    response.setHeader('Cache-Control', 'no-store');
     response.status(200).json({
       workspaceId: fixture.workspaceId,
       memberId: fixture.memberId,

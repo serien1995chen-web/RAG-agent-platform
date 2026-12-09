@@ -10,6 +10,7 @@ import {
   type CitationApi,
   type ChatRetrievalApiRequest,
   type ChatRetrievalApiResponse,
+  type ChatRetrievalFailure,
   type KnowledgeErrorCode,
   type KnowledgeProblem,
   type MultiSpaceSearchApiRequest,
@@ -112,6 +113,20 @@ function statusOf(error: unknown): 400 | 401 | 403 | 404 | 429 | 500 | 502 | 503
   return 500;
 }
 
+function spaceFailureOf(knowledgeSpaceId: string, error: unknown): ChatRetrievalFailure {
+  const problem = problemOf(error);
+  const details = problem?.error.details ?? {};
+  const field = typeof details.field === 'string' ? details.field : '';
+  const reason = typeof details.reason === 'string' ? details.reason : '';
+  const code = problem?.error.code ?? 'KNOWLEDGE_INTERNAL_ERROR';
+  const safeReason = [field, reason].filter(Boolean).join(':') || code;
+  return {
+    knowledgeSpaceId,
+    code,
+    reason: safeReason.slice(0, 128),
+  };
+}
+
 function failureOf(error: unknown, mode: SearchApiMode): ChannelFailure {
   const observedStatus = statusOf(error);
   const status: ChannelFailure['status'] =
@@ -144,12 +159,16 @@ function codeForStatus(status: number): KnowledgeErrorCode {
   if (status === 429) return 'KNOWLEDGE_RATE_LIMITED';
   if (status === 503) return 'KNOWLEDGE_DEPENDENCY_UNAVAILABLE';
   if (status === 502) return 'KNOWLEDGE_MODEL_FAILED';
+  if (status === 400) return 'KNOWLEDGE_VALIDATION_FAILED';
+  if (status === 401) return 'KNOWLEDGE_AUTH_REQUIRED';
+  if (status === 403) return 'KNOWLEDGE_FORBIDDEN';
   return 'KNOWLEDGE_INTERNAL_ERROR';
 }
 
 function highestPriorityStatus(statuses: readonly number[]): number {
   return (
-    [504, 429, 503, 502, 500].find((status) => statuses.includes(status)) ?? Math.max(...statuses)
+    [504, 429, 503, 502, 500, 400].find((status) => statuses.includes(status)) ??
+    Math.max(...statuses)
   );
 }
 
@@ -711,7 +730,7 @@ export class S7SearchApplication {
   async searchMultiSpace(
     body: unknown,
     context: TenantContext,
-    options: { limit?: number } = {},
+    options: { limit?: number; failures?: ChatRetrievalFailure[] } = {},
   ): Promise<SearchApiResponse> {
     this.input.access.assertSearchScope(context);
     const request = this.parseMulti(body, context);
@@ -749,7 +768,7 @@ export class S7SearchApplication {
                 };
               } catch (error) {
                 const status = statusOf(error);
-                if (status === 400 || status === 401 || status === 403) throw error;
+                if (status === 401 || status === 403) throw error;
                 return { space, error };
               }
             },
@@ -765,13 +784,18 @@ export class S7SearchApplication {
       const failed = outcomes.filter(
         (entry): entry is { space: S7AuthorizedSpace; error: unknown } => entry.error !== undefined,
       );
+      const failures = failed.map((entry) => spaceFailureOf(entry.space.spaceId, entry.error));
+      options.failures?.push(...failures);
       if (succeeded.length === 0) {
         const status = highestPriorityStatus(failed.map((entry) => statusOf(entry.error)));
         throw createKnowledgeError({
           code: codeForStatus(status),
           requestId: context.requestId,
           traceId: context.traceId,
-          details: { failedSpaceCount: failed.length },
+          details: {
+            failedSpaceCount: failed.length,
+            failures,
+          },
         });
       }
       const slices = outcomes.map((entry) => {
@@ -881,6 +905,7 @@ export class S7SearchApplication {
     context: TenantContext,
   ): Promise<ChatRetrievalApiResponse> {
     const request = this.parseChat(body, context);
+    const failures: ChatRetrievalFailure[] = [];
     const result = await this.searchMultiSpace(
       {
         knowledgeSpaceId: request.knowledgeSpaceIds[0],
@@ -892,7 +917,7 @@ export class S7SearchApplication {
         usingRerank: request.usingRerank,
       },
       context,
-      { limit: request.maxFragments },
+      { limit: request.maxFragments, failures },
     );
     const usedSpaceIds = [...new Set(result.items.map((item) => item.segment.knowledgeSpaceId))];
     const spaces = await Promise.all(
@@ -902,6 +927,7 @@ export class S7SearchApplication {
       search: result,
       spaces,
       maxFragments: request.maxFragments,
+      failedSpaces: failures,
     });
     if (response.fragments.length === 0) {
       throw createKnowledgeError({
@@ -912,6 +938,7 @@ export class S7SearchApplication {
           reason: 'no_relevant_evidence',
           searchId: result.searchId,
           knowledgeSpaceIds: request.knowledgeSpaceIds,
+          failures,
         },
       });
     }

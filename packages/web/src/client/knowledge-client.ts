@@ -101,6 +101,10 @@ export function ensureConsoleSession(): Promise<ConsoleSession> {
   return sessionPromise;
 }
 
+function resetConsoleSession(): void {
+  sessionPromise = undefined;
+}
+
 export function ensureConsoleDirectory(): Promise<ConsoleDirectory> {
   directoryPromise ??= fetchWithTimeout(
     '/api/console/directory',
@@ -140,25 +144,32 @@ export async function knowledgeRequest<T>(
   if (!path.startsWith('/v1/knowledge/')) {
     throw new ConsoleRequestPathError();
   }
-  const session = await ensureConsoleSession();
+  let session = await ensureConsoleSession();
   const method = options.method ?? 'GET';
   const mutationKey = method === 'GET' ? undefined : (options.idempotencyKey ?? idempotencyKey());
-  const response = await fetchWithTimeout(
-    path,
-    {
-      method,
-      credentials: 'same-origin',
-      headers: {
-        accept: 'application/json',
-        'X-Workspace-Id': session.workspaceId,
-        ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
-        ...(mutationKey !== undefined ? { 'Idempotency-Key': mutationKey } : {}),
-        ...(options.headers ?? {}),
+  const send = () =>
+    fetchWithTimeout(
+      path,
+      {
+        method,
+        credentials: 'same-origin',
+        headers: {
+          accept: 'application/json',
+          'X-Workspace-Id': session.workspaceId,
+          ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
+          ...(mutationKey !== undefined ? { 'Idempotency-Key': mutationKey } : {}),
+          ...(options.headers ?? {}),
+        },
+        ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
       },
-      ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
-    },
-    30_000,
-  );
+      30_000,
+    );
+  let response = await send();
+  if (response.status === 401) {
+    resetConsoleSession();
+    session = await ensureConsoleSession();
+    response = await send();
+  }
   if (response.status === 204) {
     return undefined as T;
   }
@@ -183,27 +194,35 @@ export async function knowledgeBinaryRequest<T>(
   if (!path.startsWith('/v1/knowledge/')) {
     throw new ConsoleRequestPathError();
   }
-  const session = await ensureConsoleSession();
+  let session = await ensureConsoleSession();
   const method = options.method ?? 'PUT';
   const requestBody =
     body instanceof Blob
       ? body
       : new Blob([body instanceof Uint8Array ? new Uint8Array(body).buffer : body]);
-  const response = await fetchWithTimeout(
-    path,
-    {
-      method,
-      credentials: 'same-origin',
-      headers: {
-        accept: 'application/json',
-        'content-type': 'application/octet-stream',
-        'X-Workspace-Id': session.workspaceId,
-        'Idempotency-Key': options.idempotencyKey ?? idempotencyKey(),
+  const mutationKey = options.idempotencyKey ?? idempotencyKey();
+  const send = () =>
+    fetchWithTimeout(
+      path,
+      {
+        method,
+        credentials: 'same-origin',
+        headers: {
+          accept: 'application/json',
+          'content-type': 'application/octet-stream',
+          'X-Workspace-Id': session.workspaceId,
+          'Idempotency-Key': mutationKey,
+        },
+        body: requestBody,
       },
-      body: requestBody,
-    },
-    120_000,
-  );
+      120_000,
+    );
+  let response = await send();
+  if (response.status === 401) {
+    resetConsoleSession();
+    session = await ensureConsoleSession();
+    response = await send();
+  }
   const payload = (await response.json()) as
     | { success: true; data: T; traceId: string; requestId: string }
     | KnowledgeProblem;

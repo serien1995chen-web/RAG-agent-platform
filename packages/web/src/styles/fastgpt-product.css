@@ -169,6 +169,14 @@ a:hover {
   margin-left: 64px;
 }
 
+.kb2-shell--embedded .kb2-shell__body {
+  margin-left: 0;
+}
+
+.kb2-shell--embedded .kb2-shell__main {
+  padding: 16px;
+}
+
 .kb2-shell__main {
   width: 100%;
   min-height: 100vh;

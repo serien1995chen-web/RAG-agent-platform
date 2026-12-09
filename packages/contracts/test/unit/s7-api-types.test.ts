@@ -99,6 +99,7 @@ describe('S7 public API DTOs', () => {
           sourceUrl: null,
         },
       ],
+      failedSpaces: [],
       contextText: 'untrusted reference data',
       durationMs: 10,
     };

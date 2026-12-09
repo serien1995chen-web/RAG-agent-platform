@@ -28,9 +28,24 @@ The dependency services expose Mongo replica set `rs0`, Redis AOF, PostgreSQL
 
 ```bash
 pnpm dev
-curl -fsS http://localhost:3010/healthz
-curl -fsS http://localhost:3010/readyz
+curl -fsS http://127.0.0.1:3010/healthz
+curl -fsS http://127.0.0.1:3010/readyz
 ```
+
+Keep the Harness page and the embedded knowledge workspace on the same hostname.
+Local links use `http://127.0.0.1:3080` and `http://127.0.0.1:3010`; the app
+listens on `0.0.0.0:3010` so the Windows browser can reach it over IPv4.
+
+For real AIProxy models, keep credentials outside the repository and run:
+
+```bash
+pnpm --filter @kb/app dev:real
+```
+
+The launcher requires the provider file at
+`~/.config/rag-agent-platform/s11-provider.env` to have mode `0600`, enables
+real model mode, and applies the reviewed model profile from
+`deploy/config/tokendance-knowledge-models.json`.
 
 Successful probes use the frozen envelope and return the `HealthStatus` object
 under `data`. A failed readiness dependency returns 503 with a
