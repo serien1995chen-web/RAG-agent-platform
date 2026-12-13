@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TARGET_CONTRACT_COUNTS } from '../../packages/contracts/src';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const openapi = JSON.parse(
@@ -35,16 +36,16 @@ const S2_OPERATIONS = [
 ];
 
 describe('FILE OpenAPI and runtime contract', () => {
-  it('keeps 103/132/161/8 and promotes exactly the 12 S2 operations', () => {
+  it('keeps the target contract and promotes exactly the 12 S2 operations', () => {
     const operations = Object.values(openapi.paths).flatMap((path) =>
       Object.values(path)
         .map((operation) => operation.operationId)
         .filter((id): id is string => typeof id === 'string'),
     );
-    expect(Object.keys(openapi.paths)).toHaveLength(103);
-    expect(operations).toHaveLength(132);
-    expect(Object.keys(openapi.components.schemas)).toHaveLength(161);
-    expect(runtime.count).toBe(132);
+    expect(Object.keys(openapi.paths)).toHaveLength(TARGET_CONTRACT_COUNTS.paths);
+    expect(operations).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
+    expect(Object.keys(openapi.components.schemas)).toHaveLength(TARGET_CONTRACT_COUNTS.schemas);
+    expect(runtime.count).toBe(TARGET_CONTRACT_COUNTS.operations);
     expect(runtime.operations.map((operation) => operation.operationId)).toEqual(
       expect.arrayContaining(S2_OPERATIONS),
     );

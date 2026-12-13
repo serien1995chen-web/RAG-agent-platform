@@ -47,10 +47,7 @@ export function effectivePermissionDecision(
   input: EffectivePermissionInput,
 ): EffectivePermissionDecision | null {
   const personal = input.entries
-    .filter(
-      (entry) =>
-        entry.principalType === 'member' && entry.principalId === input.memberId,
-    )
+    .filter((entry) => entry.principalType === 'member' && entry.principalId === input.memberId)
     .reduce<EffectivePermissionDecision | null>(
       (current, entry) =>
         current === null ||
@@ -67,18 +64,14 @@ export function effectivePermissionDecision(
     const applies =
       (entry.principalType === 'group' && input.groupIds.has(entry.principalId)) ||
       (entry.principalType === 'org' && input.departmentIds.has(entry.principalId)) ||
-      (entry.principalType === 'workspace' &&
-        entry.principalId === input.workspaceId);
+      (entry.principalType === 'workspace' && entry.principalId === input.workspaceId);
     if (!applies) return current;
     return current === null ||
       PERMISSION_LEVEL[entry.permission] > PERMISSION_LEVEL[current.permission]
       ? {
           permission: entry.permission,
           source: {
-            kind:
-              entry.principalType === 'org'
-                ? 'department'
-                : entry.principalType,
+            kind: entry.principalType === 'org' ? 'department' : entry.principalType,
             principalId: entry.principalId,
           },
         }
@@ -86,9 +79,7 @@ export function effectivePermissionDecision(
   }, null);
 }
 
-export function effectiveEntryPermission(
-  input: EffectivePermissionInput,
-): PermissionLevel | null {
+export function effectiveEntryPermission(input: EffectivePermissionInput): PermissionLevel | null {
   return effectivePermissionDecision(input)?.permission ?? null;
 }
 

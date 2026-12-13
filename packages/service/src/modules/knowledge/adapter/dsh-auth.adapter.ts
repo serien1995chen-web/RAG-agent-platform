@@ -3,7 +3,7 @@ import { createKnowledgeError } from '@kb/contracts';
 import Redis from 'ioredis';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
 import { resolvedMemberId, type KnowledgeTeamRepository } from '../repository/team.repository';
-import type { KnowledgeAuthInput, KnowledgeSubject } from './auth.adapter';
+import type { KnowledgeAuthInput, KnowledgeSubject } from './auth.types';
 
 export interface DshAssertionClaims {
   version: 1;

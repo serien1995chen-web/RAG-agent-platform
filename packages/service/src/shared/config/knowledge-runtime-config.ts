@@ -209,7 +209,9 @@ export function loadKnowledgeRuntimeConfig(
   let dshSecret: string | undefined;
   if (data.KB_AUTH_MODE === 'dsh') {
     if (!data.KB_DSH_BRIDGE_SECRET_FILE) {
-      throw new ConfigValidationException(['KB_AUTH_MODE=dsh 时必须配置 KB_DSH_BRIDGE_SECRET_FILE']);
+      throw new ConfigValidationException([
+        'KB_AUTH_MODE=dsh 时必须配置 KB_DSH_BRIDGE_SECRET_FILE',
+      ]);
     }
     try {
       dshSecret = readFileSync(data.KB_DSH_BRIDGE_SECRET_FILE, 'utf8').trim();
@@ -229,27 +231,27 @@ export function loadKnowledgeRuntimeConfig(
             secret: dshSecret!,
             clockSkewSeconds: data.KB_DSH_CLOCK_SKEW_SECONDS,
           } as const)
-      : fixtureComplete
-        ? ({
-            mode: 'mock',
-            fixture: {
-              token: data.KB_MOCK_AUTH_TOKEN!,
-              workspaceId: data.KB_MOCK_WORKSPACE_ID!,
-              memberId: data.KB_MOCK_MEMBER_ID!,
-              ...(configuredWorkspaceMemberIds.length > 0
-                ? {
-                    workspaceMemberIds: [
-                      ...new Set([data.KB_MOCK_MEMBER_ID!, ...configuredWorkspaceMemberIds]),
-                    ],
-                  }
-                : {}),
-              scopes: data.KB_MOCK_SCOPES.split(',')
-                .map((scope) => scope.trim())
-                .filter(Boolean),
-              isWorkspaceOwner: data.KB_MOCK_WORKSPACE_OWNER === 'true',
-            },
-          } as const)
-        : ({ mode: 'disabled' } as const);
+        : fixtureComplete
+          ? ({
+              mode: 'mock',
+              fixture: {
+                token: data.KB_MOCK_AUTH_TOKEN!,
+                workspaceId: data.KB_MOCK_WORKSPACE_ID!,
+                memberId: data.KB_MOCK_MEMBER_ID!,
+                ...(configuredWorkspaceMemberIds.length > 0
+                  ? {
+                      workspaceMemberIds: [
+                        ...new Set([data.KB_MOCK_MEMBER_ID!, ...configuredWorkspaceMemberIds]),
+                      ],
+                    }
+                  : {}),
+                scopes: data.KB_MOCK_SCOPES.split(',')
+                  .map((scope) => scope.trim())
+                  .filter(Boolean),
+                isWorkspaceOwner: data.KB_MOCK_WORKSPACE_OWNER === 'true',
+              },
+            } as const)
+          : ({ mode: 'disabled' } as const);
 
   return {
     environment: data.KB_ENV,

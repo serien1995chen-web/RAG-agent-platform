@@ -52,13 +52,13 @@ const expected = [
 describe('S9 synonym contract', () => {
   it('TEST-SEARCH-003-BLOCK registers exactly eight existing operations', () => {
     expect(TARGET_CONTRACT_COUNTS).toEqual({
-      paths: 103,
-      operations: 132,
-      schemas: 161,
+      paths: 122,
+      operations: 156,
+      schemas: 188,
       parameters: 8,
     });
-    expect(FULL_ROUTE_REGISTRY).toHaveLength(132);
-    expect(RUNTIME_ROUTE_REGISTRY).toHaveLength(132);
+    expect(FULL_ROUTE_REGISTRY).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
+    expect(RUNTIME_ROUTE_REGISTRY).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
     expect(DEFERRED_OPERATION_MANIFEST).toHaveLength(0);
     const full = new Map(FULL_ROUTE_REGISTRY.map((route) => [route.operationId, route]));
     const runtime = new Set(RUNTIME_ROUTE_REGISTRY.map((route) => route.operationId));

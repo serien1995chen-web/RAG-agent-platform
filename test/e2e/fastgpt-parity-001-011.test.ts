@@ -180,6 +180,10 @@ beforeAll(async () => {
     deletedAt: null,
   }).lean();
   if (!ownerMember) throw new Error('parity owner member bootstrap missing');
+  await models.KnowledgeSpace.updateOne(
+    { workspaceId, _id: datasetId, deletedAt: null },
+    { $set: { ownershipMemberId: ownerMember.memberId } },
+  );
   if (team.ownerMemberId !== ownerMember.memberId) {
     await models.KnowledgeTeam.updateOne(
       { workspaceId, deletedAt: null },

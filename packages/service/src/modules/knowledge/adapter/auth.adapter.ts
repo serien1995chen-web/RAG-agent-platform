@@ -11,38 +11,10 @@ import {
   matchesApiKeySecretHash,
 } from '../domain/s10-api-key';
 import { verifyConsoleSession } from './console-session';
+import type { KnowledgeAuthInput, KnowledgeSubject } from './auth.types';
 import type { KnowledgeDshAuthProvider } from './dsh-auth.adapter';
 
-export interface KnowledgeSubject {
-  memberId: string;
-  accountId?: string;
-  accountName?: string;
-  workspaceIds: readonly string[];
-  scopes: readonly string[];
-  authType: 'jwt' | 'api_key';
-  isWorkspaceOwner: boolean;
-  isTeamOwner?: boolean;
-  membershipStatus?: 'active' | 'pending';
-  pendingInvitationId?: string;
-  groupIds?: readonly string[];
-  departmentIds?: readonly string[];
-  resolvedMembership?: true;
-  apiKeyId?: string;
-  apiKeyPrefix?: string;
-  spaceIds?: readonly string[];
-  ipHash?: string;
-  userAgentHash?: string;
-}
-
-export interface KnowledgeAuthInput {
-  authorization: string | undefined;
-  workspaceId: string | null;
-  requestId: string;
-  traceId: string;
-  consoleSession?: string;
-  ipAddress?: string;
-  userAgent?: string;
-}
+export type { KnowledgeAuthInput, KnowledgeSubject } from './auth.types';
 
 export class KnowledgeMockAuthProvider {
   constructor(

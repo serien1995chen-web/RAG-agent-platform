@@ -6,7 +6,7 @@
 ## 当前边界
 
 - canonical API：`/v1/knowledge/*`、`/healthz`、`/readyz`
-- canonical Mongo：31 个 `knowledge_*` 集合
+- canonical Mongo：32 个 `knowledge_*` 集合
 - canonical pgvector：768/1024/1536 `vector` 与 3072 `halfvec`
 - canonical BullMQ：13 个 `knowledge-*` 队列
 - 控制台通过真实 `/v1/knowledge/*` API 完成空间、来源、导入、分段、任务、

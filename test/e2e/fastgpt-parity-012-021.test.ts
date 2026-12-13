@@ -12,7 +12,9 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { registerKnowledgeModels } from '../../packages/service/src/shared/persistence/schemas/knowledge-index';
 import { createKnowledgeConnections } from '../../packages/service/src/shared/runtime/knowledge-connections';
+import { KnowledgeTeamRepository } from '../../packages/service/src';
 import { apiHeaders, consoleCookie, startS4App, type S4AppHarness } from './s4-app-harness';
+import { seedSpaceCollaborators } from './support-collaborator';
 
 const root = resolve(import.meta.dirname, '../..');
 const resultDir = join(root, 'test-results', 'fastgpt-parity-012-021');
@@ -131,12 +133,35 @@ async function seed() {
     searchEnabled: true,
     metadata: {},
   });
+  const teams = new KnowledgeTeamRepository(connections.mongo);
+  const resolvedMembers = new Map<Role, string>();
   for (const role of roles) {
-    await ownerApi(`/v1/knowledge/spaces/${spaceId}/collaborators`, 'POST', {
-      memberId: members[role],
-      role,
-    });
+    const principal = await teams.resolveAccount(
+      workspaceId,
+      { accountId: members[role], name: `Parity ${role}` },
+      {
+        workspaceId,
+        memberId: ownerMemberId,
+        requestId: `parity-012-member-${role}-${suffix}`,
+        traceId: `parity-012-member-${role}-${suffix}`.padEnd(32, '0').slice(0, 32),
+        scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
+        isWorkspaceOwner: true,
+      },
+      true,
+    );
+    resolvedMembers.set(role, principal.memberId);
   }
+  await seedSpaceCollaborators({
+    baseUrl: ownerApp.baseUrl,
+    workspaceId,
+    authToken: ownerToken,
+    spaceId,
+    entries: roles.map((role) => ({
+      subjectType: 'member',
+      subjectId: resolvedMembers.get(role)!,
+      permission: role,
+    })),
+  });
 }
 
 async function cleanup() {
@@ -237,7 +262,6 @@ beforeAll(async () => {
       workspaceId,
     });
   }
-  await seed();
   connections = await createKnowledgeConnections({
     environment: 'test',
     workerMode: 'http',
@@ -266,6 +290,7 @@ beforeAll(async () => {
     externalModes: { model: 'mock', ocr: 'mock', connector: 'mock' },
     logLevel: 'error',
   });
+  await seed();
   const models = registerKnowledgeModels(connections.mongo);
   await models.KnowledgeSource.updateMany(
     { workspaceId, _id: { $in: sourceIds } },

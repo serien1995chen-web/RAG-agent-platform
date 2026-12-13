@@ -483,9 +483,7 @@ export function createKnowledgeApiHandler(): NextApiHandler {
                       ? { pendingInvitationId: subject.pendingInvitationId }
                       : {}),
                     ...(subject.groupIds ? { groupIds: subject.groupIds } : {}),
-                    ...(subject.departmentIds
-                      ? { departmentIds: subject.departmentIds }
-                      : {}),
+                    ...(subject.departmentIds ? { departmentIds: subject.departmentIds } : {}),
                     requestId,
                     traceId,
                   },

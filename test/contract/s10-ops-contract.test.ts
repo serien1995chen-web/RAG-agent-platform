@@ -5,6 +5,7 @@ import { KNOWLEDGE_ERROR_CATALOG } from '../../packages/contracts/src/errors/kno
 import {
   buildKnowledgeContractArtifacts,
   RUNTIME_OPERATION_IDS,
+  TARGET_CONTRACT_COUNTS,
 } from '../../packages/contracts/src/openapi/openapi-builder.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -30,18 +31,13 @@ const S10_OPERATIONS = [
 ];
 
 describe('S10 operations contract', () => {
-  it('TEST-X-OPENAPI keeps 103/132/161/8 and promotes only the ten S10 operations', () => {
-    expect(artifacts.actualCounts).toEqual({
-      paths: 103,
-      operations: 132,
-      schemas: 161,
-      parameters: 8,
-    });
-    expect(artifacts.runtimeRegistry.count).toBe(132);
+  it('TEST-X-OPENAPI keeps target counts and promotes the ten S10 operations', () => {
+    expect(artifacts.actualCounts).toEqual(TARGET_CONTRACT_COUNTS);
+    expect(artifacts.runtimeRegistry.count).toBe(TARGET_CONTRACT_COUNTS.operations);
     expect(artifacts.deferredManifest.count).toBe(0);
     const ids = new Set(artifacts.runtimeRegistry.operations.map((entry) => entry.operationId));
     for (const operationId of S10_OPERATIONS) expect(ids.has(operationId)).toBe(true);
-    expect([...RUNTIME_OPERATION_IDS]).toHaveLength(132);
+    expect([...RUNTIME_OPERATION_IDS]).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
   });
 
   it('TEST-S10-NO-DEFERRED-FAKE generated artifacts contain no placeholder fallback', () => {

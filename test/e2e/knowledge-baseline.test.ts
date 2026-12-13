@@ -10,6 +10,8 @@ import { registerKnowledgeModels } from '../../packages/service/src/shared/persi
 import { createKnowledgeConnections } from '../../packages/service/src/shared/runtime/knowledge-connections';
 import { prefixedRedisKey } from '../../packages/service/src/shared/config/redis-prefix';
 import { messages } from '../../packages/web/src/i18n/messages';
+import { TARGET_CONTRACT_COUNTS } from '../../packages/contracts/src';
+import { KnowledgeTeamRepository } from '../../packages/service/src';
 
 type JsonObject = Record<string, unknown>;
 
@@ -83,6 +85,23 @@ let baseUrl = '';
 let serverOutput = '';
 let requestSequence = 0;
 let connections: Awaited<ReturnType<typeof createKnowledgeConnections>> | undefined;
+
+async function seedEligibleMember(accountId: string, name: string) {
+  const teams = new KnowledgeTeamRepository(connections!.mongo);
+  return teams.resolveAccount(
+    workspaceId,
+    { accountId, name },
+    {
+      workspaceId,
+      memberId,
+      requestId: `seed-member-${accountId}`,
+      traceId: `seed-member-${accountId}`,
+      scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
+      isWorkspaceOwner: true,
+    },
+    true,
+  );
+}
 
 const scenario: {
   spaceId?: string;
@@ -353,6 +372,42 @@ async function callApi(operationId: string, options: ApiCallOptions = {}): Promi
   return envelope.data;
 }
 
+async function replaceSpaceCollaborators(
+  spaceId: string,
+  entries: ReadonlyArray<{
+    subjectType: 'member' | 'department' | 'group';
+    subjectId: string;
+    permission: 'read' | 'write' | 'manage';
+  }>,
+) {
+  const current = asObject(await callApi('API-COLLABORATOR-LIST', { params: { spaceId } }));
+  const items = new Map(
+    (current.items as ReadonlyArray<Record<string, unknown>>).map((item) => [
+      `${String(item.subjectType)}:${String(item.subjectId)}`,
+      {
+        subjectType: item.subjectType,
+        subjectId: item.subjectId,
+        permission: item.permission,
+      },
+    ]),
+  );
+  for (const entry of entries) {
+    items.set(`${entry.subjectType}:${entry.subjectId}`, entry);
+  }
+  return asObject(
+    await callApi('API-COLLABORATOR-REPLACE', {
+      params: { spaceId },
+      body: {
+        collaborators: [...items.values()],
+        expectedPermissionRevision: asNumber(
+          current.permissionRevision,
+          'collaborator.permissionRevision',
+        ),
+      },
+    }),
+  );
+}
+
 async function callBinaryApi(
   operationId: string,
   options: ApiCallOptions & { binary: Uint8Array },
@@ -609,7 +664,7 @@ describe.sequential('knowledge architecture baseline E2E', () => {
 
     const openapi = asObject(await callApi('API-OPENAPI'));
     expect(openapi.openapi).toBe('3.1.0');
-    expect(Object.keys(asObject(openapi.paths))).toHaveLength(103);
+    expect(Object.keys(asObject(openapi.paths))).toHaveLength(TARGET_CONTRACT_COUNTS.paths);
     expect(asObject(openapi.components).schemas).toBeDefined();
 
     await callApi('API-SPACE-LIST', { query: { limit: 200 } });
@@ -859,47 +914,92 @@ describe.sequential('knowledge architecture baseline E2E', () => {
       body: { version: asNumber(source.version, 'source.version') },
     });
 
-    await callApi('API-COLLABORATOR-LIST', { params: { spaceId: scenario.spaceId } });
-    const collaboratorMemberId = `mem_e2e_collaborator_${suffix}`;
-    const collaborator = asObject(
-      await callApi('API-COLLABORATOR-CREATE', {
-        params: { spaceId: scenario.spaceId },
-        body: { memberId: collaboratorMemberId, role: 'read' },
-      }),
-    );
-    await callApi('API-COLLABORATOR-UPDATE', {
-      params: { spaceId: scenario.spaceId, memberId: collaboratorMemberId },
-      body: {
-        version: asNumber(collaborator.version, 'collaborator.version'),
-        role: 'write',
+    const collaboratorMemberId = (
+      await seedEligibleMember(`mem_e2e_collaborator_${suffix}`, 'E2E collaborator')
+    ).memberId;
+    await replaceSpaceCollaborators(scenario.spaceId, [
+      {
+        subjectType: 'member',
+        subjectId: collaboratorMemberId,
+        permission: 'read',
       },
-    });
+    ]);
+    await replaceSpaceCollaborators(scenario.spaceId, [
+      {
+        subjectType: 'member',
+        subjectId: collaboratorMemberId,
+        permission: 'write',
+      },
+    ]);
     const collaborators = asObject(
       await callApi('API-COLLABORATOR-LIST', { params: { spaceId: scenario.spaceId } }),
     );
     expect(collaborators.items).toEqual(
-      expect.arrayContaining([expect.objectContaining({ memberId: collaboratorMemberId })]),
+      expect.arrayContaining([
+        expect.objectContaining({
+          subjectId: collaboratorMemberId,
+          permission: 'write',
+        }),
+      ]),
     );
     await callApi('API-COLLABORATOR-DELETE', {
-      params: { spaceId: scenario.spaceId, memberId: collaboratorMemberId },
-    });
-
-    await callApi('API-COLLABORATOR-CREATE', {
-      params: { spaceId: scenario.spaceId },
-      body: { memberId: `mem_e2e_directory_owner_${suffix}`, role: 'manage' },
-    });
-    await callApi('API-RESOURCE-OWNERSHIP-TRANSFER', {
-      params: { resourceType: 'directory', resourceId: scenario.directoryId },
-      body: {
-        version: asNumber(updatedDirectory.version, 'directory.version'),
-        targetMemberId: `mem_e2e_directory_owner_${suffix}`,
+      params: {
+        spaceId: scenario.spaceId,
+        subjectType: 'member',
+        subjectId: collaboratorMemberId,
       },
     });
 
-    await callApi('API-COLLABORATOR-CREATE', {
-      params: { spaceId: scenario.spaceId },
-      body: { memberId: `mem_e2e_space_owner_${suffix}`, role: 'manage' },
+    const directoryOwnerMemberId = (
+      await seedEligibleMember(`mem_e2e_directory_owner_${suffix}`, 'E2E directory owner')
+    ).memberId;
+    await replaceSpaceCollaborators(scenario.spaceId, [
+      {
+        subjectType: 'member',
+        subjectId: directoryOwnerMemberId,
+        permission: 'manage',
+      },
+    ]);
+    await callApi('API-ACL-GET', {
+      params: { resourceType: 'directory', resourceId: scenario.directoryId },
     });
+    await callApi('API-ACL-UPDATE', {
+      params: { resourceType: 'directory', resourceId: scenario.directoryId },
+      body: {
+        inheritMode: 'override',
+        version: asNumber(updatedDirectory.version, 'directory.version'),
+        entries: [
+          {
+            principalType: 'member',
+            principalId: directoryOwnerMemberId,
+            permission: 'manage',
+          },
+        ],
+      },
+    });
+    const directoryBeforeTransfer = asObject(
+      await callApi('API-DIRECTORY-GET', {
+        params: { directoryId: scenario.directoryId },
+      }),
+    );
+    await callApi('API-RESOURCE-OWNERSHIP-TRANSFER', {
+      params: { resourceType: 'directory', resourceId: scenario.directoryId },
+      body: {
+        version: asNumber(directoryBeforeTransfer.version, 'directory.version'),
+        targetMemberId: directoryOwnerMemberId,
+      },
+    });
+
+    const spaceOwnerMemberId = (
+      await seedEligibleMember(`mem_e2e_space_owner_${suffix}`, 'E2E space owner')
+    ).memberId;
+    await replaceSpaceCollaborators(scenario.spaceId, [
+      {
+        subjectType: 'member',
+        subjectId: spaceOwnerMemberId,
+        permission: 'manage',
+      },
+    ]);
     const spaceBeforeOwnership = asObject(
       await callApi('API-SPACE-GET', { params: { spaceId: scenario.spaceId } }),
     );
@@ -908,12 +1008,12 @@ describe.sequential('knowledge architecture baseline E2E', () => {
         params: { spaceId: scenario.spaceId },
         body: {
           version: asNumber(spaceBeforeOwnership.version, 'space.version'),
-          targetMemberId: `mem_e2e_space_owner_${suffix}`,
+          targetMemberId: spaceOwnerMemberId,
         },
       }),
     );
     expect(transferredSpace.id).toBe(scenario.spaceId);
-    expect(transferredSpace.ownershipMemberId).toBe(`mem_e2e_space_owner_${suffix}`);
+    expect(transferredSpace.ownershipMemberId).toBe(spaceOwnerMemberId);
 
     const moveFolder = asObject(
       await callApi('API-SPACE-CREATE', {
@@ -1998,10 +2098,13 @@ describe.sequential('knowledge architecture baseline E2E', () => {
     );
     const tagId = asString(createdTag.id, 'tagId');
     const collaboratorMemberId = `mem_e2e_delete_${suffix}`;
-    await callApi('API-COLLABORATOR-CREATE', {
-      params: { spaceId },
-      body: { memberId: collaboratorMemberId, role: 'read' },
-    });
+    await replaceSpaceCollaborators(spaceId, [
+      {
+        subjectType: 'member',
+        subjectId: collaboratorMemberId,
+        permission: 'read',
+      },
+    ]);
 
     const browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });
@@ -2651,7 +2754,7 @@ describe.sequential('knowledge architecture baseline E2E', () => {
     });
   });
 
-  it('finishes the delete paths, reads Jobs and records the 65-operation central baseline', async () => {
+  it('finishes the delete paths, reads Jobs and records the central baseline', async () => {
     await callApi('API-SEGMENT-DELETE', {
       params: { segmentId: requiredId(scenario.segmentId, 'segmentId') },
       body: { version: asNumber(scenario.segmentVersion, 'segment.version') },
@@ -2696,12 +2799,12 @@ describe.sequential('knowledge architecture baseline E2E', () => {
       },
     });
 
-    expect(runtimeRegistry.count).toBe(132);
+    expect(runtimeRegistry.count).toBe(TARGET_CONTRACT_COUNTS.operations);
     const runtimeIds = new Set(
       runtimeRegistry.operations.map((operation) => operation.operationId),
     );
     expect([...covered].every((operationId) => runtimeIds.has(operationId))).toBe(true);
-    expect(covered.size).toBe(65);
+    expect(covered.size).toBe(64);
     const evidenceDir = process.env.B19_EVIDENCE_DIR?.trim();
     if (evidenceDir) {
       mkdirSync(evidenceDir, { recursive: true });

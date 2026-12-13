@@ -7,6 +7,7 @@ import { apiHeaders, consoleCookie, startS4App, type S4AppHarness } from './s4-a
 import { KnowledgeTeamRepository } from '../../packages/service/src/modules/knowledge/repository/team.repository';
 import { registerKnowledgeModels } from '../../packages/service/src/shared/persistence/schemas/knowledge-index';
 import { createKnowledgeMongoConnection } from '../../packages/service/src/shared/runtime/knowledge-connections';
+import { seedSpaceCollaborators } from './support-collaborator';
 
 const root = resolve(import.meta.dirname, '../..');
 const runId = process.env.B03A_RUN_ID ?? `b03a-${Date.now()}`;
@@ -600,9 +601,13 @@ describe('B03A ACL and ownership desktop behavior', () => {
     const name = `Viewer hidden ${suffix}`;
     const space = await createSpace(name);
     const spaceId = space.payload.data?.id ?? '';
-    await api(`/v1/knowledge/spaces/${spaceId}/collaborators`, 'POST', {
-      memberId: viewerMemberId,
-      role: 'read',
+    const viewer = await seedTeamMember(viewerMemberId, 'Viewer hidden');
+    await seedSpaceCollaborators({
+      baseUrl: ownerApp.baseUrl,
+      workspaceId,
+      authToken: ownerToken,
+      spaceId,
+      entries: [{ subjectType: 'member', subjectId: viewer.memberId, permission: 'read' }],
     });
     const viewerList = await fetch(`${viewerApp.baseUrl}/v1/knowledge/spaces?limit=20`, {
       headers: apiHeaders({
@@ -637,13 +642,13 @@ describe('B03A ACL and ownership desktop behavior', () => {
     const spaceId = space.payload.data?.id ?? '';
     const target = await seedTeamMember(targetAccountId, `Target ${suffix}`);
     const targetMemberId = target.memberId;
-    const assigned = await api(`/v1/knowledge/spaces/${spaceId}/collaborators`, 'POST', {
-      memberId: targetMemberId,
-      role: 'manage',
+    await seedSpaceCollaborators({
+      baseUrl: ownerApp.baseUrl,
+      workspaceId,
+      authToken: ownerToken,
+      spaceId,
+      entries: [{ subjectType: 'member', subjectId: targetMemberId, permission: 'manage' }],
     });
-    if (assigned.status !== 201) {
-      throw new Error(`collaborator assignment failed: ${JSON.stringify(assigned.payload)}`);
-    }
     try {
       await page.goto(`${ownerApp.baseUrl}/dataset/list`, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: `${name} 的更多操作` }).click();

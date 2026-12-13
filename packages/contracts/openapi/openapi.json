@@ -33644,7 +33644,7 @@
     "parameters": 8,
     "runtimeOperations": 156,
     "deferredOperations": 0,
-    "canonicalCollections": 31,
+    "canonicalCollections": 32,
     "vectorProfiles": 4,
     "canonicalQueues": 13
   }

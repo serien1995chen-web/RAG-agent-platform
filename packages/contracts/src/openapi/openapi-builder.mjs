@@ -469,7 +469,7 @@ export function buildKnowledgeContractArtifacts(repoRoot) {
       parameters: actualCounts.parameters,
       runtimeOperations: runtimeRoutes.length,
       deferredOperations: deferredRoutes.length,
-      canonicalCollections: 31,
+      canonicalCollections: 32,
       vectorProfiles: 4,
       canonicalQueues: 13,
     },

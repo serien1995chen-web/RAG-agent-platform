@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TARGET_CONTRACT_COUNTS } from '../../packages/contracts/src';
 
 const repoRoot = process.cwd();
 const openapi = JSON.parse(
@@ -22,7 +23,7 @@ const CONNECTOR_OPERATIONS = [
 
 describe('S4 connector contract', () => {
   it('registers all seven connector operations', () => {
-    expect(runtime.count).toBe(132);
+    expect(runtime.count).toBe(TARGET_CONTRACT_COUNTS.operations);
     const ids = new Set(runtime.operations.map((entry) => entry.operationId));
     for (const operationId of CONNECTOR_OPERATIONS) {
       expect(ids.has(operationId), operationId).toBe(true);

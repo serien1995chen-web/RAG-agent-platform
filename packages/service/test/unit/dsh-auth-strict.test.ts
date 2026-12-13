@@ -32,10 +32,7 @@ describe('strict DSH authentication', () => {
       resolveExistingAccount: vi.fn(async () => null),
       pendingInvitationIds: vi.fn(async () => ['invite-a']),
     };
-    const provider = new KnowledgeDshAuthProvider(
-      { secret },
-      teams as never,
-    );
+    const provider = new KnowledgeDshAuthProvider({ secret }, teams as never);
     await expect(
       provider.authenticate({
         authorization: `Bearer ${token('invite-a')}`,
@@ -54,13 +51,10 @@ describe('strict DSH authentication', () => {
   });
 
   it('rejects an invitation id that does not belong to the signed account', async () => {
-    const provider = new KnowledgeDshAuthProvider(
-      { secret },
-      {
-        resolveExistingAccount: vi.fn(async () => null),
-        pendingInvitationIds: vi.fn(async () => ['invite-a']),
-      } as never,
-    );
+    const provider = new KnowledgeDshAuthProvider({ secret }, {
+      resolveExistingAccount: vi.fn(async () => null),
+      pendingInvitationIds: vi.fn(async () => ['invite-a']),
+    } as never);
     await expect(
       provider.authenticate({
         authorization: `Bearer ${token('invite-other')}`,

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TARGET_CONTRACT_COUNTS } from '../../packages/contracts/src';
 
 const repoRoot = process.cwd();
 const openapi = JSON.parse(
@@ -44,7 +45,7 @@ describe('S4 import contract', () => {
   });
 
   it('keeps exactly the eleven import operations in the W2 runtime', () => {
-    expect(runtime.count).toBe(132);
+    expect(runtime.count).toBe(TARGET_CONTRACT_COUNTS.operations);
     expect(deferred.count).toBe(0);
     const runtimeIds = new Set(runtime.operations.map((entry) => entry.operationId));
     const deferredIds = new Set(deferred.operations.map((entry) => entry.operationId));
@@ -158,7 +159,7 @@ describe('S4 import contract', () => {
       };
       responses: Record<string, unknown>;
     };
-    expect(Object.keys(openapi.paths)).toHaveLength(103);
+    expect(Object.keys(openapi.paths)).toHaveLength(TARGET_CONTRACT_COUNTS.paths);
     expect(urlPath.responses).toHaveProperty('200');
     expect(urlPath.responses).toHaveProperty('202');
     expect(urlPath.requestBody.content['application/json'].schema.$ref).toBe(

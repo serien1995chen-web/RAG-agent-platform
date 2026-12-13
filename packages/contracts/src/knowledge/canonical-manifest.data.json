@@ -99,6 +99,7 @@
     "knowledge_api_keys",
     "knowledge_idempotency_records",
     "knowledge_model_bindings",
+    "knowledge_model_settings",
     "knowledge_citations",
     "knowledge_teams",
     "knowledge_team_members",

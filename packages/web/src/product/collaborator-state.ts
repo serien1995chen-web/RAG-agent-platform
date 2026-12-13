@@ -1,8 +1,4 @@
-import type {
-  AuthorizationCheck,
-  Collaborator,
-  PermissionLevel,
-} from './types';
+import type { AuthorizationCheck, Collaborator, PermissionLevel } from './types';
 
 export const COLLABORATOR_PERMISSIONS: ReadonlyArray<{
   value: Collaborator['permission'];
@@ -20,15 +16,10 @@ export function collaboratorKey(
   return `${collaborator.subjectType}:${collaborator.subjectId}`;
 }
 export function collaboratorSignature(
-  collaborators: ReadonlyArray<
-    Pick<Collaborator, 'subjectType' | 'subjectId' | 'permission'>
-  >,
+  collaborators: ReadonlyArray<Pick<Collaborator, 'subjectType' | 'subjectId' | 'permission'>>,
 ): string {
   return collaborators
-    .map(
-      (item) =>
-        `${collaboratorKey(item)}=${item.permission}`,
-    )
+    .map((item) => `${collaboratorKey(item)}=${item.permission}`)
     .sort()
     .join('\n');
 }

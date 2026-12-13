@@ -783,6 +783,7 @@ describe('B03A roles, inheritance and collaborator support', () => {
           permission: 'read',
         }),
       ],
+      permissionRevision: expect.any(Number),
     });
     await expect(access.listCollaborators(space.id, viewerContext)).rejects.toMatchObject({
       problem: { error: { code: 'KNOWLEDGE_FORBIDDEN' } },
@@ -808,6 +809,7 @@ describe('B03A roles, inheritance and collaborator support', () => {
       },
       ownerContext,
     );
+    expect(collaborator.permission).toBe('read');
     const before = await access.getAcl('space', space.id, ownerContext);
     const updated = await access.updateCollaborator(
       space.id,
@@ -950,20 +952,22 @@ describe('B03A roles, inheritance and collaborator support', () => {
       },
       ownerContext,
     );
-    await expect(
-      access.permissionDecision(space.id, 'read', viewerContext),
-    ).resolves.toMatchObject({
-      allowed: true,
-      permission: 'read',
-      source: { kind: 'member', principalId: viewerContext.memberId },
-    });
+    await expect(access.permissionDecision(space.id, 'read', viewerContext)).resolves.toMatchObject(
+      {
+        allowed: true,
+        permission: 'read',
+        source: { kind: 'member', principalId: viewerContext.memberId },
+      },
+    );
   });
 
   it('reports owner, workspace-owner and team-owner sources distinctly', async () => {
     const space = await createSpace(`Privileged permission sources ${suffix}`, {
       accessMode: 'restricted',
     });
-    await expect(access.permissionDecision(space.id, 'manage', ownerContext)).resolves.toMatchObject({
+    await expect(
+      access.permissionDecision(space.id, 'manage', ownerContext),
+    ).resolves.toMatchObject({
       allowed: true,
       permission: 'owner',
       isOwner: true,

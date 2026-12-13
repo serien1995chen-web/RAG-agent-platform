@@ -8,6 +8,7 @@ import {
   KnowledgeVectorRepository,
   loadKnowledgeRuntimeConfig,
   registerKnowledgeModels,
+  resolvedMemberId,
   S06ProcessingApplication,
   S5MockModelCatalog,
   S6ProcessingRepository,
@@ -84,6 +85,7 @@ export async function startB12ImageDeepHarness(
   const suffix = input.suffix ?? randomUUID().replaceAll('-', '').slice(0, 12);
   const workspaceId = `ws_s8_e2e_${suffix}`;
   const memberId = `mem_s8_e2e_${suffix}`;
+  const actorMemberId = resolvedMemberId(memberId);
   const authToken = `kb-s8-e2e-token-${suffix}`;
   const app = await startS4App({
     suffix,
@@ -127,7 +129,7 @@ export async function startB12ImageDeepHarness(
     const connection = connections?.mongo;
     const cleanupContext: TenantContext = {
       workspaceId,
-      memberId,
+      memberId: actorMemberId,
       knowledgeSpaceId: spaceId,
       requestId: `cleanup-s8-${suffix}`,
       traceId: suffix.padEnd(32, '0').slice(0, 32),
@@ -211,7 +213,7 @@ export async function startB12ImageDeepHarness(
     pool = connections.pg;
     const context: TenantContext = {
       workspaceId,
-      memberId,
+      memberId: actorMemberId,
       requestId: `seed-s8-${suffix}`,
       traceId: suffix.padEnd(32, '0').slice(0, 32),
       scopes: ['knowledge:read', 'knowledge:write', 'knowledge:search'],
@@ -230,8 +232,8 @@ export async function startB12ImageDeepHarness(
         knowledgeSpaceId: new connection.base.Types.ObjectId(spaceId),
         version: 1,
         deletedAt: null,
-        createdByMemberId: memberId,
-        updatedByMemberId: memberId,
+        createdByMemberId: actorMemberId,
+        updatedByMemberId: actorMemberId,
         modelType: 'llm',
         modelId: 'mock-llm-general',
         displayName: 'Mock LLM',
@@ -244,8 +246,8 @@ export async function startB12ImageDeepHarness(
         knowledgeSpaceId: new connection.base.Types.ObjectId(spaceId),
         version: 1,
         deletedAt: null,
-        createdByMemberId: memberId,
-        updatedByMemberId: memberId,
+        createdByMemberId: actorMemberId,
+        updatedByMemberId: actorMemberId,
         modelType: 'embedding',
         modelId: 'mock-embedding-768',
         displayName: 'Mock vision embedding',
@@ -258,8 +260,8 @@ export async function startB12ImageDeepHarness(
         knowledgeSpaceId: new connection.base.Types.ObjectId(spaceId),
         version: 1,
         deletedAt: null,
-        createdByMemberId: memberId,
-        updatedByMemberId: memberId,
+        createdByMemberId: actorMemberId,
+        updatedByMemberId: actorMemberId,
         modelType: 'vlm',
         modelId: 'mock-vlm',
         displayName: 'Mock VLM',
@@ -342,8 +344,8 @@ export async function startB12ImageDeepHarness(
       knowledgeSpaceId: new connection.base.Types.ObjectId(spaceId),
       version: 2,
       deletedAt: null,
-      createdByMemberId: memberId,
-      updatedByMemberId: memberId,
+      createdByMemberId: actorMemberId,
+      updatedByMemberId: actorMemberId,
       kind: 'image',
       name: 'refund-flow.png',
       mimeType: 'image/png',
@@ -355,7 +357,7 @@ export async function startB12ImageDeepHarness(
       searchEnabled: true,
       permissionState: 'inherited',
       permissionRevision: 0,
-      ownershipMemberId: memberId,
+      ownershipMemberId: actorMemberId,
       metadata: {},
       tagValues: [],
     });
@@ -373,8 +375,8 @@ export async function startB12ImageDeepHarness(
       knowledgeSpaceId: new connection.base.Types.ObjectId(spaceId),
       version: 2,
       deletedAt: null,
-      createdByMemberId: memberId,
-      updatedByMemberId: memberId,
+      createdByMemberId: actorMemberId,
+      updatedByMemberId: actorMemberId,
       provider: 'minio',
       bucket: requiredEnv('KB_TEST_S3_BUCKET'),
       objectKey,
@@ -489,7 +491,7 @@ export async function startB12ImageDeepHarness(
     return {
       suffix,
       workspaceId,
-      memberId,
+      memberId: actorMemberId,
       authToken,
       app,
       connections,

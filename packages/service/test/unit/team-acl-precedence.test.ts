@@ -74,9 +74,7 @@ describe('team ACL precedence', () => {
   it('reports a workspace entry when no personal or team principal applies', () => {
     expect(
       effectivePermissionDecision({
-        entries: [
-          { principalType: 'workspace', principalId: 'team-a', permission: 'read' },
-        ],
+        entries: [{ principalType: 'workspace', principalId: 'team-a', permission: 'read' }],
         memberId: 'member-b',
         workspaceId: 'team-a',
         groupIds: new Set(),

@@ -8,9 +8,7 @@ import type {
   KnowledgeSpaceDoc,
 } from '../../../shared/persistence/schemas/knowledge-catalog.schemas';
 import type { KnowledgeAuditEventDoc } from '../../../shared/persistence/schemas/knowledge-operations.schemas';
-import type {
-  KnowledgeResourcePermissionDoc,
-} from '../../../shared/persistence/schemas/knowledge-access.schemas';
+import type { KnowledgeResourcePermissionDoc } from '../../../shared/persistence/schemas/knowledge-access.schemas';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
 import { createKnowledgeOutboxEvent } from '../../../shared/persistence/knowledge/outbox';
 import {
@@ -115,9 +113,7 @@ export class StaticKnowledgePrincipalDirectory implements KnowledgePrincipalDire
     principalType: 'member' | 'group' | 'org',
     principalId: string,
   ) {
-    return principalType === 'member'
-      ? { name: principalId, avatarUrl: null }
-      : null;
+    return principalType === 'member' ? { name: principalId, avatarUrl: null } : null;
   }
 }
 
@@ -429,6 +425,9 @@ export class KnowledgeAccessRepository {
           traceId: context.traceId,
           details: { reason: 'api_key_scope', permission: required },
         });
+      }
+      if (resource.resourceType === 'space') {
+        return { ...resource, effectivePermission: required };
       }
     }
     if (!context.apiKeyId && resource.ownershipMemberId === context.memberId) {
@@ -984,10 +983,7 @@ export class KnowledgeAccessRepository {
     const visible = entries.filter(
       (entry) =>
         entry.principalType !== 'workspace' &&
-        !(
-          entry.principalType === 'member' &&
-          entry.principalId === resource.ownershipMemberId
-        ),
+        !(entry.principalType === 'member' && entry.principalId === resource.ownershipMemberId),
     );
     return {
       items: await Promise.all(
@@ -1000,9 +996,10 @@ export class KnowledgeAccessRepository {
               entry.principalId,
             )) ?? null;
           return {
-            subjectType: (principalType === 'org'
-              ? 'department'
-              : principalType) as 'member' | 'department' | 'group',
+            subjectType: (principalType === 'org' ? 'department' : principalType) as
+              | 'member'
+              | 'department'
+              | 'group',
             subjectId: entry.principalId,
             name: info?.name ?? entry.principalId,
             avatarUrl: info?.avatarUrl ?? null,
@@ -1010,6 +1007,7 @@ export class KnowledgeAccessRepository {
           };
         }),
       ),
+      permissionRevision: resource.permissionRevision,
     };
   }
 
@@ -1096,10 +1094,7 @@ export class KnowledgeAccessRepository {
     }
 
     const nextByKey = new Map(
-      after.map((entry) => [
-        `${entry.principalType}:${entry.principalId}`,
-        entry.permission,
-      ]),
+      after.map((entry) => [`${entry.principalType}:${entry.principalId}`, entry.permission]),
     );
     if (!isResourceOwner) {
       const unchangedManager = before.some(
@@ -1121,10 +1116,7 @@ export class KnowledgeAccessRepository {
         entry.principalId === context.memberId &&
         entry.permission === 'manage',
     );
-    if (
-      selfBefore &&
-      nextByKey.get(`member:${context.memberId}`) !== 'manage'
-    ) {
+    if (selfBefore && nextByKey.get(`member:${context.memberId}`) !== 'manage') {
       throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
         field: 'permission',
         reason: 'current_manager_is_immutable',
@@ -1138,13 +1130,11 @@ export class KnowledgeAccessRepository {
     context: TenantContext,
   ) {
     const resource = await this.assertPermission('space', spaceId, 'manage', context);
-    const subjectType = String(input.subjectType ?? 'member') as
+    const subjectType = String(input.subjectType ?? 'member') as 'member' | 'department' | 'group';
+    const principalType = (subjectType === 'department' ? 'org' : subjectType) as
       | 'member'
-      | 'department'
-      | 'group';
-    const principalType = (
-      subjectType === 'department' ? 'org' : subjectType
-    ) as 'member' | 'group' | 'org';
+      | 'group'
+      | 'org';
     const memberId = String(input.subjectId ?? input.memberId ?? '');
     const role = (input.permission ?? input.role) as PermissionLevel;
     if (
@@ -1197,17 +1187,20 @@ export class KnowledgeAccessRepository {
       const snapshotVersion = resource.snapshotVersion + 1;
       try {
         await session.withTransaction(async () => {
-          const existing = await this.permissions.findOne({
-            workspaceId: context.workspaceId,
-            resourceType: 'space',
-            resourceId: resource.resourceId,
-            principalType,
-            principalId: memberId,
-            deletedAt: null,
-          }).session(session);
-          if (existing) throw tenantError(context, 'KNOWLEDGE_CONFLICT', {
-            reason: 'duplicate_collaborator',
-          });
+          const existing = await this.permissions
+            .findOne({
+              workspaceId: context.workspaceId,
+              resourceType: 'space',
+              resourceId: resource.resourceId,
+              principalType,
+              principalId: memberId,
+              deletedAt: null,
+            })
+            .session(session);
+          if (existing)
+            throw tenantError(context, 'KNOWLEDGE_CONFLICT', {
+              reason: 'duplicate_collaborator',
+            });
           await this.upsertCollaboratorPermission(
             resource,
             principalType,
@@ -1254,9 +1247,10 @@ export class KnowledgeAccessRepository {
   ) {
     const resource = await this.assertPermission('space', spaceId, 'manage', context);
     const { subjectType, subjectId } = collaboratorSubject(memberId);
-    const principalType = (
-      subjectType === 'department' ? 'org' : subjectType
-    ) as 'member' | 'group' | 'org';
+    const principalType = (subjectType === 'department' ? 'org' : subjectType) as
+      | 'member'
+      | 'group'
+      | 'org';
     const role = (input.permission ?? input.role) as PermissionLevel;
     const expectedRevision = Number(input.expectedPermissionRevision);
     if (
@@ -1280,7 +1274,7 @@ export class KnowledgeAccessRepository {
     try {
       const snapshotVersion = resource.snapshotVersion + 1;
       await session.withTransaction(async () => {
-        const before = await this.permissions
+        const before = (await this.permissions
           .find({
             workspaceId: context.workspaceId,
             resourceType: 'space',
@@ -1288,7 +1282,7 @@ export class KnowledgeAccessRepository {
             deletedAt: null,
           })
           .session(session)
-          .lean() as Array<{
+          .lean()) as Array<{
           principalType: string;
           principalId: string;
           permission: PermissionLevel;
@@ -1335,12 +1329,7 @@ export class KnowledgeAccessRepository {
           context,
           session,
         );
-        await this.bumpSpacePermissionRevision(
-          resource,
-          expectedRevision,
-          context,
-          session,
-        );
+        await this.bumpSpacePermissionRevision(resource, expectedRevision, context, session);
         await this.writeAudit(
           {
             workspaceId: context.workspaceId,
@@ -1349,7 +1338,7 @@ export class KnowledgeAccessRepository {
             resourceType: 'space',
             resourceId: spaceId,
             outcome: 'succeeded',
-              safeDiff: { principalType, principalId: subjectId, role },
+            safeDiff: { principalType, principalId: subjectId, role },
           },
           context,
           session,
@@ -1364,9 +1353,10 @@ export class KnowledgeAccessRepository {
   async deleteCollaborator(spaceId: string, memberId: string, context: TenantContext) {
     const resource = await this.assertPermission('space', spaceId, 'manage', context);
     const { subjectType, subjectId } = collaboratorSubject(memberId);
-    const principalType = (
-      subjectType === 'department' ? 'org' : subjectType
-    ) as 'member' | 'group' | 'org';
+    const principalType = (subjectType === 'department' ? 'org' : subjectType) as
+      | 'member'
+      | 'group'
+      | 'org';
     if (principalType === 'member' && resource.ownershipMemberId === subjectId) {
       throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
         field: 'memberId',
@@ -1389,7 +1379,7 @@ export class KnowledgeAccessRepository {
           { session },
         );
         if (!target) throw tenantError(context, 'KNOWLEDGE_NOT_FOUND');
-        const before = await this.permissions
+        const before = (await this.permissions
           .find({
             workspaceId: context.workspaceId,
             resourceType: 'space',
@@ -1397,7 +1387,7 @@ export class KnowledgeAccessRepository {
             deletedAt: null,
           })
           .session(session)
-          .lean() as Array<{
+          .lean()) as Array<{
           principalType: string;
           principalId: string;
           permission: PermissionLevel;
@@ -1407,8 +1397,7 @@ export class KnowledgeAccessRepository {
           context,
           before,
           before.filter(
-            (entry) =>
-              entry.principalType !== principalType || entry.principalId !== subjectId,
+            (entry) => entry.principalType !== principalType || entry.principalId !== subjectId,
           ),
         );
         const result = await this.permissions.deleteOne({ _id: target._id }, { session });
@@ -1427,7 +1416,7 @@ export class KnowledgeAccessRepository {
             resourceType: 'space',
             resourceId: spaceId,
             outcome: 'succeeded',
-              safeDiff: { principalType, principalId: subjectId },
+            safeDiff: { principalType, principalId: subjectId },
           },
           context,
           session,
@@ -1461,10 +1450,7 @@ export class KnowledgeAccessRepository {
     }
     const collaborators = input.collaborators.map((raw) => {
       const entry = raw as Record<string, unknown>;
-      const subjectType = String(entry.subjectType ?? '') as
-        | 'member'
-        | 'department'
-        | 'group';
+      const subjectType = String(entry.subjectType ?? '') as 'member' | 'department' | 'group';
       const subjectId = String(entry.subjectId ?? '').trim();
       const permission = String(entry.permission ?? '') as PermissionLevel;
       if (
@@ -1491,9 +1477,7 @@ export class KnowledgeAccessRepository {
         permission,
       };
     });
-    const keys = collaborators.map(
-      (entry) => `${entry.principalType}:${entry.principalId}`,
-    );
+    const keys = collaborators.map((entry) => `${entry.principalType}:${entry.principalId}`);
     if (new Set(keys).size !== keys.length) {
       throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
         field: 'collaborators',
@@ -1571,12 +1555,7 @@ export class KnowledgeAccessRepository {
             { session, ordered: true },
           );
         }
-        await this.bumpSpacePermissionRevision(
-          resource,
-          expectedRevision,
-          context,
-          session,
-        );
+        await this.bumpSpacePermissionRevision(resource, expectedRevision, context, session);
         await this.writeAudit(
           {
             workspaceId: context.workspaceId,
@@ -1616,11 +1595,7 @@ export class KnowledgeAccessRepository {
     };
   }
 
-  async permissionDecision(
-    spaceId: string,
-    required: PermissionLevel,
-    context: TenantContext,
-  ) {
+  async permissionDecision(spaceId: string, required: PermissionLevel, context: TenantContext) {
     try {
       const resource = await this.assertPermission('space', spaceId, required, context);
       return {
@@ -1629,11 +1604,10 @@ export class KnowledgeAccessRepository {
         isOwner: resource.ownershipMemberId === context.memberId,
         isTeamOwner: context.isTeamOwner === true,
         permissionRevision: resource.permissionRevision,
-        source:
-          context.apiKeyId
-            ? { kind: 'api-key' as const, principalId: context.apiKeyId }
-            : resource.ownershipMemberId === context.memberId
-              ? { kind: 'resource-owner' as const }
+        source: context.apiKeyId
+          ? { kind: 'api-key' as const, principalId: context.apiKeyId }
+          : resource.ownershipMemberId === context.memberId
+            ? { kind: 'resource-owner' as const }
             : context.isWorkspaceOwner
               ? { kind: 'workspace-owner' as const }
               : context.isTeamOwner
@@ -1684,7 +1658,11 @@ export class KnowledgeAccessRepository {
     if (entries.length === 0) return 0;
     const grouped = new Map<
       string,
-      { resourceType: AclResourceType; resourceId: Types.ObjectId; knowledgeSpaceId: Types.ObjectId }
+      {
+        resourceType: AclResourceType;
+        resourceId: Types.ObjectId;
+        knowledgeSpaceId: Types.ObjectId;
+      }
     >();
     for (const entry of entries) {
       const key = `${entry.resourceType}:${String(entry.resourceId)}`;

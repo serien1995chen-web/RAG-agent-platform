@@ -3,7 +3,7 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-01T11:13:43.599Z",
+    "timestamp": "2026-12-13T16:13:50.661Z",
     "component": {
       "type": "application",
       "name": "rag-agent-platform",
@@ -2635,6 +2635,52 @@
     },
     {
       "type": "library",
+      "name": "office-oxide-wasm",
+      "version": "0.1.8",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "direct-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:workspaces",
+          "value": "packages/parse"
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:importers"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "officeparser",
+      "version": "7.8.0",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "direct-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:workspaces",
+          "value": "packages/parse"
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:importers"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "openai",
       "version": "6.34.0",
       "properties": [
@@ -2947,7 +2993,7 @@
         },
         {
           "name": "kb:workspaces",
-          "value": "projects/app"
+          "value": "packages/web,projects/app"
         },
         {
           "name": "kb:source",
@@ -7602,6 +7648,33 @@
         {
           "name": "kb:integrity",
           "value": "sha512-DDaRehssg1aNrH4+2hnj1B7vnUGEjU6OIlyRdkMd0aUdIUvKXrJfXsy8LVtXAy7DRvYVluWbMspsRhz2lcW0mQ=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@borewit/text-codec",
+      "version": "0.2.3",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → file-type@22.3.0 → @tokenizer/inflate@0.6.1 → token-types@6.2.0 → @borewit/text-codec@0.2.3"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw=="
         },
         {
           "name": "kb:source",
@@ -12822,6 +12895,33 @@
     },
     {
       "type": "library",
+      "name": "@tokenizer/inflate",
+      "version": "0.6.1",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → file-type@22.3.0 → @tokenizer/inflate@0.6.1"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-EuqSyHdOXN61cc5/rsW6uUn1TJZJGZr56jlkUbsLwVJ6uHgvwQyFkYfOCf+zzPFAYjftPk1WeJnEhpLVvzbm1A=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "@tokenizer/token",
       "version": "0.3.0",
       "properties": [
@@ -15387,6 +15487,33 @@
     },
     {
       "type": "library",
+      "name": "@xmldom/xmldom",
+      "version": "0.9.12",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → @xmldom/xmldom@0.9.12"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "@zag-js/dom-query",
       "version": "0.31.1",
       "properties": [
@@ -17646,6 +17773,33 @@
         {
           "name": "kb:integrity",
           "value": "sha512-iD3898SR7sWVRHbiQv+sHUtHnMvC1o3nW5rAcqnq3uOn07DSAppZYUkIGslDz6gXC7HfunPe7YVBgoEJASPcHA=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "bmp-js",
+      "version": "0.1.0",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → bmp-js@0.1.0"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-vHdS19CnY3hwiNdkaqk93DvjVLfbEcI8mys4UjuWrlX1haDmroo8o4xCzh4wD6DGV6HxRCyauwhHRqMTfERtjw=="
         },
         {
           "name": "kb:source",
@@ -25890,6 +26044,33 @@
     },
     {
       "type": "library",
+      "name": "fflate",
+      "version": "0.8.3",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → fflate@0.8.3"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "figures",
       "version": "6.1.0",
       "properties": [
@@ -25962,6 +26143,33 @@
         {
           "name": "kb:integrity",
           "value": "sha512-Ievi/yy8DS3ygGvT47PjSfdFoX+2isQueoYP1cntFW1JLYAuS4GD7NUPGg4zv2iZfV52uDyk5w5Z0TdpRS6Q1g=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "file-type",
+      "version": "22.3.0",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → file-type@22.3.0"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-PrPedgnnWl5bWz3JHgar0QSzRvzeyFh7dZ9JpYOgcPZu4KALS9zw4MMa6qXRYyjeBsAlpaWB2boLuG991+0HIQ=="
         },
         {
           "name": "kb:source",
@@ -28671,6 +28879,33 @@
     },
     {
       "type": "library",
+      "name": "idb-keyval",
+      "version": "6.3.0",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → idb-keyval@6.3.0"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-um+2dgAWmYsu615EXpWVwSmapJhON0G43t3Ka/EVaohzPQXSMqKEqeDK/oIW3Ow+BXaF2PvSc+oBTFp793A5Ow=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "ieee754",
       "version": "1.2.1",
       "properties": [
@@ -30876,6 +31111,33 @@
         {
           "name": "kb:integrity",
           "value": "sha512-HgbIHPBH0KHHCcjLfGsCvhtPTVxjaAZlXjwdz7/GQC40SjSe4sfQsar8J5VFo8JOSbarkpV0OLG95bbaNd9aAQ=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "is-url",
+      "version": "1.2.4",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → is-url@1.2.4"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-ITvGim8FhRiYe4IQ5uHSkj7pVaPDrCTkNd3yq3cV7iZAcJdHTUMPMEHcqSOy9xZ9qFenQCvi+2wjH9a1nXqHww=="
         },
         {
           "name": "kb:source",
@@ -35835,11 +36097,11 @@
         },
         {
           "name": "kb:scope",
-          "value": "development"
+          "value": "production"
         },
         {
           "name": "kb:parent-chain",
-          "value": ". → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → node-fetch@2.7.0"
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → node-fetch@2.7.0"
         },
         {
           "name": "kb:integrity",
@@ -36600,6 +36862,33 @@
         {
           "name": "kb:integrity",
           "value": "sha512-p99EFNsA/yX6UhVO93f5kJsDRLAg+CTA2RBqdHK4RtK8u5IJw32Hyb2dTGKbnnFmnuoBv5r7Z2CURI9sGZpSuA=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "opencollective-postinstall",
+      "version": "2.0.3",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → opencollective-postinstall@2.0.3"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-8AV/sCtuzUeTo8gQK5qDZzARrulB3egtLzFgteqB2tcT4Mw7B8Kt7JcDHmltjz6FOAHsvTevk70gZEbhM4ZS9Q=="
         },
         {
           "name": "kb:source",
@@ -37842,6 +38131,33 @@
         {
           "name": "kb:integrity",
           "value": "sha512-e3FBlXLmN/D1S+zHzanP4E/4Z60oFAa3O051qt1pxa7DEJWKAyil6upYVXCWadEnuoqa4Pkc9oUx9zsxYeRv8A=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pdfjs-dist",
+      "version": "6.1.200",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → pdfjs-dist@6.1.200"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-o8MolyzirkkLrcdsae/HEOiIcXWI7DS5zGpvqW8xTC2YUsW30rltFw2bDGvw/fskUdEMrQm2br68jzDS5BH2vw=="
         },
         {
           "name": "kb:source",
@@ -40380,6 +40696,33 @@
         {
           "name": "kb:integrity",
           "value": "sha512-1s+CxXjJ71i7LNVy8nYwg47XV4y6lAnOEhsMtSKq3WpmPfhl9LuKlTqKIn/3yUpE8lBz+W+TT88Bxyhnr0U4yw=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "regenerator-runtime",
+      "version": "0.13.11",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → regenerator-runtime@0.13.11"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-kY1AZVr2Ra+t+piVaJ4gxaFaReZVH40AKNo7UCX6W+dEwBo/2oZJzqfuN1qLq1oL45o56cPaTXELwrTh8Fpggg=="
         },
         {
           "name": "kb:source",
@@ -43872,6 +44215,33 @@
     },
     {
       "type": "library",
+      "name": "strtok3",
+      "version": "10.8.0",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → file-type@22.3.0 → strtok3@10.8.0"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-e6bW3fD6V01DPmcbLfNtn0cjsiHvTKS/hivgbzqYMfHb/nLes4QQ0H5QBxlkPQayF4xv08AvlSgptGwN86Eemw=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "style-to-js",
       "version": "1.1.21",
       "properties": [
@@ -44412,6 +44782,60 @@
     },
     {
       "type": "library",
+      "name": "tesseract.js-core",
+      "version": "7.0.0",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → tesseract.js-core@7.0.0"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-WnNH518NzmbSq9zgTPeoF8c+xmilS8rFIl1YKbk/ptuuc7p6cLNELNuPAzcmsYw450ca6bLa8j3t0VAtq435Vw=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tesseract.js",
+      "version": "7.0.0",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-exPBkd+z+wM1BuMkx/Bjv43OeLBxhL5kKWsz/9JY+DXcXdiBjiAch0V49QR3oAJqCaL5qURE0vx9Eo+G5YE7mA=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "text-decoder",
       "version": "1.2.7",
       "properties": [
@@ -44925,6 +45349,33 @@
     },
     {
       "type": "library",
+      "name": "token-types",
+      "version": "6.2.0",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → file-type@22.3.0 → @tokenizer/inflate@0.6.1 → token-types@6.2.0"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-s9euYHM//T3loJtbNUYdbAzsMlvKBeRS+XCLFy+UGosMQH19Hwjap5k19i4PPAEJJBsVIpMpVTxl4fIqCuNfUg=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "tough-cookie",
       "version": "4.1.4",
       "properties": [
@@ -44988,11 +45439,11 @@
         },
         {
           "name": "kb:scope",
-          "value": "development"
+          "value": "production"
         },
         {
           "name": "kb:parent-chain",
-          "value": ". → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → node-fetch@2.7.0 → whatwg-url@5.0.0 → tr46@0.0.3"
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → node-fetch@2.7.0 → whatwg-url@5.0.0 → tr46@0.0.3"
         },
         {
           "name": "kb:integrity",
@@ -46896,6 +47347,33 @@
     },
     {
       "type": "library",
+      "name": "wasm-feature-detect",
+      "version": "1.10.1",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → wasm-feature-detect@1.10.1"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "web-namespaces",
       "version": "2.0.1",
       "properties": [
@@ -46959,11 +47437,11 @@
         },
         {
           "name": "kb:scope",
-          "value": "development"
+          "value": "production"
         },
         {
           "name": "kb:parent-chain",
-          "value": ". → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → node-fetch@2.7.0 → whatwg-url@5.0.0 → webidl-conversions@3.0.1"
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → node-fetch@2.7.0 → whatwg-url@5.0.0 → webidl-conversions@3.0.1"
         },
         {
           "name": "kb:integrity",
@@ -47094,11 +47572,11 @@
         },
         {
           "name": "kb:scope",
-          "value": "development"
+          "value": "production"
         },
         {
           "name": "kb:parent-chain",
-          "value": ". → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → node-fetch@2.7.0 → whatwg-url@5.0.0"
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → node-fetch@2.7.0 → whatwg-url@5.0.0"
         },
         {
           "name": "kb:integrity",
@@ -48318,6 +48796,33 @@
         {
           "name": "kb:integrity",
           "value": "sha512-zK7YHHz4ZXpW89AHXUPbQVGKI7uvkd3hzusTdotCg1UxyaVtg0zFJSTfW/Dq5f7OBBVnq6cZIaC8Ti4hb6dtCA=="
+        },
+        {
+          "name": "kb:source",
+          "value": "pnpm-lock.yaml:snapshots"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "zlibjs",
+      "version": "0.3.1",
+      "properties": [
+        {
+          "name": "kb:component-class",
+          "value": "transitive-dependency"
+        },
+        {
+          "name": "kb:scope",
+          "value": "production"
+        },
+        {
+          "name": "kb:parent-chain",
+          "value": "packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → zlibjs@0.3.1"
+        },
+        {
+          "name": "kb:integrity",
+          "value": "sha512-+J9RrgTKOmlxFSDHo0pI1xM6BLVUv+o0ZT9ANtCxGkjIVCCUdx9alUF8Gm+dGLKbkkkidWIHFDZHDMpfITt4+w=="
         },
         {
           "name": "kb:source",

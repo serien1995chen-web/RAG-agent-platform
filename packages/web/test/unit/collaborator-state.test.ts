@@ -37,7 +37,9 @@ describe('collaborator draft state', () => {
 
   it('limits manage assignment to the resource owner and protects self changes', () => {
     expect(canAssignPermission(access(), 'manage')).toBe(false);
-    expect(canAssignPermission(access({ isOwner: true, permission: 'owner' }), 'manage')).toBe(true);
+    expect(canAssignPermission(access({ isOwner: true, permission: 'owner' }), 'manage')).toBe(
+      true,
+    );
     expect(
       canChangeCollaborator(access({ isOwner: true, permission: 'owner' }), 'member-a', items[0]!),
     ).toBe(false);
