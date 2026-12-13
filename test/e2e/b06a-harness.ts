@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
+import { resolvedMemberId } from '../../packages/service/src';
 
 const root = resolve(import.meta.dirname, '../..');
 const appRoot = join(root, 'projects', 'app');
@@ -77,6 +78,8 @@ function baseRuntimeEnv(input: {
     API_KEY_HMAC_SECRET_FILE: `${root}/test/fixtures/s10/api-key-hmac.secret`,
     KB_MOCK_WORKSPACE_ID: input.workspaceId,
     KB_MOCK_MEMBER_ID: input.memberId,
+    KB_BOOTSTRAP_TEAM_OWNER_MEMBER_ID: resolvedMemberId(input.memberId),
+    KB_BOOTSTRAP_AUTO_OWNER: 'true',
     ...(input.workspaceMemberIds && input.workspaceMemberIds.length > 0
       ? {
           KB_MOCK_MEMBER_IDS: [...new Set([input.memberId, ...input.workspaceMemberIds])].join(','),

@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium, type Browser, type Page } from '@playwright/test';
 import { expect } from 'vitest';
+import { resolvedMemberId } from '../../packages/service/src';
 
 const root = resolve(import.meta.dirname, '../..');
 const appRoot = join(root, 'projects', 'app');
@@ -106,6 +107,8 @@ export async function startS4App(input: {
       API_KEY_HMAC_SECRET_FILE: `${process.cwd()}/test/fixtures/s10/api-key-hmac.secret`,
       KB_MOCK_WORKSPACE_ID: input.workspaceId,
       KB_MOCK_MEMBER_ID: input.memberId,
+      KB_BOOTSTRAP_TEAM_OWNER_MEMBER_ID: resolvedMemberId(input.memberId),
+      KB_BOOTSTRAP_AUTO_OWNER: 'true',
       ...(input.workspaceMemberIds?.length
         ? { KB_MOCK_MEMBER_IDS: input.workspaceMemberIds.join(',') }
         : {}),
