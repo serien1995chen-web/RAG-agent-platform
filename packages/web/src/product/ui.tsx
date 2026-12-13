@@ -242,6 +242,7 @@ export function ProductModal(props: {
   width?: string;
   height?: string;
   bodyClassName?: string;
+  contentClassName?: string;
   finalFocusRef?: RefObject<HTMLButtonElement | null>;
 }) {
   return (
@@ -257,7 +258,7 @@ export function ProductModal(props: {
     >
       <ModalOverlay bg="rgba(17,24,36,.36)" backdropFilter="blur(2px)" />
       <ModalContent
-        className="kb2-modal"
+        className={`kb2-modal${props.contentClassName ? ` ${props.contentClassName}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={props.title}
@@ -266,8 +267,8 @@ export function ProductModal(props: {
             ? {
                 ...(props.width
                   ? {
-                      width: `min(${props.width}, calc(100vw - 32px))`,
-                      maxWidth: `min(${props.width}, calc(100vw - 32px))`,
+                      width: `min(${props.width}, 90vw)`,
+                      maxWidth: `min(${props.width}, 90vw)`,
                     }
                   : {}),
                 ...(props.height
@@ -303,6 +304,7 @@ export function ProductMenu(props: {
   align?: 'left' | 'right';
   triggerElement?: HTMLElement | null;
   initialFocus?: 'first' | 'last';
+  minWidth?: number;
 }) {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [position, setPosition] = useState<{
@@ -316,7 +318,7 @@ export function ProductMenu(props: {
     const anchor = props.triggerElement.getBoundingClientRect();
     const menu = menuRef.current.getBoundingClientRect();
     const margin = 8;
-    const minWidth = Math.min(240, window.innerWidth - margin * 2);
+    const minWidth = Math.min(props.minWidth ?? 240, window.innerWidth - margin * 2);
     const height = menu.height || 240;
     const width = Math.max(menu.width, minWidth);
     const canOpenBelow = anchor.bottom + 5 + height <= window.innerHeight - margin;
@@ -326,7 +328,7 @@ export function ProductMenu(props: {
       window.innerWidth - width - margin,
     );
     setPosition({ top, left, minWidth });
-  }, [props.triggerElement]);
+  }, [props.minWidth, props.triggerElement]);
   const setMenuNode = useCallback(
     (element: HTMLDivElement | null) => {
       menuRef.current = element;

@@ -90,18 +90,17 @@ describe('B03A permission UI request contract', () => {
 
   it('L1-B03-AUTH-002-UI01 sends the collaborator row version for role updates', async () => {
     const collaborator = {
-      memberId: 'mem_reader',
-      role: 'read',
-      status: 'active',
-      grantedAt: '2026-11-11T00:00:00.000Z',
-      version: 7,
+      subjectType: 'member',
+      subjectId: 'mem_reader',
+      name: 'Reader',
+      permission: 'read',
     } as Collaborator;
-    await updateCollaborator('65f1e5b2a1c9d4b7e8f01234', collaborator, 'write');
+    await updateCollaborator('65f1e5b2a1c9d4b7e8f01234', collaborator, 'write', 7);
     expect(requestMock).toHaveBeenCalledWith(
-      '/v1/knowledge/spaces/65f1e5b2a1c9d4b7e8f01234/collaborators/mem_reader',
+      '/v1/knowledge/spaces/65f1e5b2a1c9d4b7e8f01234/collaborators/member/mem_reader',
       expect.objectContaining({
         method: 'PATCH',
-        body: { role: 'write', version: 7 },
+        body: { permission: 'write', expectedPermissionRevision: 7 },
       }),
     );
   });

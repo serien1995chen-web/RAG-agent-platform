@@ -3,6 +3,7 @@
 import { ChakraProvider, extendTheme } from '@chakra-ui/react';
 import { Global } from '@emotion/react';
 import type { ReactNode } from 'react';
+import { useEmbeddedThemeBridge } from './embed-theme';
 import { productTokens } from './tokens';
 
 const theme = extendTheme({
@@ -28,15 +29,15 @@ const theme = extendTheme({
       },
       html: {
         fontSize: '16px',
-        background: productTokens.colors.canvas,
+        background: 'var(--kb2-canvas)',
       },
       body: {
         margin: 0,
-        color: productTokens.colors.ink,
-        background: productTokens.colors.canvas,
-        fontFamily: productTokens.font.body,
-        fontSize: '14px',
-        lineHeight: 1.5,
+        color: 'var(--kb2-text)',
+        background: 'var(--kb2-canvas)',
+        fontFamily: 'var(--kb2-font-family)',
+        fontSize: 'var(--kb2-font-size)',
+        lineHeight: 'var(--kb2-line-height)',
       },
       '*, *::before, *::after': {
         boxSizing: 'border-box',
@@ -75,7 +76,9 @@ const globalStyles = {
   ':root': {
     '--kb2-primary': productTokens.colors.primary,
     '--kb2-primary-hover': productTokens.colors.primaryHover,
+    '--kb2-on-primary': productTokens.colors.surface,
     '--kb2-primary-pressed': productTokens.colors.primaryPressed,
+    '--kb2-accent': productTokens.colors.primary,
     '--kb2-primary-tint': productTokens.colors.primaryTint,
     '--kb2-primary-subtle': productTokens.colors.primarySubtle,
     '--kb2-canvas': productTokens.colors.canvas,
@@ -112,10 +115,15 @@ const globalStyles = {
     '--kb2-shadow-card': productTokens.shadows.card,
     '--kb2-shadow-menu': productTokens.shadows.menu,
     '--kb2-shadow-modal': productTokens.shadows.modal,
+    '--kb2-focus-ring': 'rgba(51,112,255,.15)',
+    '--kb2-font-family': productTokens.font.body,
+    '--kb2-font-size': '14px',
+    '--kb2-line-height': '1.5',
   },
 };
 
 export function FastGptProductProvider(props: { children: ReactNode }) {
+  useEmbeddedThemeBridge();
   return (
     <ChakraProvider theme={theme} resetCSS>
       <Global styles={globalStyles} />

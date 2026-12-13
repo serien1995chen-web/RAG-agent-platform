@@ -99,7 +99,14 @@
     "knowledge_api_keys",
     "knowledge_idempotency_records",
     "knowledge_model_bindings",
-    "knowledge_citations"
+    "knowledge_citations",
+    "knowledge_teams",
+    "knowledge_team_members",
+    "knowledge_team_invitations",
+    "knowledge_team_departments",
+    "knowledge_team_department_members",
+    "knowledge_team_groups",
+    "knowledge_team_group_members"
   ],
   "queues": [
     "knowledge-import",

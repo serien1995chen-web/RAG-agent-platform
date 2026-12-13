@@ -180,9 +180,9 @@ async function capture(page: Page, name: string, fullPage = false) {
         main: rect('#kb2-main'),
         detailLayout: rect('.kb2-detail-layout'),
         detailPanel: rect('.kb2-detail-panel'),
-        searchToolbar: rect('.kb2-detail-toolbar'),
-        searchToolbarBreadcrumbs: rect('.kb2-detail-toolbar__breadcrumbs'),
-        searchToolbarTabs: rect('.kb2-detail-toolbar .kb2-detail-tabs'),
+        searchToolbar: rect('.kb2-detail-nav'),
+        searchToolbarBreadcrumbs: rect('.kb2-detail-nav__path'),
+        searchToolbarTabs: rect('.kb2-detail-nav .kb2-detail-tabs'),
         searchPageHeaderCount: document.querySelectorAll('.kb2-page-header').length,
         searchPage: rect('.kb2-search-page'),
         searchInputPane: rect('.kb2-search-input-pane'),
@@ -605,8 +605,7 @@ describe('FastGPT five reported knowledge-base interaction gaps', () => {
         ? searchLayout.searchToolbarTabs.y + searchLayout.searchToolbarTabs.height / 2
         : null;
       const toolbarText =
-        (await page.locator('.kb2-detail-toolbar').textContent())?.replace(/\s+/g, ' ').trim() ??
-        '';
+        (await page.locator('.kb2-detail-nav').textContent())?.replace(/\s+/g, ' ').trim() ?? '';
       observations.searchToolbar = {
         text: toolbarText,
         pageHeaderCount: searchLayout.searchPageHeaderCount,
@@ -617,9 +616,10 @@ describe('FastGPT five reported knowledge-base interaction gaps', () => {
       };
       if (
         searchLayout.searchPageHeaderCount !== 0 ||
-        !toolbarText.includes('根目录') ||
+        !toolbarText.includes('我的知识库') ||
         toolbarText.includes('工作区可见') ||
         toolbarText.includes('这个知识库还没有介绍') ||
+        toolbarText.includes('协作者') ||
         observations.searchToolbar.centerDelta === null ||
         observations.searchToolbar.centerDelta > 8
       ) {
@@ -627,7 +627,7 @@ describe('FastGPT five reported knowledge-base interaction gaps', () => {
           id: 'KB-DETAIL-TEST-HEADER-001',
           area: '搜索测试左上角标题与导航',
           severity: 'P1',
-          expected: '根目录/知识库与数据集/搜索测试同排，搜索视图不显示大标题和介绍',
+          expected: '数据集与搜索测试共用同一导航，显示两个 Tab，不显示 hero、访问模式或协作者 Tab',
           actual: observations.searchToolbar,
           evidence: ['project-search-results-1440.png'],
         });

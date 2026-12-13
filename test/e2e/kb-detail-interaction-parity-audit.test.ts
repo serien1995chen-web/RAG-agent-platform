@@ -431,7 +431,7 @@ describe('FastGPT knowledge-base detail interaction parity audit', () => {
       const collectionMetrics = await capture(page, 'project-collection-1440');
       observations.collectionMetrics = collectionMetrics;
       const normalizedHeaders = collectionMetrics.headers.filter(
-        (header) => header !== '' && header !== '全部文件',
+        (header) => header !== '' && !/^文件（\d+）$/.test(header),
       );
       observations.collectionHeaders = normalizedHeaders;
       if (JSON.stringify(normalizedHeaders) !== JSON.stringify(FILE_COLUMNS)) {
@@ -456,7 +456,7 @@ describe('FastGPT knowledge-base detail interaction parity audit', () => {
         });
       }
 
-      await page.getByRole('button', { name: '新建 / 导入' }).click();
+      await page.getByRole('button', { name: '新建/导入' }).click();
       const folderLocations = {
         standaloneCount: standaloneDirectoryCount,
         folderMenuItemCount: await page.getByRole('menuitem', { name: /文件夹/ }).count(),

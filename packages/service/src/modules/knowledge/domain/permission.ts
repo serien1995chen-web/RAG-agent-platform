@@ -13,6 +13,85 @@ export type AclResourceType = 'space' | 'directory' | 'source';
 export type SourcePermissionState = 'disabled' | 'inherited' | 'independent';
 export type SourcePermissionAction = 'enable' | 'detach' | 'resume' | 'disable';
 
+export interface EffectivePermissionEntry {
+  principalType: 'member' | 'group' | 'org' | 'workspace';
+  principalId: string;
+  permission: PermissionLevel;
+}
+
+export interface EffectivePermissionInput {
+  entries: readonly EffectivePermissionEntry[];
+  memberId: string;
+  workspaceId: string;
+  groupIds: ReadonlySet<string>;
+  departmentIds: ReadonlySet<string>;
+}
+
+export interface EffectivePermissionSource {
+  kind: 'member' | 'department' | 'group' | 'workspace';
+  principalId: string;
+}
+
+export interface EffectivePermissionDecision {
+  permission: PermissionLevel;
+  source: EffectivePermissionSource;
+}
+
+/**
+ * Resolve inherited ACL entries with FastGPT precedence.
+ *
+ * A personal entry, including a lower permission, is authoritative. Group and
+ * department entries contribute only when the member has no personal entry.
+ */
+export function effectivePermissionDecision(
+  input: EffectivePermissionInput,
+): EffectivePermissionDecision | null {
+  const personal = input.entries
+    .filter(
+      (entry) =>
+        entry.principalType === 'member' && entry.principalId === input.memberId,
+    )
+    .reduce<EffectivePermissionDecision | null>(
+      (current, entry) =>
+        current === null ||
+        PERMISSION_LEVEL[entry.permission] > PERMISSION_LEVEL[current.permission]
+          ? {
+              permission: entry.permission,
+              source: { kind: 'member', principalId: entry.principalId },
+            }
+          : current,
+      null,
+    );
+  if (personal !== null) return personal;
+  return input.entries.reduce<EffectivePermissionDecision | null>((current, entry) => {
+    const applies =
+      (entry.principalType === 'group' && input.groupIds.has(entry.principalId)) ||
+      (entry.principalType === 'org' && input.departmentIds.has(entry.principalId)) ||
+      (entry.principalType === 'workspace' &&
+        entry.principalId === input.workspaceId);
+    if (!applies) return current;
+    return current === null ||
+      PERMISSION_LEVEL[entry.permission] > PERMISSION_LEVEL[current.permission]
+      ? {
+          permission: entry.permission,
+          source: {
+            kind:
+              entry.principalType === 'org'
+                ? 'department'
+                : entry.principalType,
+            principalId: entry.principalId,
+          },
+        }
+      : current;
+  }, null);
+}
+
+export function effectiveEntryPermission(
+  input: EffectivePermissionInput,
+): PermissionLevel | null {
+  return effectivePermissionDecision(input)?.permission ?? null;
+}
+
 export function strongerPermission(
   left: PermissionLevel | null,
   right: PermissionLevel | null,

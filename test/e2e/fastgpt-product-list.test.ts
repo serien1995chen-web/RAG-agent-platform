@@ -146,7 +146,7 @@ describe('FastGPT product module 1 list', () => {
 
     await page.getByRole('button', { name: '新建' }).click();
     await playwrightExpect(page.getByRole('menuitem', { name: /通用知识库/ })).toBeVisible();
-    await playwrightExpect(page.getByRole('menuitem', { name: /网站知识库/ })).toBeVisible();
+    await playwrightExpect(page.getByRole('menuitem', { name: /网站知识库/ })).toHaveCount(0);
     const thirdParty = page.getByRole('menuitem', { name: /第三方知识库/ });
     await playwrightExpect(thirdParty).toBeVisible();
     await thirdParty.hover();
@@ -278,7 +278,10 @@ describe('FastGPT product module 1 list', () => {
     expect(createResponse.status()).toBe(201);
     await page.waitForTimeout(500);
     expect(page.url()).toMatch(/\/dataset\/detail\?datasetId=/);
-    await playwrightExpect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    await playwrightExpect(page.locator('.kb2-detail-nav__path')).toContainText(name);
+    await playwrightExpect(
+      page.getByRole('heading', { level: 2, name: /^文件（\d+）$/ }),
+    ).toBeVisible();
     await playwrightExpect(page.getByRole('tab', { name: '数据集' })).toBeVisible();
 
     await page.getByRole('button', { name: '我的知识库' }).click();

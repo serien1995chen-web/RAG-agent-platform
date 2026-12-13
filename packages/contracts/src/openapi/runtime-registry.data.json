@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "count": 132,
+  "count": 156,
   "operations": [
     {
       "operationId": "API-HEALTH-LIVE",
@@ -1982,6 +1982,32 @@
       ]
     },
     {
+      "operationId": "API-SPACE-AUTH-CHECK",
+      "method": "POST",
+      "path": "/v1/knowledge/spaces/{spaceId}/auth-check",
+      "group": "team",
+      "requestSchema": "AuthorizationCheckRequest",
+      "responseSchema": "AuthorizationCheck",
+      "scopes": [
+        "knowledge:read"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": false,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
       "operationId": "API-COLLABORATOR-LIST",
       "method": "GET",
       "path": "/v1/knowledge/spaces/{spaceId}/collaborators",
@@ -2034,9 +2060,35 @@
       ]
     },
     {
+      "operationId": "API-COLLABORATOR-REPLACE",
+      "method": "PUT",
+      "path": "/v1/knowledge/spaces/{spaceId}/collaborators",
+      "group": "access",
+      "requestSchema": "CollaboratorReplace",
+      "responseSchema": "CollaboratorSnapshot",
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
       "operationId": "API-COLLABORATOR-DELETE",
       "method": "DELETE",
-      "path": "/v1/knowledge/spaces/{spaceId}/collaborators/{memberId}",
+      "path": "/v1/knowledge/spaces/{spaceId}/collaborators/{subjectType}/{subjectId}",
       "group": "access",
       "requestSchema": null,
       "responseSchema": null,
@@ -2062,7 +2114,7 @@
     {
       "operationId": "API-COLLABORATOR-UPDATE",
       "method": "PATCH",
-      "path": "/v1/knowledge/spaces/{spaceId}/collaborators/{memberId}",
+      "path": "/v1/knowledge/spaces/{spaceId}/collaborators/{subjectType}/{subjectId}",
       "group": "access",
       "requestSchema": "CollaboratorUpdate",
       "responseSchema": "Collaborator",
@@ -3068,6 +3120,578 @@
       "accId": "ACC-CAP-COL-003",
       "capabilityIds": [
         "COL-003"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-LIST",
+      "method": "GET",
+      "path": "/v1/knowledge/teams",
+      "group": "team",
+      "requestSchema": null,
+      "responseSchema": "TeamList",
+      "scopes": [
+        "knowledge:read"
+      ],
+      "idempotent": false,
+      "rateLimit": "100 QPS/workspace",
+      "timeoutMs": 5000,
+      "audit": false,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-DEPARTMENT-LIST",
+      "method": "GET",
+      "path": "/v1/knowledge/teams/{teamId}/departments",
+      "group": "team",
+      "requestSchema": null,
+      "responseSchema": "DepartmentList",
+      "scopes": [
+        "knowledge:read"
+      ],
+      "idempotent": false,
+      "rateLimit": "100 QPS/workspace",
+      "timeoutMs": 5000,
+      "audit": false,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-DEPARTMENT-CREATE",
+      "method": "POST",
+      "path": "/v1/knowledge/teams/{teamId}/departments",
+      "group": "team",
+      "requestSchema": "DepartmentCreate",
+      "responseSchema": "Department",
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-DEPARTMENT-DELETE",
+      "method": "DELETE",
+      "path": "/v1/knowledge/teams/{teamId}/departments/{departmentId}",
+      "group": "team",
+      "requestSchema": "VersionedMutation",
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-DEPARTMENT-UPDATE",
+      "method": "PATCH",
+      "path": "/v1/knowledge/teams/{teamId}/departments/{departmentId}",
+      "group": "team",
+      "requestSchema": "DepartmentUpdate",
+      "responseSchema": "Department",
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-DEPARTMENT-MEMBERS",
+      "method": "PUT",
+      "path": "/v1/knowledge/teams/{teamId}/departments/{departmentId}/members",
+      "group": "team",
+      "requestSchema": "DepartmentMemberIds",
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-DEPARTMENT-MOVE",
+      "method": "POST",
+      "path": "/v1/knowledge/teams/{teamId}/departments/{departmentId}/move",
+      "group": "team",
+      "requestSchema": "DepartmentMove",
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-GROUP-LIST",
+      "method": "GET",
+      "path": "/v1/knowledge/teams/{teamId}/groups",
+      "group": "team",
+      "requestSchema": null,
+      "responseSchema": "GroupList",
+      "scopes": [
+        "knowledge:read"
+      ],
+      "idempotent": false,
+      "rateLimit": "100 QPS/workspace",
+      "timeoutMs": 5000,
+      "audit": false,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-GROUP-CREATE",
+      "method": "POST",
+      "path": "/v1/knowledge/teams/{teamId}/groups",
+      "group": "team",
+      "requestSchema": "GroupCreate",
+      "responseSchema": "Group",
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-GROUP-DELETE",
+      "method": "DELETE",
+      "path": "/v1/knowledge/teams/{teamId}/groups/{groupId}",
+      "group": "team",
+      "requestSchema": null,
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-GROUP-UPDATE",
+      "method": "PATCH",
+      "path": "/v1/knowledge/teams/{teamId}/groups/{groupId}",
+      "group": "team",
+      "requestSchema": "GroupUpdate",
+      "responseSchema": "Group",
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-GROUP-MEMBERS",
+      "method": "PUT",
+      "path": "/v1/knowledge/teams/{teamId}/groups/{groupId}/members",
+      "group": "team",
+      "requestSchema": "GroupMembers",
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-GROUP-TRANSFER",
+      "method": "POST",
+      "path": "/v1/knowledge/teams/{teamId}/groups/{groupId}/ownership-transfer",
+      "group": "team",
+      "requestSchema": "TeamOwnershipTransfer",
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-INVITE",
+      "method": "POST",
+      "path": "/v1/knowledge/teams/{teamId}/invitations",
+      "group": "team",
+      "requestSchema": "InvitationCreate",
+      "responseSchema": "InvitationResult",
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-INVITE-REVOKE",
+      "method": "DELETE",
+      "path": "/v1/knowledge/teams/{teamId}/invitations/{invitationId}",
+      "group": "team",
+      "requestSchema": null,
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-INVITE-ACCEPT",
+      "method": "POST",
+      "path": "/v1/knowledge/teams/{teamId}/invitations/{invitationId}/accept",
+      "group": "team",
+      "requestSchema": "InvitationToken",
+      "responseSchema": "TeamMember",
+      "scopes": [
+        "knowledge:write"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-INVITE-REJECT",
+      "method": "POST",
+      "path": "/v1/knowledge/teams/{teamId}/invitations/{invitationId}/reject",
+      "group": "team",
+      "requestSchema": "InvitationToken",
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:write"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-MEMBERS",
+      "method": "GET",
+      "path": "/v1/knowledge/teams/{teamId}/members",
+      "group": "team",
+      "requestSchema": null,
+      "responseSchema": "TeamMemberList",
+      "scopes": [
+        "knowledge:read"
+      ],
+      "idempotent": false,
+      "rateLimit": "100 QPS/workspace",
+      "timeoutMs": 5000,
+      "audit": false,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-MEMBER-DELETE",
+      "method": "DELETE",
+      "path": "/v1/knowledge/teams/{teamId}/members/{memberId}",
+      "group": "team",
+      "requestSchema": null,
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-MEMBER-DEPARTMENTS",
+      "method": "PUT",
+      "path": "/v1/knowledge/teams/{teamId}/members/{memberId}/departments",
+      "group": "team",
+      "requestSchema": "DepartmentMembers",
+      "responseSchema": null,
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-TRANSFER",
+      "method": "POST",
+      "path": "/v1/knowledge/teams/{teamId}/ownership-transfer",
+      "group": "team",
+      "requestSchema": "TeamOwnershipTransfer",
+      "responseSchema": "TeamSummary",
+      "scopes": [
+        "knowledge:manage"
+      ],
+      "idempotent": true,
+      "rateLimit": "30 QPS/workspace",
+      "timeoutMs": 15000,
+      "audit": true,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
+      ]
+    },
+    {
+      "operationId": "API-TEAM-PRINCIPAL-SEARCH",
+      "method": "GET",
+      "path": "/v1/knowledge/teams/{teamId}/principals",
+      "group": "team",
+      "requestSchema": null,
+      "responseSchema": "TeamPrincipalList",
+      "scopes": [
+        "knowledge:read"
+      ],
+      "idempotent": false,
+      "rateLimit": "100 QPS/workspace",
+      "timeoutMs": 5000,
+      "audit": false,
+      "downstreamAllowed": false,
+      "runtime": true,
+      "stage": "BASE",
+      "targetSection": "9.2",
+      "accId": "ACC-CAP-AUTH-001",
+      "capabilityIds": [
+        "AUTH-001",
+        "AUTH-002",
+        "AUTH-003",
+        "AUTH-004"
       ]
     },
     {

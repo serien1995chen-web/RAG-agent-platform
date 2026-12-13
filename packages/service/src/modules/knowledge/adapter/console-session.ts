@@ -3,8 +3,14 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export interface ConsoleSessionPayload {
   workspaceId: string;
   memberId: string;
+  accountId?: string;
+  accountName?: string;
   scopes: string[];
   isWorkspaceOwner: boolean;
+  pendingInvitationId?: string;
+  membershipStatus?: 'active' | 'pending';
+  groupIds?: string[];
+  departmentIds?: string[];
   expiresAt: number;
 }
 

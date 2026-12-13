@@ -220,18 +220,33 @@ describe('FastGPT product module 2 detail and collection', () => {
     );
     await playwrightExpect(
       page.getByRole('heading', { level: 1, name: `模块二知识库 ${suffix}` }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await playwrightExpect(page.getByRole('tab', { name: '数据集' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
     await playwrightExpect(page.getByRole('tab', { name: '搜索测试' })).toBeVisible();
-    await playwrightExpect(page.getByRole('heading', { level: 2, name: '全部文件' })).toBeVisible();
+    await playwrightExpect(page.getByRole('tab', { name: '协作者' })).toHaveCount(0);
+    const fileHeading = page.getByRole('heading', { level: 2, name: /^文件（\d+）$/ });
+    await playwrightExpect(fileHeading).toBeVisible();
+    const toolbar = page.locator('.kb2-collection-header--toolbar');
+    const toolbarBoxes = await Promise.all([
+      fileHeading.boundingBox(),
+      page.locator('.kb2-collection-search').boundingBox(),
+      page.locator('.kb2-collection-tag-filter').boundingBox(),
+      page.getByRole('button', { name: '标签管理' }).boundingBox(),
+      page.getByRole('button', { name: '新建/导入' }).boundingBox(),
+    ]);
+    const toolbarCenters = toolbarBoxes.map((box) => (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    expect(Math.max(...toolbarCenters) - Math.min(...toolbarCenters)).toBeLessThanOrEqual(2);
+    expect(await toolbar.getByRole('button', { name: '批量管理' }).count()).toBe(0);
     await playwrightExpect(page.getByText(`客服手册 ${suffix}`, { exact: true })).toBeVisible();
     await playwrightExpect(page.getByText(`销售手册 ${suffix}`, { exact: true })).toBeVisible();
     await playwrightExpect(page.getByText(`子目录网页 ${suffix}`, { exact: true })).toHaveCount(0);
     await playwrightExpect(page.getByText(`知识库 ID`)).toBeVisible();
     await playwrightExpect(page.getByText(datasetId, { exact: true })).toBeVisible();
+    await playwrightExpect(page.getByText('访问模式', { exact: true })).toHaveCount(0);
+    await playwrightExpect(page.getByText('知识库创建者', { exact: true })).toHaveCount(0);
 
     await page.getByLabel('搜索文件或目录').fill('客服');
     await playwrightExpect(page.getByText(`客服手册 ${suffix}`, { exact: true })).toBeVisible();
@@ -250,9 +265,9 @@ describe('FastGPT product module 2 detail and collection', () => {
     await page.waitForURL(new RegExp(`parentId=${directoryId}`));
     await playwrightExpect(
       page.getByRole('heading', { level: 1, name: `模块二知识库 ${suffix}` }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await playwrightExpect(
-      page.getByRole('heading', { level: 2, name: `模块二目录 ${suffix}` }).first(),
+      page.locator('.kb2-detail-nav__path').getByText(`模块二目录 ${suffix}`),
     ).toBeVisible();
     await playwrightExpect(page.getByText(`子目录网页 ${suffix}`, { exact: true })).toBeVisible();
     await playwrightExpect(page.getByText(`客服手册 ${suffix}`, { exact: true })).toHaveCount(0);
@@ -268,7 +283,7 @@ describe('FastGPT product module 2 detail and collection', () => {
     await playwrightExpect(page.getByText('这个集合还没有数据')).toBeVisible();
     await page.getByRole('button', { name: '返回', exact: true }).click();
     await playwrightExpect(
-      page.getByRole('heading', { level: 2, name: `模块二目录 ${suffix}` }).first(),
+      page.locator('.kb2-detail-nav__path').getByText(`模块二目录 ${suffix}`),
     ).toBeVisible();
 
     await page.getByRole('button', { name: '标签管理' }).click();
@@ -331,9 +346,11 @@ describe('FastGPT product module 2 detail and collection', () => {
 
     await page.getByRole('button', { name: `子目录网页 ${suffix} 的更多操作` }).click();
     await page.getByRole('menuitem', { name: '权限' }).click();
-    await playwrightExpect(page.getByRole('dialog', { name: '管理协作者' })).toBeVisible();
-    await playwrightExpect(page.getByRole('button', { name: '成员' })).toBeVisible();
-    await playwrightExpect(page.getByText(/ACL|权限版本|主体 ID/)).toHaveCount(0);
+    const sourcePermissionDialog = page.getByRole('dialog', { name: '权限配置' });
+    await playwrightExpect(sourcePermissionDialog).toBeVisible();
+    await playwrightExpect(
+      sourcePermissionDialog.getByText(/ACL|权限版本|主体 ID/).first(),
+    ).toBeVisible();
     await page.getByRole('button', { name: '关闭弹窗' }).click();
     await playwrightExpect(page.locator('.kb2-modal')).toHaveCount(0);
 
@@ -342,8 +359,14 @@ describe('FastGPT product module 2 detail and collection', () => {
       { waitUntil: 'networkidle' },
     );
     await page.getByRole('tab', { name: '数据集', exact: true }).click();
-    await page.getByRole('button', { name: '批量管理' }).click();
     await page.getByRole('checkbox', { name: `选择 销售手册 ${suffix}` }).check();
+    const batchBar = page.getByRole('region', { name: 'Collection 批量操作' });
+    await playwrightExpect(batchBar).toBeVisible();
+    await playwrightExpect(batchBar.getByRole('button', { name: '批量下载' })).toBeVisible();
+    await playwrightExpect(batchBar.getByRole('button', { name: '批量修改标签' })).toBeVisible();
+    await playwrightExpect(batchBar.getByRole('button', { name: '批量删除' })).toBeVisible();
+    expect((await batchBar.boundingBox())?.width ?? 0).toBeLessThan(500);
+    await playwrightExpect(batchBar.getByRole('button', { name: '清空选择' })).toHaveCount(0);
     await page.getByRole('button', { name: '批量删除' }).click();
     await page.getByLabel('确认文本').fill(`销售手册 ${suffix}`);
     await page.getByRole('button', { name: '确认删除' }).click();
@@ -353,7 +376,18 @@ describe('FastGPT product module 2 detail and collection', () => {
       await playwrightExpect(statusButtons.nth(index)).toHaveAccessibleName(/训练状态：/);
     }
 
-    for (const width of [1200, 768, 360]) {
+    await page.setViewportSize({ width: 940, height: 900 });
+    await page.waitForTimeout(100);
+    const compactToolbarBoxes = await Promise.all([
+      page.getByRole('heading', { level: 2, name: /^文件（\d+）$/ }).boundingBox(),
+      page.locator('.kb2-collection-search').boundingBox(),
+      page.locator('.kb2-collection-tag-filter').boundingBox(),
+      page.getByRole('button', { name: '新建/导入' }).boundingBox(),
+    ]);
+    const compactCenters = compactToolbarBoxes.map((box) => (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    expect(Math.max(...compactCenters) - Math.min(...compactCenters)).toBeLessThanOrEqual(2);
+
+    for (const width of [1200, 940, 768, 390, 360]) {
       await page.setViewportSize({ width, height: 900 });
       await page.waitForTimeout(100);
       const overflow = await page.evaluate(
@@ -395,19 +429,38 @@ describe('FastGPT product module 2 detail and collection', () => {
     await playwrightExpect(page.getByLabel('测试查询')).toBeVisible();
     await playwrightExpect(page.getByText('测试结果将在这里展示')).toBeVisible();
     await playwrightExpect(page.getByText(`知识库 ID`)).toBeVisible();
+    const testNavY = (await page.locator('.kb2-detail-nav').boundingBox())?.y ?? 0;
+
+    await page.goto(
+      `${app.baseUrl}/dataset/detail?datasetId=${datasetId}&currentTab=collectionCard`,
+      { waitUntil: 'networkidle' },
+    );
+    const collectionNavY = (await page.locator('.kb2-detail-nav').boundingBox())?.y ?? 0;
+    expect(Math.abs(testNavY - collectionNavY)).toBeLessThanOrEqual(1);
+
+    await page.goto(
+      `${app.baseUrl}/dataset/detail?datasetId=${datasetId}&currentTab=collaborators`,
+      { waitUntil: 'networkidle' },
+    );
+    await page.waitForURL(/currentTab=collectionCard/);
+    await playwrightExpect(page.getByRole('tab', { name: '协作者' })).toHaveCount(0);
 
     await page.goto(`${app.baseUrl}/dataset/detail?datasetId=${datasetId}&currentTab=not-a-tab`, {
       waitUntil: 'networkidle',
     });
     await page.waitForURL(/currentTab=collectionCard/);
-    await playwrightExpect(page.getByRole('heading', { level: 2, name: '全部文件' })).toBeVisible();
+    await playwrightExpect(
+      page.getByRole('heading', { level: 2, name: /^文件（\d+）$/ }),
+    ).toBeVisible();
 
     await page.goto(
       `${app.baseUrl}/dataset/detail?datasetId=${datasetId}&currentTab=collectionCard&parentId=000000000000000000000000`,
       { waitUntil: 'networkidle' },
     );
     await page.waitForURL((url) => !url.searchParams.has('parentId'));
-    await playwrightExpect(page.getByRole('heading', { level: 2, name: '全部文件' })).toBeVisible();
+    await playwrightExpect(
+      page.getByRole('heading', { level: 2, name: /^文件（\d+）$/ }),
+    ).toBeVisible();
 
     await context.close();
   });

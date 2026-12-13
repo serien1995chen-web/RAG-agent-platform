@@ -746,7 +746,6 @@ describe('L1-B07 OPS-004 archive lifecycle reconciliation', () => {
       await page.goto(`${app.baseUrl}/dataset/detail?datasetId=${spaceId}`, {
         waitUntil: 'networkidle',
       });
-      await page.getByRole('button', { name: '批量管理' }).click();
       await page.getByRole('checkbox', { name: `选择 ${first.name}` }).check();
       await page.getByRole('checkbox', { name: `选择 ${second.name}` }).check();
       expect(await page.getByRole('region', { name: 'Collection 批量操作' }).isVisible()).toBe(

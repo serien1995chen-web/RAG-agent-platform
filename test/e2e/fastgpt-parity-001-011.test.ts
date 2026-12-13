@@ -5,6 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { chromium, expect as playwrightExpect, type Browser } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { registerKnowledgeModels } from '../../packages/service/src/shared/persistence/schemas/knowledge-index';
+import { KnowledgeTeamRepository } from '../../packages/service/src/modules/knowledge/repository/team.repository';
 import { createKnowledgeConnections } from '../../packages/service/src/shared/runtime/knowledge-connections';
 import { apiHeaders, consoleCookie, startS4App, type S4AppHarness } from './s4-app-harness';
 
@@ -170,6 +171,53 @@ beforeAll(async () => {
     logLevel: 'error',
   });
   models = registerKnowledgeModels(connections.mongo);
+  const teams = new KnowledgeTeamRepository(connections.mongo);
+  const team = await models.KnowledgeTeam.findOne({ workspaceId, deletedAt: null }).lean();
+  if (!team) throw new Error('parity team bootstrap missing');
+  const ownerMember = await models.KnowledgeTeamMember.findOne({
+    workspaceId,
+    status: 'active',
+    deletedAt: null,
+  }).lean();
+  if (!ownerMember) throw new Error('parity owner member bootstrap missing');
+  if (team.ownerMemberId !== ownerMember.memberId) {
+    await models.KnowledgeTeam.updateOne(
+      { workspaceId, deletedAt: null },
+      { $set: { ownerMemberId: ownerMember.memberId } },
+    );
+  }
+  const ownerContext = {
+    workspaceId,
+    memberId: ownerMember.memberId,
+    requestId: `request-parity-owner-${suffix}`,
+    traceId: `trace-parity-owner-${suffix}`.padEnd(32, '0').slice(0, 32),
+    scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
+    isWorkspaceOwner: true,
+  };
+  const now = new Date();
+  await models.KnowledgeTeamMember.updateOne(
+    { workspaceId, memberId: collaboratorId },
+    {
+      $setOnInsert: {
+        workspaceId,
+        version: 1,
+        deletedAt: null,
+        createdAt: now,
+        updatedAt: now,
+        createdByMemberId: memberId,
+        updatedByMemberId: memberId,
+        memberId: collaboratorId,
+        accountId: collaboratorId,
+        name: '陈协作',
+        avatarUrl: null,
+        status: 'active',
+        joinedAt: now,
+      },
+    },
+    { upsert: true, timestamps: false },
+  );
+  await teams.createDepartment(workspaceId, { name: '研发部' }, ownerContext);
+  await teams.createGroup(workspaceId, { name: '客服群组' }, ownerContext);
   await models.KnowledgeSource.updateOne(
     { workspaceId, _id: sourceId },
     { $set: { processingStatus: 'ready' } },
@@ -254,9 +302,14 @@ describe('FastGPT knowledge parity KB-PARITY-001 through 011', () => {
     let dialog = page.getByRole('dialog', { name: '管理协作者' });
     await playwrightExpect(dialog).toBeVisible();
     await playwrightExpect(dialog.getByText(/ACL|权限版本|主体 ID/)).toHaveCount(0);
+    await playwrightExpect(dialog.getByRole('button', { name: '转移所有权' })).toHaveCount(0);
+    await playwrightExpect(
+      dialog.getByText('个人权限优先于部门与群组', { exact: true }),
+    ).toHaveCount(0);
     await dialog.getByRole('button', { name: '成员' }).click();
     await dialog.getByRole('button', { name: '陈协作' }).click();
-    await dialog.getByLabel('陈协作 的角色').selectOption('manage');
+    await dialog.getByLabel('陈协作 的角色').click();
+    await page.getByRole('menuitem', { name: /管理员/ }).click();
     let writes = 0;
     const countWrites = (request: { method(): string; url(): string }) => {
       if (
@@ -275,36 +328,37 @@ describe('FastGPT knowledge parity KB-PARITY-001 through 011', () => {
     dialog = page.getByRole('dialog', { name: '管理协作者' });
     await dialog.getByRole('button', { name: '成员' }).click();
     await dialog.getByRole('button', { name: '陈协作' }).click();
-    await dialog.getByLabel('陈协作 的角色').selectOption('manage');
-    await dialog.getByRole('button', { name: /团队/ }).click();
+    await dialog.getByLabel('陈协作 的角色').click();
+    await page.getByRole('menuitem', { name: /管理员/ }).click();
+    await dialog.getByRole('button', { name: '全部', exact: true }).click();
     await dialog.getByRole('button', { name: '部门' }).click();
     await dialog.getByRole('button', { name: '研发部' }).click();
-    await dialog.getByRole('button', { name: /团队/ }).click();
+    await dialog.getByRole('button', { name: '全部', exact: true }).click();
     await dialog.getByRole('button', { name: '群组' }).click();
     await dialog.getByRole('button', { name: '客服群组' }).click();
     const collaboratorSaved = page.waitForResponse(
       (response) =>
-        response.request().method() === 'POST' &&
+        response.request().method() === 'PUT' &&
         response.url().endsWith(`/spaces/${datasetId}/collaborators`),
     );
-    const aclSaved = page.waitForResponse(
-      (response) =>
-        response.request().method() === 'PUT' &&
-        response.url().endsWith(`/resources/space/${datasetId}/acl`),
-    );
     await dialog.getByRole('button', { name: '确认', exact: true }).click();
-    expect((await collaboratorSaved).status()).toBe(201);
-    expect((await aclSaved).status()).toBe(200);
+    expect((await collaboratorSaved).status()).toBe(200);
     await playwrightExpect(dialog).toHaveCount(0);
+    const infoPanel = page.getByRole('complementary', { name: '知识库信息' });
+    await playwrightExpect(infoPanel.getByText('陈协作', { exact: true })).toBeVisible();
+    await playwrightExpect(infoPanel.getByText('研发部', { exact: true })).toBeVisible();
+    await playwrightExpect(infoPanel.getByText('客服群组', { exact: true })).toBeVisible();
+    await playwrightExpect(infoPanel.getByText('访问模式', { exact: true })).toHaveCount(0);
+    await playwrightExpect(infoPanel.getByText('知识库创建者', { exact: true })).toHaveCount(0);
 
     await page.getByRole('button', { name: '管理协作者' }).click();
     dialog = page.getByRole('dialog', { name: '管理协作者' });
     await playwrightExpect(dialog.getByText('陈协作', { exact: true })).toBeVisible();
     await playwrightExpect(dialog.getByText('研发部', { exact: true })).toBeVisible();
     await playwrightExpect(dialog.getByText('客服群组', { exact: true })).toBeVisible();
-    await playwrightExpect(
-      dialog.getByRole('button', { name: /移除 (林知远|知识库创建者)/ }),
-    ).toBeDisabled();
+    const ownerRow = dialog.locator('.kb2-collaborator-owner');
+    await playwrightExpect(ownerRow).toContainText('知识库所有者');
+    await playwrightExpect(ownerRow.getByRole('button', { name: /移除/ })).toHaveCount(0);
     await page.waitForTimeout(300);
     const accessibility = await new AxeBuilder({ page }).analyze();
     expect(
@@ -319,7 +373,7 @@ describe('FastGPT knowledge parity KB-PARITY-001 through 011', () => {
     await context.close();
   }, 180_000);
 
-  it('aligns the Search Test layout, three tabs, defaults, candidate count and history parameters', async () => {
+  it('aligns the two page tabs and validates search defaults, candidates and history parameters', async () => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       locale: 'zh-CN',

@@ -9,7 +9,6 @@ import type {
 } from '../../../shared/persistence/schemas/knowledge-catalog.schemas';
 import type { KnowledgeAuditEventDoc } from '../../../shared/persistence/schemas/knowledge-operations.schemas';
 import type {
-  KnowledgeCollaboratorDoc,
   KnowledgeResourcePermissionDoc,
 } from '../../../shared/persistence/schemas/knowledge-access.schemas';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
@@ -20,7 +19,7 @@ import {
   tenantError,
 } from '../../../shared/persistence/knowledge/tenant';
 import {
-  PERMISSION_LEVEL,
+  effectivePermissionDecision,
   permissionAllows,
   transitionSourcePermission,
   type AclResourceType,
@@ -44,6 +43,10 @@ interface ResourceAccess {
   parentDirectoryId: Types.ObjectId | null;
   parentSpaceId: Types.ObjectId | null;
   sourcePermissionEnabled: boolean;
+  permissionSource?: {
+    kind: 'member' | 'department' | 'group' | 'workspace';
+    principalId: string;
+  };
 }
 
 interface AclEntry {
@@ -52,13 +55,40 @@ interface AclEntry {
   permission: PermissionLevel;
 }
 
+function collaboratorSubject(value: string): {
+  subjectType: 'member' | 'department' | 'group';
+  subjectId: string;
+} {
+  const separator = value.indexOf(':');
+  if (separator < 0) return { subjectType: 'member', subjectId: value };
+  const subjectType = value.slice(0, separator);
+  if (!['member', 'department', 'group'].includes(subjectType)) {
+    return { subjectType: 'member', subjectId: value };
+  }
+  return {
+    subjectType: subjectType as 'member' | 'department' | 'group',
+    subjectId: value.slice(separator + 1),
+  };
+}
+
 type PrincipalMembershipContext = TenantContext & {
   groupIds?: readonly string[];
+  departmentIds?: readonly string[];
   orgIds?: readonly string[];
 };
 
 export interface KnowledgePrincipalDirectoryPort {
   isActiveMember(workspaceId: string, memberId: string): Promise<boolean>;
+  validatePrincipal?(
+    workspaceId: string,
+    principalType: 'member' | 'group' | 'org',
+    principalId: string,
+  ): Promise<boolean>;
+  resolvePrincipal?(
+    workspaceId: string,
+    principalType: 'member' | 'group' | 'org',
+    principalId: string,
+  ): Promise<{ name: string; avatarUrl: string | null } | null>;
 }
 
 export class StaticKnowledgePrincipalDirectory implements KnowledgePrincipalDirectoryPort {
@@ -71,9 +101,30 @@ export class StaticKnowledgePrincipalDirectory implements KnowledgePrincipalDire
   async isActiveMember(workspaceId: string, memberId: string): Promise<boolean> {
     return this.members.has(`${workspaceId}:${memberId}`);
   }
+
+  async validatePrincipal(
+    workspaceId: string,
+    principalType: 'member' | 'group' | 'org',
+    principalId: string,
+  ): Promise<boolean> {
+    return principalType === 'member' && this.isActiveMember(workspaceId, principalId);
+  }
+
+  async resolvePrincipal(
+    _workspaceId: string,
+    principalType: 'member' | 'group' | 'org',
+    principalId: string,
+  ) {
+    return principalType === 'member'
+      ? { name: principalId, avatarUrl: null }
+      : null;
+  }
 }
 
-function membershipIds(context: TenantContext, key: 'groupIds' | 'orgIds'): ReadonlySet<string> {
+function membershipIds(
+  context: TenantContext,
+  key: 'groupIds' | 'departmentIds' | 'orgIds',
+): ReadonlySet<string> {
   const values = (context as PrincipalMembershipContext)[key];
   return new Set((values ?? []).map(String));
 }
@@ -83,16 +134,6 @@ function permissionDto(document: Plain<KnowledgeResourcePermissionDoc>) {
     principalType: document.principalType,
     principalId: document.principalId,
     permission: document.permission,
-  };
-}
-
-function collaboratorDto(document: Plain<KnowledgeCollaboratorDoc>) {
-  return {
-    memberId: document.memberId,
-    role: document.role,
-    status: document.status,
-    grantedAt: document.grantedAt.toISOString(),
-    version: document.version,
   };
 }
 
@@ -122,7 +163,6 @@ export class KnowledgeAccessRepository {
   private readonly directories: Model<KnowledgeDirectoryDoc>;
   private readonly sources: Model<KnowledgeSourceDoc>;
   private readonly permissions: Model<KnowledgeResourcePermissionDoc>;
-  private readonly collaborators: Model<KnowledgeCollaboratorDoc>;
   private readonly audits: Model<KnowledgeAuditEventDoc>;
 
   constructor(
@@ -134,7 +174,6 @@ export class KnowledgeAccessRepository {
     this.directories = models.KnowledgeDirectory as Model<KnowledgeDirectoryDoc>;
     this.sources = models.KnowledgeSource as Model<KnowledgeSourceDoc>;
     this.permissions = models.KnowledgeResourcePermission as Model<KnowledgeResourcePermissionDoc>;
-    this.collaborators = models.KnowledgeCollaborator as Model<KnowledgeCollaboratorDoc>;
     this.audits = models.KnowledgeAuditEvent as Model<KnowledgeAuditEventDoc>;
   }
 
@@ -364,7 +403,7 @@ export class KnowledgeAccessRepository {
         details: { reason: 'api_key_space_scope' },
       });
     }
-    if (context.apiKeyId && resource.resourceType === 'space') {
+    if (context.apiKeyId) {
       const scopeAllows =
         required === 'read'
           ? [
@@ -391,32 +430,37 @@ export class KnowledgeAccessRepository {
           details: { reason: 'api_key_scope', permission: required },
         });
       }
-      return { ...resource, effectivePermission: required };
     }
-    if (
-      (context.isWorkspaceOwner && !context.apiKeyId) ||
-      resource.ownershipMemberId === context.memberId
-    ) {
+    if (!context.apiKeyId && resource.ownershipMemberId === context.memberId) {
       return { ...resource, effectivePermission: 'owner' };
     }
+    if (!context.apiKeyId && context.isWorkspaceOwner) {
+      return { ...resource, effectivePermission: 'owner' };
+    }
+    if (context.isTeamOwner && !context.apiKeyId) {
+      return { ...resource, effectivePermission: 'manage' };
+    }
     const groupIds = membershipIds(context, 'groupIds');
-    const orgIds = membershipIds(context, 'orgIds');
+    const orgIds = new Set([
+      ...membershipIds(context, 'departmentIds'),
+      ...membershipIds(context, 'orgIds'),
+    ]);
     const entries = await this.effectiveEntries(resource, context);
-    const strongest = entries.reduce<PermissionLevel | null>((current, entry) => {
-      const applies =
-        (entry.principalType === 'member' && entry.principalId === context.memberId) ||
-        (entry.principalType === 'group' && groupIds.has(entry.principalId)) ||
-        (entry.principalType === 'org' && orgIds.has(entry.principalId)) ||
-        (entry.principalType === 'workspace' && entry.principalId === context.workspaceId);
-      if (!applies) return current;
-      return current === null || PERMISSION_LEVEL[entry.permission] > PERMISSION_LEVEL[current]
-        ? entry.permission
-        : current;
-    }, null);
-    if (!permissionAllows(strongest, required)) {
+    const decision = effectivePermissionDecision({
+      entries,
+      memberId: context.memberId,
+      workspaceId: context.workspaceId,
+      groupIds,
+      departmentIds: orgIds,
+    });
+    if (!permissionAllows(decision?.permission ?? null, required)) {
       throw tenantError(context, 'KNOWLEDGE_NOT_FOUND');
     }
-    return { ...resource, effectivePermission: strongest! };
+    return {
+      ...resource,
+      effectivePermission: decision!.permission,
+      permissionSource: decision!.source,
+    };
   }
 
   async batchAuthorizeSources(sourceIds: readonly string[], context: TenantContext) {
@@ -935,20 +979,43 @@ export class KnowledgeAccessRepository {
         details: { required: 'manage' },
       });
     }
-    const docs = (await this.collaborators
-      .find({
-        workspaceId: context.workspaceId,
-        knowledgeSpaceId: objectIdOf(spaceId, context, 'spaceId'),
-        status: 'active',
-        deletedAt: null,
-      })
-      .sort({ grantedAt: 1, memberId: 1 })
-      .lean()) as unknown as Plain<KnowledgeCollaboratorDoc>[];
-    return { items: docs.map(collaboratorDto) };
+    const resource = await this.resolveResource('space', spaceId, context);
+    const entries = await this.localEntries('space', resource.resourceId, context);
+    const visible = entries.filter(
+      (entry) =>
+        entry.principalType !== 'workspace' &&
+        !(
+          entry.principalType === 'member' &&
+          entry.principalId === resource.ownershipMemberId
+        ),
+    );
+    return {
+      items: await Promise.all(
+        visible.map(async (entry) => {
+          const principalType = entry.principalType as 'member' | 'group' | 'org';
+          const info =
+            (await this.principalDirectory?.resolvePrincipal?.(
+              context.workspaceId,
+              principalType,
+              entry.principalId,
+            )) ?? null;
+          return {
+            subjectType: (principalType === 'org'
+              ? 'department'
+              : principalType) as 'member' | 'department' | 'group',
+            subjectId: entry.principalId,
+            name: info?.name ?? entry.principalId,
+            avatarUrl: info?.avatarUrl ?? null,
+            permission: entry.permission,
+          };
+        }),
+      ),
+    };
   }
 
   private async upsertCollaboratorPermission(
     resource: ResourceAccess,
+    principalType: 'member' | 'group' | 'org',
     memberId: string,
     role: PermissionLevel,
     snapshotVersion: number,
@@ -960,7 +1027,7 @@ export class KnowledgeAccessRepository {
         workspaceId: context.workspaceId,
         resourceType: 'space',
         resourceId: resource.resourceId,
-        principalType: 'member',
+        principalType,
         principalId: memberId,
       },
       {
@@ -981,18 +1048,88 @@ export class KnowledgeAccessRepository {
 
   private async bumpSpacePermissionRevision(
     resource: ResourceAccess,
+    expectedRevision: number,
     context: TenantContext,
     session: ClientSession,
   ) {
     const result = await this.spaces.updateOne(
-      { _id: resource.resourceId, workspaceId: context.workspaceId, deletedAt: null },
+      {
+        _id: resource.resourceId,
+        workspaceId: context.workspaceId,
+        deletedAt: null,
+        permissionRevision: expectedRevision,
+      },
       {
         $set: { updatedByMemberId: context.memberId },
         $inc: { version: 1, permissionRevision: 1, aclSnapshotVersion: 1 },
       },
       { session },
     );
-    if (result.modifiedCount !== 1) throw tenantError(context, 'KNOWLEDGE_NOT_FOUND');
+    if (result.modifiedCount !== 1) {
+      throw tenantError(context, 'KNOWLEDGE_CONFLICT', {
+        reason: 'permission_revision_conflict',
+        expectedPermissionRevision: expectedRevision,
+      });
+    }
+  }
+
+  private assertManageMutation(
+    resource: ResourceAccess,
+    context: TenantContext,
+    before: ReadonlyArray<{
+      principalType: string;
+      principalId: string;
+      permission: PermissionLevel;
+    }>,
+    after: ReadonlyArray<{
+      principalType: string;
+      principalId: string;
+      permission: PermissionLevel;
+    }>,
+  ) {
+    const isResourceOwner = resource.ownershipMemberId === context.memberId;
+    if (!isResourceOwner && after.some((entry) => entry.permission === 'manage')) {
+      throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+        field: 'permission',
+        reason: 'owner_required_to_assign_manage',
+      });
+    }
+
+    const nextByKey = new Map(
+      after.map((entry) => [
+        `${entry.principalType}:${entry.principalId}`,
+        entry.permission,
+      ]),
+    );
+    if (!isResourceOwner) {
+      const unchangedManager = before.some(
+        (entry) =>
+          entry.permission === 'manage' &&
+          nextByKey.get(`${entry.principalType}:${entry.principalId}`) !== 'manage',
+      );
+      if (unchangedManager) {
+        throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+          field: 'permission',
+          reason: 'manager_is_immutable',
+        });
+      }
+    }
+
+    const selfBefore = before.find(
+      (entry) =>
+        entry.principalType === 'member' &&
+        entry.principalId === context.memberId &&
+        entry.permission === 'manage',
+    );
+    if (
+      selfBefore &&
+      nextByKey.get(`member:${context.memberId}`) !== 'manage'
+    ) {
+      throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+        field: 'permission',
+        reason: 'current_manager_is_immutable',
+      });
+    }
   }
 
   async createCollaborator(
@@ -1001,92 +1138,91 @@ export class KnowledgeAccessRepository {
     context: TenantContext,
   ) {
     const resource = await this.assertPermission('space', spaceId, 'manage', context);
-    const memberId = String(input.memberId ?? '');
-    const role = input.role as PermissionLevel;
-    if (!memberId || !['read', 'write', 'manage'].includes(role)) {
+    const subjectType = String(input.subjectType ?? 'member') as
+      | 'member'
+      | 'department'
+      | 'group';
+    const principalType = (
+      subjectType === 'department' ? 'org' : subjectType
+    ) as 'member' | 'group' | 'org';
+    const memberId = String(input.subjectId ?? input.memberId ?? '');
+    const role = (input.permission ?? input.role) as PermissionLevel;
+    if (
+      !memberId ||
+      !['member', 'group', 'org'].includes(principalType) ||
+      !['read', 'write', 'manage'].includes(role)
+    ) {
       throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
-        ...(!memberId ? { field: 'memberId' } : { field: 'role' }),
+        ...(!memberId ? { field: 'subjectId' } : { field: 'permission' }),
       });
     }
-    if (resource.ownershipMemberId === memberId) {
+    if (
+      input.expectedPermissionRevision !== undefined &&
+      Number(input.expectedPermissionRevision) !== resource.permissionRevision
+    ) {
+      throw tenantError(context, 'KNOWLEDGE_CONFLICT', {
+        reason: 'permission_revision_conflict',
+        expectedPermissionRevision: input.expectedPermissionRevision,
+      });
+    }
+    if (principalType === 'member' && resource.ownershipMemberId === memberId) {
       throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
-        field: 'memberId',
+        field: 'subjectId',
         reason: 'owner_is_immutable',
       });
     }
-    await this.assertEligibleMember(memberId, context);
+    if (role === 'manage' && resource.ownershipMemberId !== context.memberId) {
+      throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+        field: 'permission',
+        reason: 'owner_required_to_assign_manage',
+      });
+    }
+    if (this.principalDirectory?.validatePrincipal) {
+      const valid = await this.principalDirectory.validatePrincipal(
+        context.workspaceId,
+        principalType,
+        memberId,
+      );
+      if (!valid) {
+        throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+          field: 'subjectId',
+          reason: 'principal_not_eligible',
+        });
+      }
+    } else if (principalType === 'member') {
+      await this.assertEligibleMember(memberId, context);
+    }
     const session = await this.connection.startSession();
     try {
       const snapshotVersion = resource.snapshotVersion + 1;
       try {
         await session.withTransaction(async () => {
-          const existing = await this.collaborators
-            .findOne({
-              workspaceId: context.workspaceId,
-              knowledgeSpaceId: resource.knowledgeSpaceId,
-              memberId,
-            })
-            .session(session);
-          if (existing?.status === 'active' && existing.deletedAt === null) {
-            throw createKnowledgeError({
-              code: 'KNOWLEDGE_CONFLICT',
-              requestId: context.requestId,
-              traceId: context.traceId,
-              details: { reason: 'duplicate_collaborator' },
-            });
-          }
-          const now = new Date();
-          if (existing) {
-            await this.collaborators.updateOne(
-              {
-                workspaceId: context.workspaceId,
-                knowledgeSpaceId: resource.knowledgeSpaceId,
-                memberId,
-              },
-              {
-                $set: {
-                  role,
-                  status: 'active',
-                  grantedAt: now,
-                  grantedByMemberId: context.memberId,
-                  revokedAt: null,
-                  deletedAt: null,
-                  updatedByMemberId: context.memberId,
-                },
-                $inc: { version: 1 },
-              },
-              { session },
-            );
-          } else {
-            await this.collaborators.create(
-              [
-                {
-                  workspaceId: context.workspaceId,
-                  knowledgeSpaceId: resource.knowledgeSpaceId,
-                  version: 1,
-                  deletedAt: null,
-                  createdByMemberId: context.memberId,
-                  updatedByMemberId: context.memberId,
-                  memberId,
-                  role,
-                  status: 'active',
-                  grantedAt: now,
-                  grantedByMemberId: context.memberId,
-                  revokedAt: null,
-                },
-              ],
-              { session, ordered: true },
-            );
-          }
+          const existing = await this.permissions.findOne({
+            workspaceId: context.workspaceId,
+            resourceType: 'space',
+            resourceId: resource.resourceId,
+            principalType,
+            principalId: memberId,
+            deletedAt: null,
+          }).session(session);
+          if (existing) throw tenantError(context, 'KNOWLEDGE_CONFLICT', {
+            reason: 'duplicate_collaborator',
+          });
           await this.upsertCollaboratorPermission(
             resource,
+            principalType,
             memberId,
             role,
             snapshotVersion,
             context,
             session,
           );
-          await this.bumpSpacePermissionRevision(resource, context, session);
+          await this.bumpSpacePermissionRevision(
+            resource,
+            Number(input.expectedPermissionRevision ?? resource.permissionRevision),
+            context,
+            session,
+          );
           await this.writeAudit(
             {
               workspaceId: context.workspaceId,
@@ -1095,7 +1231,7 @@ export class KnowledgeAccessRepository {
               resourceType: 'space',
               resourceId: spaceId,
               outcome: 'succeeded',
-              safeDiff: { memberId, role },
+              safeDiff: { principalType, principalId: memberId, role },
             },
             context,
             session,
@@ -1107,7 +1243,7 @@ export class KnowledgeAccessRepository {
     } finally {
       await session.endSession();
     }
-    return this.getCollaborator(spaceId, memberId, context);
+    return { subjectType, subjectId: memberId, permission: role };
   }
 
   async updateCollaborator(
@@ -1117,12 +1253,24 @@ export class KnowledgeAccessRepository {
     context: TenantContext,
   ) {
     const resource = await this.assertPermission('space', spaceId, 'manage', context);
-    const role = input.role as PermissionLevel;
-    const expectedVersion = Number(input.version);
-    if (!['read', 'write', 'manage'].includes(role) || !Number.isInteger(expectedVersion)) {
-      throw tenantError(context);
+    const { subjectType, subjectId } = collaboratorSubject(memberId);
+    const principalType = (
+      subjectType === 'department' ? 'org' : subjectType
+    ) as 'member' | 'group' | 'org';
+    const role = (input.permission ?? input.role) as PermissionLevel;
+    const expectedRevision = Number(input.expectedPermissionRevision);
+    if (
+      !['member', 'group', 'org'].includes(principalType) ||
+      !['read', 'write', 'manage'].includes(role) ||
+      !Number.isInteger(expectedRevision)
+    ) {
+      throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+        principalType,
+        permission: role,
+        expectedPermissionRevision: input.expectedPermissionRevision,
+      });
     }
-    if (resource.ownershipMemberId === memberId) {
+    if (principalType === 'member' && resource.ownershipMemberId === subjectId) {
       throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
         field: 'memberId',
         reason: 'owner_is_immutable',
@@ -1132,17 +1280,40 @@ export class KnowledgeAccessRepository {
     try {
       const snapshotVersion = resource.snapshotVersion + 1;
       await session.withTransaction(async () => {
-        const result = await this.collaborators.updateOne(
+        const before = await this.permissions
+          .find({
+            workspaceId: context.workspaceId,
+            resourceType: 'space',
+            resourceId: resource.resourceId,
+            deletedAt: null,
+          })
+          .session(session)
+          .lean() as Array<{
+          principalType: string;
+          principalId: string;
+          permission: PermissionLevel;
+        }>;
+        this.assertManageMutation(
+          resource,
+          context,
+          before,
+          before.map((entry) =>
+            entry.principalType === principalType && entry.principalId === subjectId
+              ? { ...entry, permission: role }
+              : entry,
+          ),
+        );
+        const result = await this.permissions.updateOne(
           {
             workspaceId: context.workspaceId,
-            knowledgeSpaceId: resource.resourceId,
-            memberId,
-            version: expectedVersion,
-            status: 'active',
+            resourceType: 'space',
+            resourceId: resource.resourceId,
+            principalType,
+            principalId: subjectId,
             deletedAt: null,
           },
           {
-            $set: { role, updatedByMemberId: context.memberId },
+            $set: { permission: role, updatedByMemberId: context.memberId },
             $inc: { version: 1 },
           },
           { session },
@@ -1152,18 +1323,24 @@ export class KnowledgeAccessRepository {
             code: 'KNOWLEDGE_CONFLICT',
             requestId: context.requestId,
             traceId: context.traceId,
-            details: { memberId, expectedVersion },
+            details: { principalType, principalId: subjectId, expectedRevision },
           });
         }
         await this.upsertCollaboratorPermission(
           resource,
-          memberId,
+          principalType,
+          subjectId,
           role,
           snapshotVersion,
           context,
           session,
         );
-        await this.bumpSpacePermissionRevision(resource, context, session);
+        await this.bumpSpacePermissionRevision(
+          resource,
+          expectedRevision,
+          context,
+          session,
+        );
         await this.writeAudit(
           {
             workspaceId: context.workspaceId,
@@ -1172,7 +1349,7 @@ export class KnowledgeAccessRepository {
             resourceType: 'space',
             resourceId: spaceId,
             outcome: 'succeeded',
-            safeDiff: { memberId, role },
+              safeDiff: { principalType, principalId: subjectId, role },
           },
           context,
           session,
@@ -1181,24 +1358,16 @@ export class KnowledgeAccessRepository {
     } finally {
       await session.endSession();
     }
-    return this.getCollaborator(spaceId, memberId, context);
-  }
-
-  private async getCollaborator(spaceId: string, memberId: string, context: TenantContext) {
-    const doc = await this.collaborators.findOne({
-      workspaceId: context.workspaceId,
-      knowledgeSpaceId: objectIdOf(spaceId, context, 'spaceId'),
-      memberId,
-      status: 'active',
-      deletedAt: null,
-    });
-    if (!doc) throw tenantError(context, 'KNOWLEDGE_NOT_FOUND');
-    return collaboratorDto(doc.toObject() as unknown as Plain<KnowledgeCollaboratorDoc>);
+    return { subjectType, subjectId, permission: role };
   }
 
   async deleteCollaborator(spaceId: string, memberId: string, context: TenantContext) {
     const resource = await this.assertPermission('space', spaceId, 'manage', context);
-    if (resource.ownershipMemberId === memberId) {
+    const { subjectType, subjectId } = collaboratorSubject(memberId);
+    const principalType = (
+      subjectType === 'department' ? 'org' : subjectType
+    ) as 'member' | 'group' | 'org';
+    if (principalType === 'member' && resource.ownershipMemberId === subjectId) {
       throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
         field: 'memberId',
         reason: 'owner_is_immutable',
@@ -1207,38 +1376,49 @@ export class KnowledgeAccessRepository {
     const session = await this.connection.startSession();
     try {
       await session.withTransaction(async () => {
-        const now = new Date();
-        const result = await this.collaborators.updateOne(
-          {
-            workspaceId: context.workspaceId,
-            knowledgeSpaceId: resource.resourceId,
-            memberId,
-            status: 'active',
-            deletedAt: null,
-          },
-          {
-            $set: {
-              status: 'revoked',
-              revokedAt: now,
-              deletedAt: now,
-              updatedByMemberId: context.memberId,
-            },
-            $inc: { version: 1 },
-          },
-          { session },
-        );
-        if (result.modifiedCount !== 1) throw tenantError(context, 'KNOWLEDGE_NOT_FOUND');
-        await this.permissions.deleteOne(
+        const target = await this.permissions.findOne(
           {
             workspaceId: context.workspaceId,
             resourceType: 'space',
             resourceId: resource.resourceId,
-            principalType: 'member',
-            principalId: memberId,
+            principalType,
+            principalId: subjectId,
+            deletedAt: null,
           },
+          null,
           { session },
         );
-        await this.bumpSpacePermissionRevision(resource, context, session);
+        if (!target) throw tenantError(context, 'KNOWLEDGE_NOT_FOUND');
+        const before = await this.permissions
+          .find({
+            workspaceId: context.workspaceId,
+            resourceType: 'space',
+            resourceId: resource.resourceId,
+            deletedAt: null,
+          })
+          .session(session)
+          .lean() as Array<{
+          principalType: string;
+          principalId: string;
+          permission: PermissionLevel;
+        }>;
+        this.assertManageMutation(
+          resource,
+          context,
+          before,
+          before.filter(
+            (entry) =>
+              entry.principalType !== principalType || entry.principalId !== subjectId,
+          ),
+        );
+        const result = await this.permissions.deleteOne({ _id: target._id }, { session });
+        if (result.deletedCount !== 1) throw tenantError(context, 'KNOWLEDGE_NOT_FOUND');
+        await this.bumpSpacePermissionRevision(
+          resource,
+          resource.permissionRevision,
+          context,
+          session,
+        );
         await this.writeAudit(
           {
             workspaceId: context.workspaceId,
@@ -1247,7 +1427,7 @@ export class KnowledgeAccessRepository {
             resourceType: 'space',
             resourceId: spaceId,
             outcome: 'succeeded',
-            safeDiff: { memberId },
+              safeDiff: { principalType, principalId: subjectId },
           },
           context,
           session,
@@ -1256,6 +1436,331 @@ export class KnowledgeAccessRepository {
     } finally {
       await session.endSession();
     }
+  }
+
+  async replaceCollaborators(
+    spaceId: string,
+    input: Record<string, unknown>,
+    context: TenantContext,
+  ) {
+    const resource = await this.assertPermission('space', spaceId, 'manage', context);
+    const expectedRevision = Number(input.expectedPermissionRevision);
+    if (!Number.isInteger(expectedRevision) || !Array.isArray(input.collaborators)) {
+      throw tenantError(context);
+    }
+    if (expectedRevision !== resource.permissionRevision) {
+      throw createKnowledgeError({
+        code: 'KNOWLEDGE_CONFLICT',
+        requestId: context.requestId,
+        traceId: context.traceId,
+        details: {
+          reason: 'permission_revision_conflict',
+          expectedPermissionRevision: expectedRevision,
+        },
+      });
+    }
+    const collaborators = input.collaborators.map((raw) => {
+      const entry = raw as Record<string, unknown>;
+      const subjectType = String(entry.subjectType ?? '') as
+        | 'member'
+        | 'department'
+        | 'group';
+      const subjectId = String(entry.subjectId ?? '').trim();
+      const permission = String(entry.permission ?? '') as PermissionLevel;
+      if (
+        !['member', 'department', 'group'].includes(subjectType) ||
+        !subjectId ||
+        !['read', 'write', 'manage'].includes(permission)
+      ) {
+        throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+          field: 'collaborators',
+        });
+      }
+      if (subjectType === 'member' && subjectId === resource.ownershipMemberId) {
+        throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+          field: 'collaborators',
+          reason: 'owner_is_immutable',
+        });
+      }
+      return {
+        principalType: (subjectType === 'department' ? 'org' : subjectType) as
+          | 'member'
+          | 'group'
+          | 'org',
+        principalId: subjectId,
+        permission,
+      };
+    });
+    const keys = collaborators.map(
+      (entry) => `${entry.principalType}:${entry.principalId}`,
+    );
+    if (new Set(keys).size !== keys.length) {
+      throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+        field: 'collaborators',
+        reason: 'duplicate_principal',
+      });
+    }
+    await Promise.all(
+      collaborators.map(async (entry) => {
+        if (this.principalDirectory?.validatePrincipal) {
+          const valid = await this.principalDirectory.validatePrincipal(
+            context.workspaceId,
+            entry.principalType,
+            entry.principalId,
+          );
+          if (!valid) {
+            throw tenantError(context, 'KNOWLEDGE_VALIDATION_FAILED', {
+              field: 'collaborators',
+              reason: 'principal_not_eligible',
+            });
+          }
+        } else if (entry.principalType === 'member') {
+          await this.assertEligibleMember(entry.principalId, context);
+        }
+      }),
+    );
+    const snapshotVersion = resource.snapshotVersion + 1;
+    const session = await this.connection.startSession();
+    try {
+      await session.withTransaction(async () => {
+        const before = (await this.permissions
+          .find({
+            workspaceId: context.workspaceId,
+            resourceType: 'space',
+            resourceId: resource.resourceId,
+            deletedAt: null,
+          })
+          .session(session)
+          .lean()) as Array<{
+          principalType: string;
+          principalId: string;
+          permission: PermissionLevel;
+        }>;
+        this.assertManageMutation(resource, context, before, collaborators);
+        await this.permissions.deleteMany(
+          {
+            workspaceId: context.workspaceId,
+            resourceType: 'space',
+            resourceId: resource.resourceId,
+            deletedAt: null,
+            principalType: { $in: ['member', 'group', 'org'] },
+            $or: [
+              { principalType: { $ne: 'member' } },
+              { principalId: { $ne: resource.ownershipMemberId } },
+            ],
+          },
+          { session },
+        );
+        if (collaborators.length > 0) {
+          await this.permissions.insertMany(
+            collaborators.map((entry) => ({
+              workspaceId: context.workspaceId,
+              knowledgeSpaceId: resource.knowledgeSpaceId,
+              version: 1,
+              deletedAt: null,
+              createdByMemberId: context.memberId,
+              updatedByMemberId: context.memberId,
+              resourceType: 'space',
+              resourceId: resource.resourceId,
+              principalType: entry.principalType,
+              principalId: entry.principalId,
+              permission: entry.permission,
+              inheritMode: 'override',
+              snapshotVersion,
+            })),
+            { session, ordered: true },
+          );
+        }
+        await this.bumpSpacePermissionRevision(
+          resource,
+          expectedRevision,
+          context,
+          session,
+        );
+        await this.writeAudit(
+          {
+            workspaceId: context.workspaceId,
+            knowledgeSpaceId: resource.knowledgeSpaceId,
+            action: 'collaborator.replace',
+            resourceType: 'space',
+            resourceId: spaceId,
+            outcome: 'succeeded',
+            safeDiff: {
+              before: before
+                .filter((entry) => entry.principalType !== 'workspace')
+                .map((entry) => ({
+                  principalType: entry.principalType,
+                  principalId: entry.principalId,
+                  permission: entry.permission,
+                })),
+              after: collaborators.map((entry) => ({
+                principalType: entry.principalType,
+                principalId: entry.principalId,
+                permission: entry.permission,
+              })),
+            },
+          },
+          context,
+          session,
+        );
+      });
+    } catch (error) {
+      throw duplicateKeyConflict(error, context);
+    } finally {
+      await session.endSession();
+    }
+    const listed = await this.listCollaborators(spaceId, context);
+    return {
+      items: listed.items,
+      permissionRevision: resource.permissionRevision + 1,
+    };
+  }
+
+  async permissionDecision(
+    spaceId: string,
+    required: PermissionLevel,
+    context: TenantContext,
+  ) {
+    try {
+      const resource = await this.assertPermission('space', spaceId, required, context);
+      return {
+        allowed: true as const,
+        permission: resource.effectivePermission,
+        isOwner: resource.ownershipMemberId === context.memberId,
+        isTeamOwner: context.isTeamOwner === true,
+        permissionRevision: resource.permissionRevision,
+        source:
+          context.apiKeyId
+            ? { kind: 'api-key' as const, principalId: context.apiKeyId }
+            : resource.ownershipMemberId === context.memberId
+              ? { kind: 'resource-owner' as const }
+            : context.isWorkspaceOwner
+              ? { kind: 'workspace-owner' as const }
+              : context.isTeamOwner
+                ? { kind: 'team-owner' as const }
+                : resource.permissionSource,
+      };
+    } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'problem' in error &&
+        (error as { problem?: { error?: { code?: unknown } } }).problem?.error?.code ===
+          'KNOWLEDGE_NOT_FOUND'
+      ) {
+        throw createKnowledgeError({
+          code: 'KNOWLEDGE_FORBIDDEN',
+          requestId: context.requestId,
+          traceId: context.traceId,
+          details: { resourceType: 'space', required },
+        });
+      }
+      throw error;
+    }
+  }
+
+  private async principalPermissions(
+    principalType: 'member' | 'group' | 'org',
+    principalId: string,
+    context: TenantContext,
+  ) {
+    return this.permissions
+      .find({
+        workspaceId: context.workspaceId,
+        principalType,
+        principalId,
+        deletedAt: null,
+      })
+      .lean() as Promise<Array<Plain<KnowledgeResourcePermissionDoc>>>;
+  }
+
+  private async touchOrDeletePrincipalPermissions(
+    principalType: 'member' | 'group' | 'org',
+    principalId: string,
+    context: TenantContext,
+    remove: boolean,
+  ) {
+    const entries = await this.principalPermissions(principalType, principalId, context);
+    if (entries.length === 0) return 0;
+    const grouped = new Map<
+      string,
+      { resourceType: AclResourceType; resourceId: Types.ObjectId; knowledgeSpaceId: Types.ObjectId }
+    >();
+    for (const entry of entries) {
+      const key = `${entry.resourceType}:${String(entry.resourceId)}`;
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          resourceType: entry.resourceType,
+          resourceId: entry.resourceId,
+          knowledgeSpaceId: entry.knowledgeSpaceId ?? entry.resourceId,
+        });
+      }
+    }
+    const session = await this.connection.startSession();
+    try {
+      await session.withTransaction(async () => {
+        if (remove) {
+          await this.permissions.deleteMany(
+            {
+              workspaceId: context.workspaceId,
+              principalType,
+              principalId,
+            },
+            { session },
+          );
+        }
+        for (const resource of grouped.values()) {
+          const filter = {
+            _id: resource.resourceId,
+            workspaceId: context.workspaceId,
+            deletedAt: null,
+          };
+          const update = {
+            $set: { updatedByMemberId: context.memberId },
+            $inc: { version: 1, permissionRevision: 1, aclSnapshotVersion: 1 },
+          };
+          if (resource.resourceType === 'space') {
+            await this.spaces.updateOne(filter, update, { session });
+          } else if (resource.resourceType === 'directory') {
+            await this.directories.updateOne(filter, update, { session });
+          } else {
+            await this.sources.updateOne(filter, update, { session });
+          }
+          await this.writeAudit(
+            {
+              workspaceId: context.workspaceId,
+              knowledgeSpaceId: resource.knowledgeSpaceId,
+              action: remove ? 'acl.principal.cleanup' : 'acl.principal.touch',
+              resourceType: resource.resourceType,
+              resourceId: String(resource.resourceId),
+              outcome: 'succeeded',
+              safeDiff: { principalType, principalId },
+            },
+            context,
+            session,
+          );
+        }
+      });
+    } finally {
+      await session.endSession();
+    }
+    return grouped.size;
+  }
+
+  deletePrincipalPermissions(
+    principalType: 'member' | 'group' | 'org',
+    principalId: string,
+    context: TenantContext,
+  ) {
+    return this.touchOrDeletePrincipalPermissions(principalType, principalId, context, true);
+  }
+
+  touchPrincipalPermissions(
+    principalType: 'member' | 'group' | 'org',
+    principalId: string,
+    context: TenantContext,
+  ) {
+    return this.touchOrDeletePrincipalPermissions(principalType, principalId, context, false);
   }
 
   async transferOwnership(
@@ -1281,14 +1786,15 @@ export class KnowledgeAccessRepository {
     const session = await this.connection.startSession();
     try {
       await session.withTransaction(async () => {
-        const eligible = await this.collaborators
+        const eligible = await this.permissions
           .findOne({
             workspaceId: context.workspaceId,
-            knowledgeSpaceId: resource.knowledgeSpaceId,
-            memberId: targetMemberId,
-            status: 'active',
+            resourceType,
+            resourceId: resource.resourceId,
+            principalType: 'member',
+            principalId: targetMemberId,
+            permission: 'manage',
             deletedAt: null,
-            role: 'manage',
           })
           .session(session);
         if (!eligible) {

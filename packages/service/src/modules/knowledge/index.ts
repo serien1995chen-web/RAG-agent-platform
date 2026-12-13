@@ -74,6 +74,14 @@ export {
   StaticKnowledgePrincipalDirectory,
   type KnowledgePrincipalDirectoryPort,
 } from './repository/access.repository';
+export {
+  KnowledgeTeamRepository,
+  personalTeamWorkspaceId,
+  resolvedMemberId,
+  type DshAccountIdentity,
+  type ResolvedKnowledgePrincipal,
+} from './repository/team.repository';
+export { KnowledgeTeamApplication, isKnowledgeTeamOperation } from './application/team.application';
 export { S10ApiKeyRepository } from './repository/s10-api-key.repository';
 export { S10OperationsRepository } from './repository/s10-operations.repository';
 export { KnowledgeQuotaGate } from './adapter/s10-quota.adapter';
@@ -314,3 +322,11 @@ export type {
 } from './application/s5-processing-ports';
 export { createConsoleSession, verifyConsoleSession } from './adapter/console-session';
 export type { ConsoleSessionPayload } from './adapter/console-session';
+export {
+  KnowledgeDshAuthProvider,
+  consumeDshLaunchTicket,
+  signDshAssertion,
+  verifyDshAssertion,
+  type DshAssertionClaims,
+  type DshBridgeConfig,
+} from './adapter/dsh-auth.adapter';

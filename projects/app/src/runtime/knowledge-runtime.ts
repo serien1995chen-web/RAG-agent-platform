@@ -102,7 +102,10 @@ import {
   KnowledgeMockAuthProvider,
   KnowledgeApiKeyAuthProvider,
   KnowledgeCompositeAuthProvider,
-  StaticKnowledgePrincipalDirectory,
+  KnowledgeDshAuthProvider,
+  KnowledgeTeamApplication,
+  KnowledgeTeamRepository,
+  isKnowledgeTeamOperation,
   KnowledgeQuotaGate,
   KnowledgeScopedAuthAdapter,
   KnowledgeSharedUsageAdapter,
@@ -169,6 +172,7 @@ interface RuntimeState {
   authProvider: KnowledgeCompositeAuthProvider;
   rateLimiter: RedisKnowledgeRateLimiter;
   application: KnowledgeApplication;
+  teamApplication: KnowledgeTeamApplication;
   ingestion: S04IngestionApplication;
   s5Models: S5ModelApplication;
   s5ModelBindings: S5ModelBindingApplication;
@@ -291,19 +295,18 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
   });
 
   const catalog = new KnowledgeCatalogRepository(mongo);
-  const workspaceMemberIds =
-    config.auth.mode === 'mock' ? config.auth.fixture.workspaceMemberIds : undefined;
-  const access = new KnowledgeAccessRepository(
-    mongo,
-    workspaceMemberIds?.length
-      ? new StaticKnowledgePrincipalDirectory(
-          workspaceMemberIds.map((memberId) => ({
-            workspaceId: config.auth.mode === 'mock' ? config.auth.fixture.workspaceId : '',
-            memberId,
-          })),
-        )
-      : undefined,
-  );
+  const teamRepository = new KnowledgeTeamRepository(mongo, {
+    ...(config.teamBootstrap?.ownerMemberId ||
+    (config.auth.mode === 'mock' ? config.auth.fixture.memberId : undefined)
+      ? {
+          bootstrapOwnerMemberId:
+            config.teamBootstrap?.ownerMemberId ??
+            (config.auth.mode === 'mock' ? config.auth.fixture.memberId : undefined)!,
+        }
+      : {}),
+    autoBootstrapOwner: config.teamBootstrap?.autoOwner === true || config.auth.mode === 'mock',
+  });
+  const access = new KnowledgeAccessRepository(mongo, teamRepository);
   const objectRefs = new KnowledgeObjectRefRepository(mongo);
   const s5RuntimeEnv = loadS5RuntimeEnvironment();
   const s5AiproxyConfig = loadS5AiproxyConfig(s5RuntimeEnv);
@@ -1541,6 +1544,7 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
     quotaGate,
     training,
   );
+  const teamApplication = new KnowledgeTeamApplication(teamRepository, access);
   const queues = new Map(
     KNOWLEDGE_QUEUE_NAMES.map((name) => [
       name,
@@ -1559,9 +1563,19 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
     authProvider: new KnowledgeCompositeAuthProvider(
       new KnowledgeMockAuthProvider(config.auth, config.environment),
       new KnowledgeApiKeyAuthProvider(s10ApiKeys, config.s10.apiKeyHmacSecret),
+      config.auth.mode === 'dsh'
+        ? new KnowledgeDshAuthProvider(
+            {
+              secret: config.auth.secret,
+              clockSkewSeconds: config.auth.clockSkewSeconds,
+            },
+            teamRepository,
+          )
+        : undefined,
     ),
     rateLimiter: new RedisKnowledgeRateLimiter(redis, config.redisPrefix),
     application,
+    teamApplication,
     ingestion,
     s5Models,
     s5ModelBindings,
@@ -1623,7 +1637,7 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
         });
       }),
       probe('iam', async () => {
-        if (state.config.auth.mode !== 'mock') {
+        if (state.config.auth.mode !== 'mock' && state.config.auth.mode !== 'dsh') {
           throw createKnowledgeError({
             code: 'KNOWLEDGE_DEPENDENCY_UNAVAILABLE',
             requestId,
@@ -1728,7 +1742,7 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
         .map((part) => part.trim())
         .find((part) => part.startsWith('kb_console_session='))
         ?.slice('kb_console_session='.length);
-      return state.authProvider.authenticate({
+      const subject = await state.authProvider.authenticate({
         authorization: headerValue,
         workspaceId: input.workspaceId,
         requestId: input.requestId,
@@ -1742,6 +1756,41 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
           : request.headers['user-agent'],
         ...(consoleSession ? { consoleSession } : {}),
       });
+      if (
+        subject.apiKeyId ||
+        subject.resolvedMembership === true ||
+        subject.membershipStatus === 'pending'
+      ) {
+        return subject;
+      }
+      const workspaceId = input.workspaceId ?? subject.workspaceIds[0];
+      if (!workspaceId) return subject;
+      const accountId = subject.accountId ?? subject.memberId;
+      const principal = await teamRepository.resolveAccount(
+        workspaceId,
+        {
+          accountId,
+          name: subject.accountName ?? subject.memberId,
+        },
+        {
+          workspaceId,
+          memberId: subject.memberId,
+          requestId: input.requestId,
+          traceId: input.traceId,
+          scopes: subject.scopes,
+          isWorkspaceOwner: subject.isWorkspaceOwner ?? false,
+        },
+        state.config.auth.mode === 'mock',
+      );
+      return {
+        ...subject,
+        memberId: principal.memberId,
+        accountId: principal.accountId,
+        accountName: principal.memberName,
+        isTeamOwner: principal.isTeamOwner,
+        groupIds: principal.groupIds,
+        departmentIds: principal.departmentIds,
+      };
     },
     ticketWorkspaceId(ticket, requestId, traceId) {
       return fileTickets.verify(ticket, requestId, traceId).workspaceId;
@@ -1816,6 +1865,16 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
       });
     },
     async dispatch(input: KnowledgeDispatchInput): Promise<KnowledgeDispatchResult> {
+      if (isKnowledgeTeamOperation(input.route.operationId)) {
+        return state.teamApplication.dispatch({
+          operationId: input.route.operationId,
+          params: input.params,
+          query: input.query,
+          headers: input.headers,
+          body: input.body,
+          context: input.context,
+        });
+      }
       if (input.route.operationId === 'API-OPS-STATUS') {
         return {
           status: 200,
@@ -1843,10 +1902,23 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
       const tenant = tenantContextOf(
         {
           memberId: input.context.memberId,
+          ...(input.context.subject.accountId
+            ? { accountId: input.context.subject.accountId }
+            : {}),
+          ...(input.context.subject.accountName
+            ? { accountName: input.context.subject.accountName }
+            : {}),
           workspaceIds: [input.context.workspaceId],
           scopes: input.context.scopes,
           authType: input.context.subject.authType,
           isWorkspaceOwner: input.context.subject.isWorkspaceOwner ?? false,
+          ...(input.context.subject.isTeamOwner !== undefined
+            ? { isTeamOwner: input.context.subject.isTeamOwner }
+            : {}),
+          ...(input.context.subject.groupIds ? { groupIds: input.context.subject.groupIds } : {}),
+          ...(input.context.subject.departmentIds
+            ? { departmentIds: input.context.subject.departmentIds }
+            : {}),
           ...(input.context.subject.apiKeyId ? { apiKeyId: input.context.subject.apiKeyId } : {}),
           ...(input.context.subject.apiKeyPrefix
             ? { apiKeyPrefix: input.context.subject.apiKeyPrefix }

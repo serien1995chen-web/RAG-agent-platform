@@ -181,7 +181,10 @@ describe('B01 lifecycle desktop behavior', () => {
       expect(response.status).toBe(201);
       createdId = response.payload.data.id;
       await page.waitForURL(/\/dataset\/detail\?datasetId=/);
-      await playwrightExpect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+      await playwrightExpect(page.locator('.kb2-detail-nav__path')).toContainText(name);
+      await playwrightExpect(
+        page.getByRole('heading', { level: 2, name: /^文件（\d+）$/ }),
+      ).toBeVisible();
 
       await page.getByRole('button', { name: '我的知识库' }).click();
       await page.waitForURL('**/dataset/list');
@@ -385,33 +388,24 @@ describe('B01 lifecycle desktop behavior', () => {
     }
   });
 
-  it('L1-B01-KB-003-UI01 exposes the ownership transfer entry', async () => {
+  it('L1-B01-KB-003-UI01 hides the ownership transfer entry', async () => {
     const { context, page } = await newPage(ownerCookie);
     const created = await createSpace(`所有权入口 ${suffix}`);
     const id = created.payload.data?.id ?? '';
-    const targetMemberId = `mem_b01_transfer_target_${suffix}`;
     try {
-      const collaborator = await api(`/v1/knowledge/spaces/${id}/collaborators`, 'POST', {
-        memberId: targetMemberId,
-        role: 'manage',
-      });
-      expect(collaborator.status).toBe(201);
       await page.goto(`${ownerApp.baseUrl}/dataset/list`, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: `所有权入口 ${suffix} 的更多操作` }).click();
       await page.getByRole('menuitem', { name: '权限' }).click();
       await capture('L1-B01-KB-003-UI01-ownership', page, async () => {
-        await page.getByRole('button', { name: '转移所有权' }).click();
-        await page.getByLabel('新所有者').selectOption(targetMemberId);
-        const transferResponse = page.waitForResponse(
-          (response) =>
-            response.request().method() === 'POST' &&
-            new URL(response.url()).pathname === `/v1/knowledge/spaces/${id}/ownership-transfer`,
-        );
-        await page.getByRole('button', { name: '确认转移所有权' }).click();
-        expect((await transferResponse).status()).toBe(200);
+        const dialog = page.getByRole('dialog', { name: '管理协作者' });
+        await playwrightExpect(dialog).toBeVisible();
+        await playwrightExpect(dialog.getByRole('button', { name: '转移所有权' })).toHaveCount(0);
         await playwrightExpect(
-          page.locator('.kb2-kb-card__footer').getByText(targetMemberId, { exact: true }),
-        ).toBeVisible();
+          dialog.getByText('个人权限优先于部门与群组', { exact: true }),
+        ).toHaveCount(0);
+        await playwrightExpect(dialog.locator('.kb2-collaborator-owner')).toContainText(
+          '知识库所有者',
+        );
       });
     } finally {
       if (id) await deleteSpace(id);

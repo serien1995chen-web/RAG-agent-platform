@@ -4,6 +4,8 @@ import { createKnowledgeError } from '@kb/contracts';
 export interface TenantContext {
   workspaceId: string;
   memberId: string;
+  accountId?: string;
+  accountName?: string;
   requestId: string;
   traceId: string;
   apiKeyId?: string;
@@ -13,6 +15,12 @@ export interface TenantContext {
   userAgentHash?: string;
   scopes: readonly string[];
   isWorkspaceOwner?: boolean;
+  isTeamOwner?: boolean;
+  membershipStatus?: 'active' | 'pending';
+  pendingInvitationId?: string;
+  groupIds?: readonly string[];
+  departmentIds?: readonly string[];
+  orgIds?: readonly string[];
 }
 
 export interface WorkspaceFields {

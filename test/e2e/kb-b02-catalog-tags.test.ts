@@ -204,7 +204,7 @@ describe('L1 B02 desktop directory, Source and tags', () => {
     );
     await playwrightExpect(
       page.getByRole('heading', { level: 1, name: `B02 目录标签知识库 ${suffix}` }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await playwrightExpect(page.getByText(`根文件 ${suffix}`, { exact: true })).toBeVisible();
     await playwrightExpect(page.getByText(`一级目录 ${suffix}`, { exact: true })).toBeVisible();
 
@@ -260,7 +260,9 @@ describe('L1 B02 desktop directory, Source and tags', () => {
       { waitUntil: 'networkidle' },
     );
     await page.waitForURL((url) => !url.searchParams.has('parentId'));
-    await playwrightExpect(page.getByRole('heading', { level: 2, name: '全部文件' })).toBeVisible();
+    await playwrightExpect(
+      page.getByRole('heading', { level: 2, name: /^文件（\d+）$/ }),
+    ).toBeVisible();
     await page.screenshot({ path: join(resultDir, 'col-002-ui01.png'), fullPage: true });
     await context.close();
   });
