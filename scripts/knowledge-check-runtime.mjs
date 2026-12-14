@@ -71,6 +71,7 @@ try {
 const allowedApiPages = new Set([
   'console/directory.ts',
   'console/session.ts',
+  join('auth', 'dsh', 'launch.ts'),
   'healthz.ts',
   'readyz.ts',
   join('v1', 'knowledge', '[...path].ts'),

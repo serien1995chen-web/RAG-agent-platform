@@ -11,6 +11,7 @@ import {
   sourceStatusView,
   tagValuesForSource,
 } from '../../src/product/dataset-detail-state';
+import { resolveMemberName, teamAccessDisplayName } from '../../src/product/dataset-access';
 import type { Directory, Job, Source, Tag } from '../../src/product/types';
 
 function directory(id: string, name: string, parentDirectoryId: string | null): Directory {
@@ -85,6 +86,28 @@ describe('FastGPT product detail module', () => {
     expect(normalizeDetailTab(undefined)).toBe('collectionCard');
     expect(normalizeDetailTab('test')).toBe('test');
     expect(normalizeDetailTab('import')).toBe('import');
+    expect(normalizeDetailTab('collaborators')).toBe('collectionCard');
+  });
+
+  it('resolves visible member names and sanitizes legacy team labels', () => {
+    const members = [
+      {
+        memberId: 'mem_owner',
+        accountId: 'account-owner',
+        name: '*Serein',
+        status: 'active' as const,
+        role: 'owner' as const,
+        departmentIds: [],
+        groupIds: [],
+        joinedAt: '2026-12-13T00:00:00.000Z',
+        updatedAt: '2026-12-13T00:00:00.000Z',
+        version: 1,
+      },
+    ];
+    expect(resolveMemberName(members, 'mem_owner')).toBe('*Serein');
+    expect(resolveMemberName(members, 'missing')).toBe('未知成员');
+    expect(teamAccessDisplayName('mem_owner团队', 'mem_owner', '*Serein')).toBe('*Serein的团队');
+    expect(teamAccessDisplayName('研发团队', 'mem_owner', '*Serein')).toBe('研发团队');
   });
 
   it('builds directory paths and prevents cyclic move targets', () => {

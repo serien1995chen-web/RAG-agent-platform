@@ -1214,18 +1214,27 @@ export class KnowledgeApplication {
           status: 201,
           data: await this.access.createCollaborator(params.spaceId ?? '', body, context),
         };
+      case 'API-COLLABORATOR-REPLACE':
+        return {
+          status: 200,
+          data: await this.access.replaceCollaborators(params.spaceId ?? '', body, context),
+        };
       case 'API-COLLABORATOR-UPDATE':
         return {
           status: 200,
           data: await this.access.updateCollaborator(
             params.spaceId ?? '',
-            params.memberId ?? '',
+            `${params.subjectType ?? 'member'}:${params.subjectId ?? ''}`,
             body,
             context,
           ),
         };
       case 'API-COLLABORATOR-DELETE':
-        await this.access.deleteCollaborator(params.spaceId ?? '', params.memberId ?? '', context);
+        await this.access.deleteCollaborator(
+          params.spaceId ?? '',
+          `${params.subjectType ?? 'member'}:${params.subjectId ?? ''}`,
+          context,
+        );
         return { status: 204, data: null };
       case 'API-OWNERSHIP-TRANSFER':
         await this.access.transferOwnership('space', params.spaceId ?? '', body, context);

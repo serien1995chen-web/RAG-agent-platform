@@ -143,7 +143,7 @@ afterAll(async () => {
 }, 60_000);
 
 describe('FastGPT creation entry compatibility', () => {
-  it('KB-CI-ENTRY-001/002 preserves the top-level create menu grouping and website entry', async () => {
+  it('KB-CI-ENTRY-001/002 hides unsupported website creation and preserves supported entries', async () => {
     const { context, page } = await pageContext();
     try {
       await openCreateMenu(page);
@@ -158,14 +158,11 @@ describe('FastGPT creation entry compatibility', () => {
         .soft(menuNames.slice(0, 4))
         .toEqual([
           expect.stringContaining('通用知识库'),
-          expect.stringContaining('网站知识库'),
           expect.stringContaining('第三方知识库'),
           expect.stringContaining('文件夹'),
         ]);
 
-      await playwrightExpect
-        .soft(page.getByText('通过爬虫，批量爬取网页数据构建知识库', { exact: true }))
-        .toBeVisible();
+      await playwrightExpect.soft(page.getByText('网站知识库', { exact: true })).toHaveCount(0);
       const thirdParty = page.getByRole('menuitem', { name: /第三方知识库/ }).first();
       await playwrightExpect.soft(thirdParty).toBeVisible();
       await thirdParty.hover();

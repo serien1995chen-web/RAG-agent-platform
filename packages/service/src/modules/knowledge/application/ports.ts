@@ -60,15 +60,20 @@ export interface AclView {
 }
 
 export interface CollaboratorView {
-  memberId: string;
-  role: PermissionLevel;
-  status: 'active' | 'revoked';
-  grantedAt: string;
-  version: number;
+  subjectType: 'member' | 'department' | 'group';
+  subjectId: string;
+  permission: PermissionLevel;
+  name?: string;
+  avatarUrl?: string | null;
+}
+
+export interface CollaboratorSnapshot {
+  items: CollaboratorView[];
+  permissionRevision: number;
 }
 
 export interface AclEntryInput {
-  principalType: 'member' | 'group' | 'workspace';
+  principalType: 'member' | 'group' | 'org' | 'workspace';
   principalId: string;
   permission: PermissionLevel;
 }
@@ -277,6 +282,11 @@ export interface AccessPort {
     spaceId: string,
     context: TenantContext,
   ): Promise<{ items: CollaboratorView[] }>;
+  replaceCollaborators(
+    spaceId: string,
+    input: Record<string, unknown>,
+    context: TenantContext,
+  ): Promise<CollaboratorSnapshot>;
   createCollaborator(
     spaceId: string,
     input: Record<string, unknown>,

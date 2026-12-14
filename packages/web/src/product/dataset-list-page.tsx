@@ -26,6 +26,7 @@ import {
 import type { BatchResult, KnowledgeSpace, ModelBinding, PermissionLevel } from './types';
 import { ProductAppShell, useEmbeddedFrame } from './shell';
 import { CollaboratorManagerDialog } from './collaborator-manager';
+import { listAllTeamMembers } from './team-api';
 import { ModelSelect } from './model-selector';
 import { modelsForRole } from './model-candidates';
 import {
@@ -61,6 +62,7 @@ import {
   type SpaceFilterType,
   type SpaceSort,
 } from './dataset-list-state';
+import { resolveMemberName } from './dataset-access';
 
 type CreatableType = 'general' | 'folder' | 'api' | 'feishu' | 'yuque' | 'dingtalk';
 
@@ -212,6 +214,18 @@ export function DatasetListPage(props: { parentId: string }) {
   const canCreate =
     sessionQuery.data?.isWorkspaceOwner === true ||
     sessionQuery.data?.scopes.includes('knowledge:write') === true;
+  const teamMembersQuery = useQuery({
+    queryKey: ['kb-product', 'team-members', sessionQuery.data?.workspaceId],
+    queryFn: () => listAllTeamMembers(sessionQuery.data!.workspaceId),
+    enabled: Boolean(sessionQuery.data?.workspaceId),
+  });
+  const memberNames = useMemo(
+    () =>
+      new Map(
+        (teamMembersQuery.data ?? []).map((member) => [member.memberId, member.name] as const),
+      ),
+    [teamMembersQuery.data],
+  );
   const allSpaces = spacesQuery.data ?? [];
   const currentFolder = allSpaces.find((space) => space.id === parentId);
   const currentPath = breadcrumbSpacePath(allSpaces, currentFolder);
@@ -223,8 +237,11 @@ export function DatasetListPage(props: { parentId: string }) {
   const folderCount = currentItems.filter((space) => space.kind === 'folder').length;
   const knowledgeCount = currentItems.filter((space) => space.kind === 'space').length;
   const ownerOptions = useMemo(
-    () => [...new Set(currentItems.map((space) => space.ownershipMemberId))].sort(),
-    [currentItems],
+    () =>
+      [...new Set(currentItems.map((space) => space.ownershipMemberId))]
+        .map((memberId) => ({ memberId, name: memberNames.get(memberId) ?? '未知成员' }))
+        .sort((left, right) => left.name.localeCompare(right.name, 'zh-CN')),
+    [currentItems, memberNames],
   );
   const filteredItems = useMemo(
     () =>
@@ -734,13 +751,6 @@ export function DatasetListPage(props: { parentId: string }) {
                       通用知识库
                     </ProductMenuItem>
                     <ProductMenuItem
-                      icon={<CopyIcon boxSize={3.5} />}
-                      hint="通过爬虫，批量爬取网页数据构建知识库"
-                      disabled
-                    >
-                      网站知识库
-                    </ProductMenuItem>
-                    <ProductMenuItem
                       icon={<ExternalLinkIcon boxSize={3.5} />}
                       hint="API、飞书、语雀、钉钉等外部文档"
                       expanded={thirdPartyMenuOpen}
@@ -836,8 +846,8 @@ export function DatasetListPage(props: { parentId: string }) {
                 >
                   <option value="">全部创建者</option>
                   {ownerOptions.map((owner) => (
-                    <option value={owner} key={owner}>
-                      {owner}
+                    <option value={owner.memberId} key={owner.memberId}>
+                      {owner.name}
                     </option>
                   ))}
                 </ProductSelect>
@@ -1057,7 +1067,17 @@ export function DatasetListPage(props: { parentId: string }) {
                               : '这个知识库还没有介绍。')}
                         </p>
                         <div className="kb2-kb-card__footer">
-                          <span title={space.ownershipMemberId}>{space.ownershipMemberId}</span>
+                          <span
+                            title={resolveMemberName(
+                              teamMembersQuery.data ?? [],
+                              space.ownershipMemberId,
+                            )}
+                          >
+                            {resolveMemberName(
+                              teamMembersQuery.data ?? [],
+                              space.ownershipMemberId,
+                            )}
+                          </span>
                           <span>{formatDate(space.updatedAt)}</span>
                           <StatusTag value={status.label} tone={status.tone} dot />
                         </div>
@@ -1134,7 +1154,17 @@ export function DatasetListPage(props: { parentId: string }) {
                 </div>
                 <div>
                   <dt>创建者</dt>
-                  <dd title={currentFolder.ownershipMemberId}>{currentFolder.ownershipMemberId}</dd>
+                  <dd
+                    title={resolveMemberName(
+                      teamMembersQuery.data ?? [],
+                      currentFolder.ownershipMemberId,
+                    )}
+                  >
+                    {resolveMemberName(
+                      teamMembersQuery.data ?? [],
+                      currentFolder.ownershipMemberId,
+                    )}
+                  </dd>
                 </div>
                 <div>
                   <dt>更新时间</dt>

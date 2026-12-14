@@ -95,6 +95,8 @@ export {
 } from './knowledge/ingestion-contract';
 export type { ImportUrlPreview } from './knowledge/ingestion-contract';
 export { DEFAULT_QA_PROMPT, MAX_QA_PER_CHUNK, QA_FIXED_TEMPLATE } from './knowledge/qa-defaults';
+/** Reserved department id for direct members of the team root. */
+export const TEAM_ROOT_DEPARTMENT_ID = 'root' as const;
 export {
   DOCUMENT_ACCEPT,
   DOCUMENT_FILE_EXTENSIONS,

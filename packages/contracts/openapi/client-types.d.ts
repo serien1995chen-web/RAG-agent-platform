@@ -80,8 +80,10 @@ export type OperationId =
   | 'API-SPACE-DELETE'
   | 'API-SPACE-GET'
   | 'API-SPACE-UPDATE'
+  | 'API-SPACE-AUTH-CHECK'
   | 'API-COLLABORATOR-LIST'
   | 'API-COLLABORATOR-CREATE'
+  | 'API-COLLABORATOR-REPLACE'
   | 'API-COLLABORATOR-DELETE'
   | 'API-COLLABORATOR-UPDATE'
   | 'API-CONNECTOR-CATALOG'
@@ -125,6 +127,28 @@ export type OperationId =
   | 'API-TAG-GET'
   | 'API-TAG-UPDATE'
   | 'API-TAG-VALUES'
+  | 'API-TEAM-LIST'
+  | 'API-TEAM-DEPARTMENT-LIST'
+  | 'API-TEAM-DEPARTMENT-CREATE'
+  | 'API-TEAM-DEPARTMENT-DELETE'
+  | 'API-TEAM-DEPARTMENT-UPDATE'
+  | 'API-TEAM-DEPARTMENT-MEMBERS'
+  | 'API-TEAM-DEPARTMENT-MOVE'
+  | 'API-TEAM-GROUP-LIST'
+  | 'API-TEAM-GROUP-CREATE'
+  | 'API-TEAM-GROUP-DELETE'
+  | 'API-TEAM-GROUP-UPDATE'
+  | 'API-TEAM-GROUP-MEMBERS'
+  | 'API-TEAM-GROUP-TRANSFER'
+  | 'API-TEAM-INVITE'
+  | 'API-TEAM-INVITE-REVOKE'
+  | 'API-TEAM-INVITE-ACCEPT'
+  | 'API-TEAM-INVITE-REJECT'
+  | 'API-TEAM-MEMBERS'
+  | 'API-TEAM-MEMBER-DELETE'
+  | 'API-TEAM-MEMBER-DEPARTMENTS'
+  | 'API-TEAM-TRANSFER'
+  | 'API-TEAM-PRINCIPAL-SEARCH'
   | 'API-UPLOAD-INIT'
   | 'API-UPLOAD-GET'
   | 'API-UPLOAD-ABORT'
@@ -214,8 +238,10 @@ export type RuntimeOperationId =
   | 'API-SPACE-DELETE'
   | 'API-SPACE-GET'
   | 'API-SPACE-UPDATE'
+  | 'API-SPACE-AUTH-CHECK'
   | 'API-COLLABORATOR-LIST'
   | 'API-COLLABORATOR-CREATE'
+  | 'API-COLLABORATOR-REPLACE'
   | 'API-COLLABORATOR-DELETE'
   | 'API-COLLABORATOR-UPDATE'
   | 'API-CONNECTOR-CATALOG'
@@ -259,6 +285,28 @@ export type RuntimeOperationId =
   | 'API-TAG-GET'
   | 'API-TAG-UPDATE'
   | 'API-TAG-VALUES'
+  | 'API-TEAM-LIST'
+  | 'API-TEAM-DEPARTMENT-LIST'
+  | 'API-TEAM-DEPARTMENT-CREATE'
+  | 'API-TEAM-DEPARTMENT-DELETE'
+  | 'API-TEAM-DEPARTMENT-UPDATE'
+  | 'API-TEAM-DEPARTMENT-MEMBERS'
+  | 'API-TEAM-DEPARTMENT-MOVE'
+  | 'API-TEAM-GROUP-LIST'
+  | 'API-TEAM-GROUP-CREATE'
+  | 'API-TEAM-GROUP-DELETE'
+  | 'API-TEAM-GROUP-UPDATE'
+  | 'API-TEAM-GROUP-MEMBERS'
+  | 'API-TEAM-GROUP-TRANSFER'
+  | 'API-TEAM-INVITE'
+  | 'API-TEAM-INVITE-REVOKE'
+  | 'API-TEAM-INVITE-ACCEPT'
+  | 'API-TEAM-INVITE-REJECT'
+  | 'API-TEAM-MEMBERS'
+  | 'API-TEAM-MEMBER-DELETE'
+  | 'API-TEAM-MEMBER-DEPARTMENTS'
+  | 'API-TEAM-TRANSFER'
+  | 'API-TEAM-PRINCIPAL-SEARCH'
   | 'API-UPLOAD-INIT'
   | 'API-UPLOAD-GET'
   | 'API-UPLOAD-ABORT'
@@ -285,6 +333,8 @@ export type SchemaName =
   | 'ArchiveCreate'
   | 'AuditEvent'
   | 'AuditEventList'
+  | 'AuthorizationCheck'
+  | 'AuthorizationCheckRequest'
   | 'BatchResult'
   | 'BinaryStream'
   | 'ChatRetrievalFragment'
@@ -296,6 +346,8 @@ export type SchemaName =
   | 'Collaborator'
   | 'CollaboratorCreate'
   | 'CollaboratorList'
+  | 'CollaboratorReplace'
+  | 'CollaboratorSnapshot'
   | 'CollaboratorUpdate'
   | 'Connector'
   | 'ConnectorCatalog'
@@ -310,6 +362,13 @@ export type SchemaName =
   | 'CustomApiCredentials'
   | 'DeepSearchRequest'
   | 'DeepSearchResponse'
+  | 'Department'
+  | 'DepartmentCreate'
+  | 'DepartmentList'
+  | 'DepartmentMemberIds'
+  | 'DepartmentMembers'
+  | 'DepartmentMove'
+  | 'DepartmentUpdate'
   | 'DingtalkConnectorConfig'
   | 'DingtalkCredentials'
   | 'Directory'
@@ -325,6 +384,12 @@ export type SchemaName =
   | 'FeishuCredentials'
   | 'FileTicket'
   | 'FileTicketRequest'
+  | 'Group'
+  | 'GroupCreate'
+  | 'GroupList'
+  | 'GroupMember'
+  | 'GroupMembers'
+  | 'GroupUpdate'
   | 'HealthStatus'
   | 'ImageSearchRequest'
   | 'ImportApiLibrary'
@@ -335,6 +400,9 @@ export type SchemaName =
   | 'ImportText'
   | 'ImportUrl'
   | 'ImportUrlPreview'
+  | 'InvitationCreate'
+  | 'InvitationResult'
+  | 'InvitationToken'
   | 'Job'
   | 'JobCreate'
   | 'JobList'
@@ -413,6 +481,13 @@ export type SchemaName =
   | 'TagStringFilterCondition'
   | 'TagUpdate'
   | 'TagValuesUpdate'
+  | 'TeamList'
+  | 'TeamMember'
+  | 'TeamMemberList'
+  | 'TeamOwnershipTransfer'
+  | 'TeamPrincipal'
+  | 'TeamPrincipalList'
+  | 'TeamSummary'
   | 'TextinParseConfig'
   | 'TrainingDetail'
   | 'TrainingError'
@@ -448,6 +523,8 @@ export interface SchemaPropertyMap {
   "ArchiveCreate": "sourceIds";
   "AuditEvent": "action" | "actorMemberId" | "apiKeyId" | "apiKeyPrefix" | "eventId" | "expiresAt" | "ipHash" | "knowledgeSpaceId" | "occurredAt" | "outcome" | "requestId" | "resourceId" | "resourceType" | "safeDiff" | "traceId" | "userAgentHash" | "workspaceId";
   "AuditEventList": "items" | "pageInfo";
+  "AuthorizationCheck": "allowed" | "isOwner" | "isTeamOwner" | "permission" | "permissionRevision" | "source";
+  "AuthorizationCheckRequest": "permission";
   "BatchResult": "code" | "failed" | "items" | "requested" | "succeeded";
   "BinaryStream": never;
   "ChatRetrievalFragment": "citationId" | "knowledgeSpaceId" | "knowledgeSpaceName" | "score" | "segmentId" | "sourceId" | "sourceName" | "sourceUrl" | "text" | "title";
@@ -456,10 +533,12 @@ export interface SchemaPropertyMap {
   "ChunkingSettings": "autoIndexes" | "chunkSettingMode" | "chunkSize" | "chunkSplitMode" | "chunkSplitter" | "chunkTriggerMinSize" | "chunkTriggerType" | "dataEnhanceCollectionName" | "imageIndex" | "indexPrefixTitle" | "indexSize" | "overlap" | "paragraphChunkAIMode" | "paragraphChunkDeep" | "paragraphChunkMinSize" | "qaPrompt" | "trainingType";
   "Citation": "citationId" | "expiresAt" | "knowledgeSpaceId" | "quoteText" | "score" | "segmentId" | "segmentRange" | "snapshotHash" | "sourceId" | "sourceUrl" | "title" | "version";
   "CleanupCreate": "scope";
-  "Collaborator": "grantedAt" | "memberId" | "role" | "status";
-  "CollaboratorCreate": "memberId" | "role";
+  "Collaborator": "avatarUrl" | "name" | "permission" | "subjectId" | "subjectType";
+  "CollaboratorCreate": "expectedPermissionRevision" | "permission" | "subjectId" | "subjectType";
   "CollaboratorList": "items";
-  "CollaboratorUpdate": "role" | "version";
+  "CollaboratorReplace": "collaborators" | "expectedPermissionRevision";
+  "CollaboratorSnapshot": "items" | "permissionRevision";
+  "CollaboratorUpdate": "expectedPermissionRevision" | "permission";
   "Connector": "config" | "credentialMetadata" | "cursorVersion" | "id" | "knowledgeSpaceId" | "lastAttemptAt" | "lastError" | "lastSuccessAt" | "name" | "nextSyncAt" | "provider" | "status" | "syncEnabled" | "syncIntervalMinutes" | "version" | "workspaceId";
   "ConnectorCatalog": "items" | "nextCursor" | "provider";
   "ConnectorCatalogRequest": "rootId";
@@ -473,6 +552,13 @@ export interface SchemaPropertyMap {
   "CustomApiCredentials": "authMode" | "authorization" | "provider";
   "DeepSearchRequest": never;
   "DeepSearchResponse": never;
+  "Department": "avatarUrl" | "childCount" | "departmentId" | "description" | "memberCount" | "name" | "parentDepartmentId" | "path" | "version";
+  "DepartmentCreate": "avatarUrl" | "description" | "name" | "parentDepartmentId";
+  "DepartmentList": "items";
+  "DepartmentMemberIds": "memberIds";
+  "DepartmentMembers": "departmentIds";
+  "DepartmentMove": "parentDepartmentId" | "version";
+  "DepartmentUpdate": "avatarUrl" | "description" | "name" | "version";
   "DingtalkConnectorConfig": "operatorId" | "provider" | "rootNodeId" | "workspaceId" | "workspaceName";
   "DingtalkCredentials": "appKey" | "appSecret" | "provider" | "userId";
   "Directory": "aclMode" | "depth" | "id" | "knowledgeSpaceId" | "name" | "parentDirectoryId" | "parentPath" | "path" | "version" | "workspaceId";
@@ -488,6 +574,12 @@ export interface SchemaPropertyMap {
   "FeishuCredentials": "appId" | "appSecret" | "provider";
   "FileTicket": "expiresAt" | "ticketId" | "url";
   "FileTicketRequest": "disposition" | "expiresInSeconds";
+  "Group": "avatarUrl" | "groupId" | "members" | "name" | "ownerMemberId" | "version";
+  "GroupCreate": "avatarUrl" | "name";
+  "GroupList": "items";
+  "GroupMember": "avatarUrl" | "memberId" | "name" | "role";
+  "GroupMembers": "members" | "version";
+  "GroupUpdate": "avatarUrl" | "name" | "version";
   "HealthStatus": "checks" | "status" | "timestamp";
   "ImageSearchRequest": never;
   "ImportApiLibrary": "config" | "credentials" | "directoryId" | "fileIds";
@@ -498,6 +590,9 @@ export interface SchemaPropertyMap {
   "ImportText": "chunking" | "directoryId" | "dryRun" | "knowledgeSpaceId" | "name" | "text";
   "ImportUrl": "chunking" | "directoryId" | "dryRun" | "selector" | "url";
   "ImportUrlPreview": "chunks" | "contentHash" | "safeUrl" | "selector" | "title" | "totalChunks" | "truncated";
+  "InvitationCreate": "accountId" | "name";
+  "InvitationResult": "accountId" | "expiresAt" | "invitationId" | "name" | "token";
+  "InvitationToken": "token";
   "Job": "attemptEpoch" | "attempts" | "availableAt" | "cancelRequestedAt" | "createdAt" | "error" | "heartbeatAt" | "inputSnapshot" | "jobId" | "kind" | "knowledgeSpaceId" | "leaseExpiresAt" | "leaseOwner" | "maxAttempts" | "pausedAt" | "priority" | "progress" | "resourceId" | "resourceType" | "result" | "status" | "steps" | "updatedAt" | "version" | "workspaceId";
   "JobCreate": "inputSnapshot" | "kind" | "priority" | "resourceId" | "resourceType";
   "JobList": "items" | "pageInfo";
@@ -576,6 +671,13 @@ export interface SchemaPropertyMap {
   "TagStringFilterCondition": "operator" | "tagId" | "tagType" | "value";
   "TagUpdate": "label" | "options" | "renames" | "required" | "status" | "version";
   "TagValuesUpdate": "options" | "version";
+  "TeamList": "invitations" | "items";
+  "TeamMember": "accountId" | "avatarUrl" | "contact" | "departmentIds" | "expiresAt" | "groupIds" | "joinedAt" | "memberId" | "name" | "role" | "status" | "updatedAt" | "version";
+  "TeamMemberList": "items" | "pageInfo";
+  "TeamOwnershipTransfer": "targetMemberId" | "version";
+  "TeamPrincipal": "avatarUrl" | "name" | "subjectId" | "subjectType";
+  "TeamPrincipalList": "items";
+  "TeamSummary": "memberId" | "name" | "ownerMemberId" | "status" | "teamId" | "updatedAt" | "version";
   "TextinParseConfig": "credentialProfileId" | "fallbackProvider" | "imageHandling" | "parseMode" | "provider" | "removeWatermark" | "timeoutMs";
   "TrainingDetail": "sourceId" | "stages" | "totalErrors" | "trainedCount" | "trainingType";
   "TrainingError": "chunkIndex" | "dataId" | "deletable" | "editable" | "error" | "id" | "sourceId" | "stage" | "status" | "version";
@@ -612,6 +714,8 @@ export interface RequiredSchemaPropertyMap {
   "ArchiveCreate": "sourceIds";
   "AuditEvent": "action" | "actorMemberId" | "eventId" | "expiresAt" | "ipHash" | "occurredAt" | "outcome" | "requestId" | "resourceId" | "resourceType" | "safeDiff" | "traceId" | "userAgentHash" | "workspaceId";
   "AuditEventList": "items" | "pageInfo";
+  "AuthorizationCheck": "allowed" | "permission" | "permissionRevision" | "source";
+  "AuthorizationCheckRequest": "permission";
   "BatchResult": "failed" | "items" | "requested" | "succeeded";
   "BinaryStream": never;
   "ChatRetrievalFragment": "citationId" | "knowledgeSpaceId" | "knowledgeSpaceName" | "score" | "segmentId" | "sourceId" | "sourceName" | "sourceUrl" | "text" | "title";
@@ -620,10 +724,12 @@ export interface RequiredSchemaPropertyMap {
   "ChunkingSettings": "chunkSettingMode" | "trainingType";
   "Citation": "citationId" | "expiresAt" | "knowledgeSpaceId" | "quoteText" | "score" | "segmentId" | "segmentRange" | "snapshotHash" | "sourceId" | "sourceUrl" | "title" | "version";
   "CleanupCreate": "scope";
-  "Collaborator": "grantedAt" | "memberId" | "role" | "status";
-  "CollaboratorCreate": "memberId" | "role";
+  "Collaborator": "permission" | "subjectId" | "subjectType";
+  "CollaboratorCreate": "permission" | "subjectId" | "subjectType";
   "CollaboratorList": "items";
-  "CollaboratorUpdate": "role" | "version";
+  "CollaboratorReplace": "collaborators" | "expectedPermissionRevision";
+  "CollaboratorSnapshot": "items" | "permissionRevision";
+  "CollaboratorUpdate": "expectedPermissionRevision" | "permission";
   "Connector": "config" | "credentialMetadata" | "cursorVersion" | "id" | "knowledgeSpaceId" | "name" | "provider" | "status" | "syncEnabled" | "syncIntervalMinutes" | "version" | "workspaceId";
   "ConnectorCatalog": "items" | "provider";
   "ConnectorCatalogRequest": never;
@@ -637,6 +743,13 @@ export interface RequiredSchemaPropertyMap {
   "CustomApiCredentials": "authMode" | "provider";
   "DeepSearchRequest": never;
   "DeepSearchResponse": never;
+  "Department": "departmentId" | "name" | "path" | "version";
+  "DepartmentCreate": "name";
+  "DepartmentList": "items";
+  "DepartmentMemberIds": "memberIds";
+  "DepartmentMembers": "departmentIds";
+  "DepartmentMove": "version";
+  "DepartmentUpdate": "name" | "version";
   "DingtalkConnectorConfig": "provider";
   "DingtalkCredentials": "appKey" | "appSecret" | "provider" | "userId";
   "Directory": "aclMode" | "depth" | "id" | "knowledgeSpaceId" | "name" | "parentDirectoryId" | "path" | "version" | "workspaceId";
@@ -652,6 +765,12 @@ export interface RequiredSchemaPropertyMap {
   "FeishuCredentials": "appId" | "appSecret" | "provider";
   "FileTicket": "expiresAt" | "ticketId" | "url";
   "FileTicketRequest": "disposition";
+  "Group": "groupId" | "members" | "name" | "ownerMemberId" | "version";
+  "GroupCreate": "name";
+  "GroupList": "items";
+  "GroupMember": "memberId" | "role";
+  "GroupMembers": "members" | "version";
+  "GroupUpdate": "version";
   "HealthStatus": "checks" | "status" | "timestamp";
   "ImageSearchRequest": never;
   "ImportApiLibrary": "config" | "credentials" | "fileIds";
@@ -662,6 +781,9 @@ export interface RequiredSchemaPropertyMap {
   "ImportText": "chunking" | "knowledgeSpaceId" | "name" | "text";
   "ImportUrl": "chunking" | "selector" | "url";
   "ImportUrlPreview": "chunks" | "contentHash" | "safeUrl" | "selector" | "title" | "totalChunks" | "truncated";
+  "InvitationCreate": "accountId" | "name";
+  "InvitationResult": "accountId" | "expiresAt" | "invitationId" | "name" | "token";
+  "InvitationToken": never;
   "Job": "attempts" | "createdAt" | "jobId" | "kind" | "knowledgeSpaceId" | "maxAttempts" | "priority" | "progress" | "resourceId" | "resourceType" | "status" | "updatedAt" | "version" | "workspaceId";
   "JobCreate": "inputSnapshot" | "kind" | "resourceId" | "resourceType";
   "JobList": "items" | "pageInfo";
@@ -740,6 +862,13 @@ export interface RequiredSchemaPropertyMap {
   "TagStringFilterCondition": "operator" | "tagId" | "tagType";
   "TagUpdate": "version";
   "TagValuesUpdate": "options" | "version";
+  "TeamList": "invitations" | "items";
+  "TeamMember": "accountId" | "joinedAt" | "memberId" | "name" | "role" | "status" | "updatedAt";
+  "TeamMemberList": "items" | "pageInfo";
+  "TeamOwnershipTransfer": "targetMemberId" | "version";
+  "TeamPrincipal": "name" | "subjectId" | "subjectType";
+  "TeamPrincipalList": "items";
+  "TeamSummary": "name" | "ownerMemberId" | "status" | "teamId" | "version";
   "TextinParseConfig": "credentialProfileId" | "fallbackProvider" | "provider";
   "TrainingDetail": "sourceId" | "stages" | "totalErrors" | "trainedCount" | "trainingType";
   "TrainingError": "chunkIndex" | "dataId" | "deletable" | "editable" | "error" | "id" | "sourceId" | "stage" | "status" | "version";
@@ -842,10 +971,12 @@ export interface RuntimeRouteMethodPathMap {
   'API-SPACE-DELETE': 'DELETE /v1/knowledge/spaces/{spaceId}';
   'API-SPACE-GET': 'GET /v1/knowledge/spaces/{spaceId}';
   'API-SPACE-UPDATE': 'PATCH /v1/knowledge/spaces/{spaceId}';
+  'API-SPACE-AUTH-CHECK': 'POST /v1/knowledge/spaces/{spaceId}/auth-check';
   'API-COLLABORATOR-LIST': 'GET /v1/knowledge/spaces/{spaceId}/collaborators';
   'API-COLLABORATOR-CREATE': 'POST /v1/knowledge/spaces/{spaceId}/collaborators';
-  'API-COLLABORATOR-DELETE': 'DELETE /v1/knowledge/spaces/{spaceId}/collaborators/{memberId}';
-  'API-COLLABORATOR-UPDATE': 'PATCH /v1/knowledge/spaces/{spaceId}/collaborators/{memberId}';
+  'API-COLLABORATOR-REPLACE': 'PUT /v1/knowledge/spaces/{spaceId}/collaborators';
+  'API-COLLABORATOR-DELETE': 'DELETE /v1/knowledge/spaces/{spaceId}/collaborators/{subjectType}/{subjectId}';
+  'API-COLLABORATOR-UPDATE': 'PATCH /v1/knowledge/spaces/{spaceId}/collaborators/{subjectType}/{subjectId}';
   'API-CONNECTOR-CATALOG': 'POST /v1/knowledge/spaces/{spaceId}/connectors/{provider}/catalog';
   'API-CONNECTOR-CONNECT': 'POST /v1/knowledge/spaces/{spaceId}/connectors/{provider}/connect';
   'API-CONNECTOR-IMPORT': 'POST /v1/knowledge/spaces/{spaceId}/connectors/{provider}/import';
@@ -887,6 +1018,28 @@ export interface RuntimeRouteMethodPathMap {
   'API-TAG-GET': 'GET /v1/knowledge/tags/{tagId}';
   'API-TAG-UPDATE': 'PATCH /v1/knowledge/tags/{tagId}';
   'API-TAG-VALUES': 'PUT /v1/knowledge/tags/{tagId}/options';
+  'API-TEAM-LIST': 'GET /v1/knowledge/teams';
+  'API-TEAM-DEPARTMENT-LIST': 'GET /v1/knowledge/teams/{teamId}/departments';
+  'API-TEAM-DEPARTMENT-CREATE': 'POST /v1/knowledge/teams/{teamId}/departments';
+  'API-TEAM-DEPARTMENT-DELETE': 'DELETE /v1/knowledge/teams/{teamId}/departments/{departmentId}';
+  'API-TEAM-DEPARTMENT-UPDATE': 'PATCH /v1/knowledge/teams/{teamId}/departments/{departmentId}';
+  'API-TEAM-DEPARTMENT-MEMBERS': 'PUT /v1/knowledge/teams/{teamId}/departments/{departmentId}/members';
+  'API-TEAM-DEPARTMENT-MOVE': 'POST /v1/knowledge/teams/{teamId}/departments/{departmentId}/move';
+  'API-TEAM-GROUP-LIST': 'GET /v1/knowledge/teams/{teamId}/groups';
+  'API-TEAM-GROUP-CREATE': 'POST /v1/knowledge/teams/{teamId}/groups';
+  'API-TEAM-GROUP-DELETE': 'DELETE /v1/knowledge/teams/{teamId}/groups/{groupId}';
+  'API-TEAM-GROUP-UPDATE': 'PATCH /v1/knowledge/teams/{teamId}/groups/{groupId}';
+  'API-TEAM-GROUP-MEMBERS': 'PUT /v1/knowledge/teams/{teamId}/groups/{groupId}/members';
+  'API-TEAM-GROUP-TRANSFER': 'POST /v1/knowledge/teams/{teamId}/groups/{groupId}/ownership-transfer';
+  'API-TEAM-INVITE': 'POST /v1/knowledge/teams/{teamId}/invitations';
+  'API-TEAM-INVITE-REVOKE': 'DELETE /v1/knowledge/teams/{teamId}/invitations/{invitationId}';
+  'API-TEAM-INVITE-ACCEPT': 'POST /v1/knowledge/teams/{teamId}/invitations/{invitationId}/accept';
+  'API-TEAM-INVITE-REJECT': 'POST /v1/knowledge/teams/{teamId}/invitations/{invitationId}/reject';
+  'API-TEAM-MEMBERS': 'GET /v1/knowledge/teams/{teamId}/members';
+  'API-TEAM-MEMBER-DELETE': 'DELETE /v1/knowledge/teams/{teamId}/members/{memberId}';
+  'API-TEAM-MEMBER-DEPARTMENTS': 'PUT /v1/knowledge/teams/{teamId}/members/{memberId}/departments';
+  'API-TEAM-TRANSFER': 'POST /v1/knowledge/teams/{teamId}/ownership-transfer';
+  'API-TEAM-PRINCIPAL-SEARCH': 'GET /v1/knowledge/teams/{teamId}/principals';
   'API-UPLOAD-INIT': 'POST /v1/knowledge/uploads';
   'API-UPLOAD-GET': 'GET /v1/knowledge/uploads/{uploadId}';
   'API-UPLOAD-ABORT': 'POST /v1/knowledge/uploads/{uploadId}/abort';

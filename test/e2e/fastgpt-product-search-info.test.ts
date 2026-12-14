@@ -197,6 +197,28 @@ beforeAll(async () => {
     logLevel: 'error',
   });
   models = registerKnowledgeModels(connections.mongo);
+  const now = new Date();
+  await models.KnowledgeTeamMember.updateOne(
+    { workspaceId, memberId: collaboratorId },
+    {
+      $setOnInsert: {
+        workspaceId,
+        version: 1,
+        deletedAt: null,
+        createdAt: now,
+        updatedAt: now,
+        createdByMemberId: memberId,
+        updatedByMemberId: memberId,
+        memberId: collaboratorId,
+        accountId: collaboratorId,
+        name: 'Search collaborator',
+        avatarUrl: null,
+        status: 'active',
+        joinedAt: now,
+      },
+    },
+    { upsert: true, timestamps: false },
+  );
   await models.KnowledgeSource.updateOne(
     { workspaceId, _id: sourceId },
     { $set: { processingStatus: 'ready' } },
@@ -332,7 +354,7 @@ describe('FastGPT product module 4 Search and Info', () => {
     );
     await playwrightExpect(
       page.getByRole('heading', { level: 1, name: new RegExp(`模块四知识库 ${suffix}`) }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     const llmSelect = page.locator('button:visible[aria-label^="文本理解模型"]').last();
     const selectedLlm = await llmSelect.getAttribute('aria-label');
     expect(selectedLlm).toBeTruthy();
@@ -351,15 +373,14 @@ describe('FastGPT product module 4 Search and Info', () => {
     await page.getByRole('button', { name: '管理协作者' }).click();
     const permissionModal = page.locator('.kb2-modal');
     await permissionModal.getByRole('button', { name: '成员' }).click();
-    await permissionModal.getByRole('button', { name: collaboratorId }).click();
-    await permissionModal.getByLabel(`${collaboratorId} 的角色`).selectOption('read');
+    await permissionModal.getByRole('button', { name: 'Search collaborator' }).click();
     const collaboratorResponse = page.waitForResponse(
       (response) =>
-        response.request().method() === 'POST' &&
+        response.request().method() === 'PUT' &&
         response.url().endsWith(`/spaces/${datasetId}/collaborators`),
     );
     await permissionModal.getByRole('button', { name: '确认', exact: true }).click();
-    expect((await collaboratorResponse).status()).toBe(201);
+    expect((await collaboratorResponse).status()).toBe(200);
     await playwrightExpect(permissionModal).toHaveCount(0);
     await playwrightExpect(page.locator('.kb2-modal')).toHaveCount(0);
 

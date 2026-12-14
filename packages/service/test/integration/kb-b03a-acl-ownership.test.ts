@@ -769,9 +769,22 @@ describe('B03A roles, inheritance and collaborator support', () => {
     });
     const collaborator = await access.createCollaborator(
       space.id,
-      { memberId: viewerContext.memberId, role: 'read' },
+      {
+        subjectType: 'member',
+        subjectId: viewerContext.memberId,
+        permission: 'read',
+      },
       ownerContext,
     );
+    await expect(access.listCollaborators(space.id, ownerContext)).resolves.toMatchObject({
+      items: [
+        expect.objectContaining({
+          subjectId: viewerContext.memberId,
+          permission: 'read',
+        }),
+      ],
+      permissionRevision: expect.any(Number),
+    });
     await expect(access.listCollaborators(space.id, viewerContext)).rejects.toMatchObject({
       problem: { error: { code: 'KNOWLEDGE_FORBIDDEN' } },
     });
@@ -782,31 +795,38 @@ describe('B03A roles, inheritance and collaborator support', () => {
         context: viewerContext,
       }),
     ).rejects.toMatchObject({ problem: { error: { code: 'KNOWLEDGE_NOT_FOUND' } } });
-    expect(collaborator.version).toBe(1);
+    expect(collaborator.permission).toBe('read');
   });
 
   it('L1-B03-AUTH-002-S01 atomically updates collaborator role, ACL, revision and audit', async () => {
     const space = await createSpace(`Collaborator update ${suffix}`);
     const collaborator = await access.createCollaborator(
       space.id,
-      { memberId: editorContext.memberId, role: 'read' },
+      {
+        subjectType: 'member',
+        subjectId: editorContext.memberId,
+        permission: 'read',
+      },
       ownerContext,
     );
-    const before = await run('API-ACL-GET', {
-      params: { resourceType: 'space', resourceId: space.id },
-    });
+    expect(collaborator.permission).toBe('read');
+    const before = await access.getAcl('space', space.id, ownerContext);
     const updated = await access.updateCollaborator(
       space.id,
       editorContext.memberId,
-      { role: 'write', version: collaborator.version },
+      {
+        permission: 'write',
+        expectedPermissionRevision: before.permissionRevision,
+      },
       ownerContext,
     );
-    const after = await run('API-ACL-GET', {
-      params: { resourceType: 'space', resourceId: space.id },
+    const after = await access.getAcl('space', space.id, ownerContext);
+    expect(updated).toMatchObject({
+      subjectId: editorContext.memberId,
+      permission: 'write',
     });
-    expect(updated).toMatchObject({ memberId: editorContext.memberId, role: 'write', version: 2 });
-    expect(after.data.permissionRevision).toBe(before.data.permissionRevision + 1);
-    expect(after.data.snapshotVersion).toBeGreaterThan(before.data.snapshotVersion);
+    expect(after.permissionRevision).toBe(before.permissionRevision + 1);
+    expect(after.snapshotVersion).toBeGreaterThan(before.snapshotVersion);
     expect(
       await run('API-SOURCE-CREATE', {
         params: { spaceId: space.id },
@@ -820,34 +840,188 @@ describe('B03A roles, inheritance and collaborator support', () => {
     const space = await createSpace(`Duplicate collaborator ${suffix}`);
     const first = await access.createCollaborator(
       space.id,
-      { memberId: viewerContext.memberId, role: 'read' },
+      {
+        subjectType: 'member',
+        subjectId: viewerContext.memberId,
+        permission: 'read',
+      },
       ownerContext,
     );
     await expect(
       access.createCollaborator(
         space.id,
-        { memberId: viewerContext.memberId, role: 'write' },
+        {
+          subjectType: 'member',
+          subjectId: viewerContext.memberId,
+          permission: 'write',
+        },
         ownerContext,
       ),
     ).rejects.toMatchObject({ problem: { error: { code: 'KNOWLEDGE_CONFLICT' } } });
-    expect(first.version).toBe(1);
+    expect(first.permission).toBe('read');
+  });
+
+  it('accepts the public permission field and atomically replaces collaborators', async () => {
+    const space = await createSpace(`Atomic collaborator replace ${suffix}`);
+    const created = await access.createCollaborator(
+      space.id,
+      {
+        subjectType: 'member',
+        subjectId: viewerContext.memberId,
+        permission: 'read',
+      },
+      ownerContext,
+    );
+    expect(created).toMatchObject({
+      subjectType: 'member',
+      subjectId: viewerContext.memberId,
+      permission: 'read',
+    });
+
+    const before = await run('API-ACL-GET', {
+      params: { resourceType: 'space', resourceId: space.id },
+    });
+    const replaced = await access.replaceCollaborators(
+      space.id,
+      {
+        expectedPermissionRevision: before.data.permissionRevision,
+        collaborators: [
+          {
+            subjectType: 'member',
+            subjectId: editorContext.memberId,
+            permission: 'write',
+          },
+        ],
+      },
+      ownerContext,
+    );
+    expect(replaced.items).toEqual([
+      expect.objectContaining({
+        subjectType: 'member',
+        subjectId: editorContext.memberId,
+        permission: 'write',
+      }),
+    ]);
+    expect(replaced.permissionRevision).toBe(before.data.permissionRevision + 1);
+
+    const after = await run('API-ACL-GET', {
+      params: { resourceType: 'space', resourceId: space.id },
+    });
+    expect(after.data.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          principalType: 'member',
+          principalId: space.ownershipMemberId,
+          permission: 'owner',
+        }),
+        expect.objectContaining({
+          principalType: 'member',
+          principalId: editorContext.memberId,
+          permission: 'write',
+        }),
+      ]),
+    );
+    expect(
+      after.data.entries.some(
+        (entry: { principalId?: string }) => entry.principalId === viewerContext.memberId,
+      ),
+    ).toBe(false);
+
+    await expect(
+      access.replaceCollaborators(
+        space.id,
+        {
+          expectedPermissionRevision: before.data.permissionRevision,
+          collaborators: [],
+        },
+        ownerContext,
+      ),
+    ).rejects.toMatchObject({ problem: { error: { code: 'KNOWLEDGE_CONFLICT' } } });
+  });
+
+  it('reports the final permission source from auth-check', async () => {
+    const space = await createSpace(`Permission source ${suffix}`, {
+      accessMode: 'restricted',
+    });
+    await access.createCollaborator(
+      space.id,
+      {
+        subjectType: 'member',
+        subjectId: viewerContext.memberId,
+        permission: 'read',
+      },
+      ownerContext,
+    );
+    await expect(access.permissionDecision(space.id, 'read', viewerContext)).resolves.toMatchObject(
+      {
+        allowed: true,
+        permission: 'read',
+        source: { kind: 'member', principalId: viewerContext.memberId },
+      },
+    );
+  });
+
+  it('reports owner, workspace-owner and team-owner sources distinctly', async () => {
+    const space = await createSpace(`Privileged permission sources ${suffix}`, {
+      accessMode: 'restricted',
+    });
+    await expect(
+      access.permissionDecision(space.id, 'manage', ownerContext),
+    ).resolves.toMatchObject({
+      allowed: true,
+      permission: 'owner',
+      isOwner: true,
+      source: { kind: 'resource-owner' },
+    });
+    await expect(
+      access.permissionDecision(
+        space.id,
+        'manage',
+        actor(`mem_workspace_owner_${suffix}`, { isWorkspaceOwner: true }),
+      ),
+    ).resolves.toMatchObject({
+      allowed: true,
+      source: { kind: 'workspace-owner' },
+    });
+    await expect(
+      access.permissionDecision(
+        space.id,
+        'manage',
+        actor(`mem_team_owner_${suffix}`, { isTeamOwner: true }),
+      ),
+    ).resolves.toMatchObject({
+      allowed: true,
+      isTeamOwner: true,
+      source: { kind: 'team-owner' },
+    });
   });
 
   it('L1-B03-AUTH-002-N02 allows a revoked collaborator to be added again without duplicate ACL', async () => {
     const space = await createSpace(`Revoked collaborator ${suffix}`);
     await access.createCollaborator(
       space.id,
-      { memberId: viewerContext.memberId, role: 'read' },
+      {
+        subjectType: 'member',
+        subjectId: viewerContext.memberId,
+        permission: 'read',
+      },
       ownerContext,
     );
     await access.deleteCollaborator(space.id, viewerContext.memberId, ownerContext);
     await expect(
       access.createCollaborator(
         space.id,
-        { memberId: viewerContext.memberId, role: 'read' },
+        {
+          subjectType: 'member',
+          subjectId: viewerContext.memberId,
+          permission: 'read',
+        },
         ownerContext,
       ),
-    ).resolves.toMatchObject({ memberId: viewerContext.memberId, status: 'active' });
+    ).resolves.toMatchObject({
+      subjectId: viewerContext.memberId,
+      permission: 'read',
+    });
     const models = registerKnowledgeModels(connection);
     expect(
       await models.KnowledgeResourcePermission.countDocuments({
@@ -878,14 +1052,18 @@ describe('B03A roles, inheritance and collaborator support', () => {
     await expect(
       access.createCollaborator(
         space.id,
-        { memberId: unknownMemberId, role: 'read' },
+        {
+          subjectType: 'member',
+          subjectId: unknownMemberId,
+          permission: 'read',
+        },
         ownerContext,
       ),
     ).rejects.toMatchObject({
       problem: {
         error: {
           code: 'KNOWLEDGE_VALIDATION_FAILED',
-          details: { field: 'memberId', reason: 'member_not_eligible' },
+          details: { field: 'subjectId', reason: 'principal_not_eligible' },
         },
       },
     });
@@ -899,6 +1077,163 @@ describe('B03A roles, inheritance and collaborator support', () => {
         knowledgeSpaceId: space.id,
       }),
     }).toEqual(before);
+  });
+
+  it('enforces owner-only manage assignment and protects the current manager', async () => {
+    const space = await createSpace(`Manager ceiling ${suffix}`, {
+      accessMode: 'restricted',
+    });
+    await access.createCollaborator(
+      space.id,
+      {
+        subjectType: 'member',
+        subjectId: managerContext.memberId,
+        permission: 'manage',
+      },
+      ownerContext,
+    );
+    let current = await access.getAcl('space', space.id, ownerContext);
+    await expect(
+      access.createCollaborator(
+        space.id,
+        {
+          subjectType: 'member',
+          subjectId: editorContext.memberId,
+          permission: 'manage',
+        },
+        managerContext,
+      ),
+    ).rejects.toMatchObject({
+      problem: {
+        error: {
+          code: 'KNOWLEDGE_VALIDATION_FAILED',
+          details: { reason: 'owner_required_to_assign_manage' },
+        },
+      },
+    });
+
+    await access.createCollaborator(
+      space.id,
+      {
+        subjectType: 'member',
+        subjectId: editorContext.memberId,
+        permission: 'write',
+      },
+      ownerContext,
+    );
+    current = await access.getAcl('space', space.id, ownerContext);
+    await expect(
+      access.replaceCollaborators(
+        space.id,
+        {
+          expectedPermissionRevision: current.permissionRevision,
+          collaborators: [
+            {
+              subjectType: 'member',
+              subjectId: editorContext.memberId,
+              permission: 'write',
+            },
+          ],
+        },
+        managerContext,
+      ),
+    ).rejects.toMatchObject({
+      problem: {
+        error: {
+          code: 'KNOWLEDGE_VALIDATION_FAILED',
+          details: { reason: 'manager_is_immutable' },
+        },
+      },
+    });
+  });
+
+  it('allows only one concurrent bulk replacement for the same revision', async () => {
+    const space = await createSpace(`Concurrent replace ${suffix}`);
+    const before = await access.getAcl('space', space.id, ownerContext);
+    const results = await Promise.allSettled([
+      access.replaceCollaborators(
+        space.id,
+        {
+          expectedPermissionRevision: before.permissionRevision,
+          collaborators: [
+            {
+              subjectType: 'member',
+              subjectId: editorContext.memberId,
+              permission: 'write',
+            },
+          ],
+        },
+        ownerContext,
+      ),
+      access.replaceCollaborators(
+        space.id,
+        {
+          expectedPermissionRevision: before.permissionRevision,
+          collaborators: [
+            {
+              subjectType: 'member',
+              subjectId: viewerContext.memberId,
+              permission: 'read',
+            },
+          ],
+        },
+        ownerContext,
+      ),
+    ]);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
+    const after = await access.getAcl('space', space.id, ownerContext);
+    expect(after.permissionRevision).toBe(before.permissionRevision + 1);
+    const models = registerKnowledgeModels(connection);
+    expect(
+      await models.KnowledgeAuditEvent.countDocuments({
+        workspaceId,
+        resourceType: 'space',
+        resourceId: space.id,
+        action: 'collaborator.replace',
+      }),
+    ).toBe(1);
+  });
+
+  it('rolls back bulk collaborator rows and revision when audit persistence fails', async () => {
+    const space = await createSpace(`Bulk rollback ${suffix}`);
+    await access.createCollaborator(
+      space.id,
+      {
+        subjectType: 'member',
+        subjectId: viewerContext.memberId,
+        permission: 'read',
+      },
+      ownerContext,
+    );
+    const beforeAcl = await access.getAcl('space', space.id, ownerContext);
+    const models = registerKnowledgeModels(connection);
+    const spy = vi
+      .spyOn(models.KnowledgeAuditEvent, 'create')
+      .mockRejectedValueOnce(new Error('injected bulk audit failure'));
+    try {
+      await expect(
+        access.replaceCollaborators(
+          space.id,
+          {
+            expectedPermissionRevision: beforeAcl.permissionRevision,
+            collaborators: [
+              {
+                subjectType: 'member',
+                subjectId: editorContext.memberId,
+                permission: 'write',
+              },
+            ],
+          },
+          ownerContext,
+        ),
+      ).rejects.toThrow('injected bulk audit failure');
+    } finally {
+      spy.mockRestore();
+    }
+    const afterAcl = await access.getAcl('space', space.id, ownerContext);
+    expect(afterAcl.permissionRevision).toBe(beforeAcl.permissionRevision);
+    expect(afterAcl.entries).toEqual(beforeAcl.entries);
   });
 });
 

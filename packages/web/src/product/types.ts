@@ -336,11 +336,86 @@ export interface ModelBinding {
 }
 
 export interface Collaborator {
+  subjectType: 'member' | 'department' | 'group';
+  subjectId: string;
+  name: string;
+  avatarUrl?: string | null;
+  permission: 'read' | 'write' | 'manage';
+}
+
+export interface TeamSummary {
+  teamId: string;
+  name: string;
+  ownerMemberId: string;
   memberId: string;
-  role: 'read' | 'write' | 'manage' | 'owner';
-  status: 'active' | 'revoked';
-  grantedAt: string;
+  status: 'active' | 'archived';
   version: number;
+  updatedAt: string;
+}
+
+export interface PendingInvitation {
+  invitationId: string;
+  teamId: string;
+  teamName: string;
+  invitedName: string;
+  expiresAt: string;
+}
+
+export interface TeamListResult {
+  items: TeamSummary[];
+  invitations: PendingInvitation[];
+}
+
+export interface TeamMember {
+  memberId: string;
+  accountId: string;
+  contact?: string;
+  name: string;
+  avatarUrl?: string | null;
+  status: 'active' | 'pending' | 'leave';
+  role: 'owner' | 'member';
+  departmentIds: string[];
+  groupIds: string[];
+  joinedAt: string;
+  updatedAt: string;
+  expiresAt?: string;
+  version: number;
+}
+
+export interface TeamDepartment {
+  departmentId: string;
+  parentDepartmentId: string | null;
+  path: string[];
+  name: string;
+  description: string;
+  avatarUrl?: string | null;
+  memberCount: number;
+  childCount: number;
+  version: number;
+}
+
+export interface TeamGroupMember {
+  memberId: string;
+  name: string;
+  avatarUrl?: string | null;
+  role: 'owner' | 'admin' | 'member';
+}
+
+export interface TeamGroup {
+  groupId: string;
+  name: string;
+  avatarUrl?: string | null;
+  ownerMemberId: string;
+  members: TeamGroupMember[];
+  version: number;
+  updatedAt: string;
+}
+
+export interface TeamPrincipal {
+  subjectType: 'member' | 'department' | 'group';
+  subjectId: string;
+  name: string;
+  avatarUrl?: string | null;
 }
 
 export interface Acl {
@@ -355,6 +430,33 @@ export interface Acl {
     principalId: string;
     permission: 'read' | 'write' | 'manage' | 'owner';
   }>;
+}
+
+export interface PermissionSource {
+  kind:
+    | 'resource-owner'
+    | 'workspace-owner'
+    | 'team-owner'
+    | 'api-key'
+    | 'member'
+    | 'department'
+    | 'group'
+    | 'workspace';
+  principalId?: string;
+}
+
+export interface AuthorizationCheck {
+  allowed: true;
+  permission: PermissionLevel;
+  isOwner: boolean;
+  isTeamOwner: boolean;
+  permissionRevision: number;
+  source: PermissionSource;
+}
+
+export interface CollaboratorSnapshot {
+  items: Collaborator[];
+  permissionRevision: number;
 }
 
 export interface BatchResult {

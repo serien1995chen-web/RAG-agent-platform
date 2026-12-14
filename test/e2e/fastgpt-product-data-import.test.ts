@@ -314,7 +314,7 @@ describe('FastGPT product module 3 Data and Import', () => {
 
     await page.getByRole('button', { name: '返回 Collection' }).first().click();
     await page.getByRole('tab', { name: '数据集' }).click();
-    await page.getByRole('button', { name: '新建 / 导入' }).click();
+    await page.getByRole('button', { name: '新建/导入' }).click();
     await page.getByRole('menuitem', { name: /文本数据集/ }).click();
     await page.getByRole('button', { name: '确认', exact: true }).click();
     await page.locator('input[type="file"]').setInputFiles({

@@ -333,6 +333,7 @@ export { knowledgeThemeTokens } from './theme';
 
 export { CapabilityUnavailableError, productApi, productErrorView } from './product/api';
 export { DatasetListPage } from './product/dataset-list-page';
+export { TeamManagementPage } from './product/team-management-page';
 export { ModelSettingsPage } from './product/model-settings-page';
 export { DatasetDetailPage } from './product/dataset-detail-page';
 export type { DatasetDetailQuery } from './product/dataset-detail-page';
@@ -365,8 +366,10 @@ export {
 } from './product/ui';
 export type {
   Acl,
+  AuthorizationCheck,
   BatchResult,
   Collaborator,
+  CollaboratorSnapshot,
   Connector,
   Directory,
   FileTicket,

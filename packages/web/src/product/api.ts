@@ -11,10 +11,12 @@ import {
 import type { KnowledgeProblem } from '@kb/contracts';
 import type {
   Acl,
+  AuthorizationCheck,
   BatchResult,
   CatalogItem,
   ProviderCatalogItem,
   Collaborator,
+  CollaboratorSnapshot,
   Connector,
   DeepSearchResponse,
   Directory,
@@ -823,7 +825,12 @@ export function listCollaborators(spaceId: string) {
 
 export function addCollaborator(
   spaceId: string,
-  input: { memberId: string; role: Collaborator['role'] },
+  input: {
+    subjectType: Collaborator['subjectType'];
+    subjectId: string;
+    permission: Collaborator['permission'];
+    expectedPermissionRevision: number;
+  },
 ) {
   return knowledgeRequest<Collaborator>(
     `/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/collaborators`,
@@ -838,24 +845,54 @@ export function addCollaborator(
 export function updateCollaborator(
   spaceId: string,
   collaborator: Collaborator,
-  role: Collaborator['role'],
+  permission: Collaborator['permission'],
+  expectedPermissionRevision: number,
 ) {
   return knowledgeRequest<Collaborator>(
-    `/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/collaborators/${encodeURIComponent(collaborator.memberId)}`,
+    `/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/collaborators/${encodeURIComponent(collaborator.subjectType)}/${encodeURIComponent(collaborator.subjectId)}`,
     {
       method: 'PATCH',
       idempotencyKey: key(),
-      body: { role, version: collaborator.version },
+      body: { permission, expectedPermissionRevision },
     },
   );
 }
 
 export function removeCollaborator(spaceId: string, collaborator: Collaborator) {
   return knowledgeRequest<void>(
-    `/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/collaborators/${encodeURIComponent(collaborator.memberId)}`,
+    `/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/collaborators/${encodeURIComponent(collaborator.subjectType)}/${encodeURIComponent(collaborator.subjectId)}`,
     {
       method: 'DELETE',
       idempotencyKey: key(),
+    },
+  );
+}
+
+export function replaceCollaborators(
+  spaceId: string,
+  collaborators: Array<Pick<Collaborator, 'subjectType' | 'subjectId' | 'permission'>>,
+  expectedPermissionRevision: number,
+) {
+  return knowledgeRequest<CollaboratorSnapshot>(
+    `/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/collaborators`,
+    {
+      method: 'PUT',
+      idempotencyKey: key(),
+      body: { collaborators, expectedPermissionRevision },
+    },
+  );
+}
+
+export function checkSpacePermission(
+  spaceId: string,
+  permission: Collaborator['permission'] = 'read',
+) {
+  return knowledgeRequest<AuthorizationCheck>(
+    `/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/auth-check`,
+    {
+      method: 'POST',
+      idempotencyKey: key(),
+      body: { permission },
     },
   );
 }

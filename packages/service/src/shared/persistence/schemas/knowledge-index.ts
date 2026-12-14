@@ -64,6 +64,22 @@ import {
   KnowledgeTagSchema,
   KnowledgeTagValueSchema,
 } from './knowledge-taxonomy.schemas';
+import {
+  type KnowledgeTeamDepartmentDoc,
+  type KnowledgeTeamDepartmentMemberDoc,
+  type KnowledgeTeamDoc,
+  type KnowledgeTeamGroupDoc,
+  type KnowledgeTeamGroupMemberDoc,
+  type KnowledgeTeamInvitationDoc,
+  type KnowledgeTeamMemberDoc,
+  KnowledgeTeamDepartmentMemberSchema,
+  KnowledgeTeamDepartmentSchema,
+  KnowledgeTeamGroupMemberSchema,
+  KnowledgeTeamGroupSchema,
+  KnowledgeTeamInvitationSchema,
+  KnowledgeTeamMemberSchema,
+  KnowledgeTeamSchema,
+} from './knowledge-team.schemas';
 
 export interface KnowledgeSchemaEntry {
   modelName: string;
@@ -197,6 +213,41 @@ export const KNOWLEDGE_SCHEMA_REGISTRY: readonly KnowledgeSchemaEntry[] = [
     collection: 'knowledge_citations',
     schema: KnowledgeCitationSchema,
   },
+  {
+    modelName: 'KnowledgeTeam',
+    collection: 'knowledge_teams',
+    schema: KnowledgeTeamSchema,
+  },
+  {
+    modelName: 'KnowledgeTeamMember',
+    collection: 'knowledge_team_members',
+    schema: KnowledgeTeamMemberSchema,
+  },
+  {
+    modelName: 'KnowledgeTeamInvitation',
+    collection: 'knowledge_team_invitations',
+    schema: KnowledgeTeamInvitationSchema,
+  },
+  {
+    modelName: 'KnowledgeTeamDepartment',
+    collection: 'knowledge_team_departments',
+    schema: KnowledgeTeamDepartmentSchema,
+  },
+  {
+    modelName: 'KnowledgeTeamDepartmentMember',
+    collection: 'knowledge_team_department_members',
+    schema: KnowledgeTeamDepartmentMemberSchema,
+  },
+  {
+    modelName: 'KnowledgeTeamGroup',
+    collection: 'knowledge_team_groups',
+    schema: KnowledgeTeamGroupSchema,
+  },
+  {
+    modelName: 'KnowledgeTeamGroupMember',
+    collection: 'knowledge_team_group_members',
+    schema: KnowledgeTeamGroupMemberSchema,
+  },
 ];
 
 export interface KnowledgeRegisteredModels {
@@ -225,6 +276,13 @@ export interface KnowledgeRegisteredModels {
   KnowledgeModelBinding: Model<KnowledgeModelBindingDoc>;
   KnowledgeModelSettings: Model<KnowledgeModelSettingsDoc>;
   KnowledgeCitation: Model<KnowledgeCitationDoc>;
+  KnowledgeTeam: Model<KnowledgeTeamDoc>;
+  KnowledgeTeamMember: Model<KnowledgeTeamMemberDoc>;
+  KnowledgeTeamInvitation: Model<KnowledgeTeamInvitationDoc>;
+  KnowledgeTeamDepartment: Model<KnowledgeTeamDepartmentDoc>;
+  KnowledgeTeamDepartmentMember: Model<KnowledgeTeamDepartmentMemberDoc>;
+  KnowledgeTeamGroup: Model<KnowledgeTeamGroupDoc>;
+  KnowledgeTeamGroupMember: Model<KnowledgeTeamGroupMemberDoc>;
 }
 
 function modelFor<TDoc>(connection: Connection, modelName: string, schema: Schema): Model<TDoc> {
@@ -346,6 +404,37 @@ export function registerKnowledgeModels(connection: Connection): KnowledgeRegist
       connection,
       'KnowledgeCitation',
       KnowledgeCitationSchema,
+    ),
+    KnowledgeTeam: modelFor<KnowledgeTeamDoc>(connection, 'KnowledgeTeam', KnowledgeTeamSchema),
+    KnowledgeTeamMember: modelFor<KnowledgeTeamMemberDoc>(
+      connection,
+      'KnowledgeTeamMember',
+      KnowledgeTeamMemberSchema,
+    ),
+    KnowledgeTeamInvitation: modelFor<KnowledgeTeamInvitationDoc>(
+      connection,
+      'KnowledgeTeamInvitation',
+      KnowledgeTeamInvitationSchema,
+    ),
+    KnowledgeTeamDepartment: modelFor<KnowledgeTeamDepartmentDoc>(
+      connection,
+      'KnowledgeTeamDepartment',
+      KnowledgeTeamDepartmentSchema,
+    ),
+    KnowledgeTeamDepartmentMember: modelFor<KnowledgeTeamDepartmentMemberDoc>(
+      connection,
+      'KnowledgeTeamDepartmentMember',
+      KnowledgeTeamDepartmentMemberSchema,
+    ),
+    KnowledgeTeamGroup: modelFor<KnowledgeTeamGroupDoc>(
+      connection,
+      'KnowledgeTeamGroup',
+      KnowledgeTeamGroupSchema,
+    ),
+    KnowledgeTeamGroupMember: modelFor<KnowledgeTeamGroupMemberDoc>(
+      connection,
+      'KnowledgeTeamGroupMember',
+      KnowledgeTeamGroupMemberSchema,
     ),
   };
 }

@@ -1,35 +1,37 @@
 'use client';
 
-import { ChevronRightIcon, DeleteIcon, RepeatIcon, SearchIcon } from '@chakra-ui/icons';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { ChevronRightIcon, CloseIcon, SearchIcon } from '@chakra-ui/icons';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ensureConsoleSession } from '../client/knowledge-client';
+import { checkSpacePermission, getAcl, listCollaborators, replaceCollaborators } from './api';
 import {
-  addCollaborator,
-  getAcl,
-  getSource,
-  getSpace,
-  listCollaborators,
-  listDirectories,
-  productDirectory,
-  productApi,
-  productSession,
-  removeCollaborator,
-  resumeAcl,
-  transitionSourcePermission,
-  updateAcl,
-  updateCollaborator,
-  updateSpace,
-} from './api';
-import type { Acl, Collaborator, KnowledgeSpace, Source } from './types';
+  COLLABORATOR_PERMISSIONS,
+  canAssignPermission,
+  canChangeCollaborator,
+  canEditCollaborators,
+  collaboratorKey,
+  hasCollaboratorChanges,
+} from './collaborator-state';
+import { listAllTeamMembers, listDepartments, listGroups } from './team-api';
+import type {
+  Acl,
+  AuthorizationCheck,
+  Collaborator,
+  KnowledgeSpace,
+  Source,
+  TeamPrincipal,
+} from './types';
 import {
   ProductButton,
   ProductError,
-  ProductField,
   ProductIconButton,
   ProductInput,
+  ProductMenu,
+  ProductMenuItem,
   ProductModal,
-  ProductSelect,
+  ProductSkeleton,
   StatusTag,
+  useProductToast,
 } from './ui';
 
 export interface CollaboratorTarget {
@@ -40,32 +42,76 @@ export interface CollaboratorTarget {
   source?: Source;
 }
 
-type EditableRole = Exclude<Acl['entries'][number]['permission'], 'owner'>;
-type Category = 'member' | 'department' | 'group';
+type SubjectType = 'member' | 'department' | 'group';
 
-interface DraftEntry {
-  key: string;
-  principalType: 'member' | 'group' | 'org';
-  principalId: string;
-  name: string;
-  avatarUrl?: string;
-  role: Acl['entries'][number]['permission'];
-  protected: boolean;
-  collaborator?: Collaborator;
-}
-
-const ROLE_LABELS: Record<EditableRole, string> = {
-  read: '只读',
-  write: '可写',
-  manage: '可管理',
+const TYPE_LABELS: Record<SubjectType, string> = {
+  member: '成员',
+  department: '部门',
+  group: '群组',
 };
 
-function keyOf(principalType: Acl['entries'][number]['principalType'], principalId: string) {
-  return `${principalType}:${principalId}`;
+const TYPE_ICONS: Record<SubjectType, string> = {
+  member: '人',
+  department: '部',
+  group: '组',
+};
+
+function permissionLabel(permission: Collaborator['permission']) {
+  return COLLABORATOR_PERMISSIONS.find((item) => item.value === permission)?.label ?? permission;
 }
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : '协作者保存失败，请重试。';
+function PermissionMenu(props: {
+  name: string;
+  value: Collaborator['permission'];
+  access: AuthorizationCheck | null;
+  disabled?: boolean;
+  onChange: (permission: Collaborator['permission']) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="kb2-role-trigger"
+        disabled={props.disabled}
+        aria-label={`${props.name} 的角色：${permissionLabel(props.value)}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span>{permissionLabel(props.value)}</span>
+        <ChevronRightIcon boxSize={3.5} transform="rotate(90deg)" />
+      </button>
+      <ProductMenu
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerElement={triggerRef.current}
+        align="right"
+      >
+        {COLLABORATOR_PERMISSIONS.map((option) => (
+          <ProductMenuItem
+            key={option.value}
+            disabled={!canAssignPermission(props.access, option.value)}
+            hint={option.description}
+            onClick={() => {
+              props.onChange(option.value);
+              setOpen(false);
+            }}
+          >
+            <span
+              className={
+                props.value === option.value ? 'kb2-role-option is-active' : 'kb2-role-option'
+              }
+            >
+              {option.label}
+            </span>
+          </ProductMenuItem>
+        ))}
+      </ProductMenu>
+    </>
+  );
 }
 
 export function CollaboratorManagerDialog(props: {
@@ -74,678 +120,460 @@ export function CollaboratorManagerDialog(props: {
   onClose: () => void;
   onChanged: () => void;
 }) {
-  const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<DraftEntry[]>([]);
-  const [category, setCategory] = useState<Category | null>(null);
-  const [search, setSearch] = useState('');
-  const [busy, setBusy] = useState(false);
+  const toast = useProductToast();
+  const [baseline, setBaseline] = useState<Collaborator[]>([]);
+  const [draft, setDraft] = useState<Collaborator[]>([]);
+  const [acl, setAcl] = useState<Acl | null>(null);
+  const [access, setAccess] = useState<AuthorizationCheck | null>(null);
+  const [currentMemberId, setCurrentMemberId] = useState('');
+  const [currentMemberName, setCurrentMemberName] = useState('');
+  const [ownerName, setOwnerName] = useState('');
+  const [ownerAvatarUrl, setOwnerAvatarUrl] = useState<string | null>(null);
+  const [directoryMembers, setDirectoryMembers] = useState<TeamPrincipal[]>([]);
+  const [directoryDepartments, setDirectoryDepartments] = useState<TeamPrincipal[]>([]);
+  const [directoryGroups, setDirectoryGroups] = useState<TeamPrincipal[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [initializedTarget, setInitializedTarget] = useState('');
-  const [transferOpen, setTransferOpen] = useState(false);
-  const [transferMemberId, setTransferMemberId] = useState('');
-  const [transferBusy, setTransferBusy] = useState(false);
-  const [transferError, setTransferError] = useState<unknown>(null);
+  const [category, setCategory] = useState<SubjectType | null>(null);
+  const [keyword, setKeyword] = useState('');
+  const [results, setResults] = useState<TeamPrincipal[]>([]);
+  const [searched, setSearched] = useState(false);
+  const teamId = props.space?.workspaceId ?? '';
+  const draftKeys = useMemo(() => new Set(draft.map((item) => collaboratorKey(item))), [draft]);
+  const showCurrentMember =
+    currentMemberId.length > 0 &&
+    currentMemberId !== props.space?.ownershipMemberId &&
+    !draftKeys.has(
+      collaboratorKey({
+        subjectType: 'member',
+        subjectId: currentMemberId,
+      }),
+    );
+  const editable = props.target?.kind === 'space' && canEditCollaborators(access);
+  const dirty = hasCollaboratorChanges(baseline, draft);
 
-  const enabled = Boolean(props.target);
-  const session = useQuery({
-    queryKey: ['kb-product', 'session'],
-    queryFn: productSession,
-    enabled,
-  });
-  const directory = useQuery({
-    queryKey: ['kb-product', 'directory'],
-    queryFn: productDirectory,
-    enabled,
-  });
-  const collaborators = useQuery({
-    queryKey: ['kb-product', 'collaborators', props.target?.id],
-    queryFn: () => listCollaborators(props.target!.id),
-    enabled: enabled && props.target?.kind === 'space',
-  });
-  const acl = useQuery({
-    queryKey: ['kb-product', 'acl', props.target?.kind, props.target?.id],
-    queryFn: () => getAcl(props.target!.kind, props.target!.id),
-    enabled,
-  });
-
-  const ownerId = props.space?.ownershipMemberId ?? '';
-  const memberDirectory = directory.data?.members ?? [];
-  const memberById = useMemo(
-    () => new Map(memberDirectory.map((member) => [member.memberId, member])),
-    [memberDirectory],
-  );
+  const load = async () => {
+    if (!props.target || !teamId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [nextAcl, nextAccess, session, members, departments, groups] = await Promise.all([
+        getAcl(props.target.kind, props.target.id),
+        checkSpacePermission(props.space?.id ?? props.target.id, 'read'),
+        ensureConsoleSession(),
+        listAllTeamMembers(teamId, 'active'),
+        listDepartments(teamId),
+        listGroups(teamId),
+      ]);
+      if (session.workspaceId !== teamId) {
+        throw new Error('当前知识库团队与登录会话不一致，请重新打开知识库');
+      }
+      setAcl(nextAcl);
+      setAccess(nextAccess);
+      const nextDirectoryMembers = members.map((member) => ({
+        subjectType: 'member' as const,
+        subjectId: member.memberId,
+        name: member.name,
+        avatarUrl: member.avatarUrl,
+      }));
+      const nextDirectoryDepartments = departments.items.map((department) => ({
+        subjectType: 'department' as const,
+        subjectId: department.departmentId,
+        name: department.name,
+        avatarUrl: department.avatarUrl,
+      }));
+      const nextDirectoryGroups = groups.items.map((group) => ({
+        subjectType: 'group' as const,
+        subjectId: group.groupId,
+        name: group.name,
+        avatarUrl: group.avatarUrl,
+      }));
+      setDirectoryMembers(nextDirectoryMembers);
+      setDirectoryDepartments(nextDirectoryDepartments);
+      setDirectoryGroups(nextDirectoryGroups);
+      const directory = new Map(
+        [...nextDirectoryMembers, ...nextDirectoryDepartments, ...nextDirectoryGroups].map(
+          (item) => [collaboratorKey(item), item],
+        ),
+      );
+      setCurrentMemberId(session.memberId);
+      setCurrentMemberName(
+        directory.get(
+          collaboratorKey({
+            subjectType: 'member',
+            subjectId: session.memberId,
+          }),
+        )?.name ??
+          session.accountName ??
+          '当前用户',
+      );
+      let nextItems: Collaborator[] = [];
+      if (props.target.kind === 'space' && canEditCollaborators(nextAccess)) {
+        nextItems = (await listCollaborators(props.target.id)).items.map((item) => ({
+          ...item,
+          name: directory.get(collaboratorKey(item))?.name ?? item.name ?? item.subjectId,
+          avatarUrl: directory.get(collaboratorKey(item))?.avatarUrl ?? item.avatarUrl ?? null,
+        }));
+      } else {
+        nextItems = nextAcl.entries
+          .filter(
+            (entry) =>
+              entry.principalType !== 'workspace' &&
+              !(
+                entry.principalType === 'member' &&
+                entry.principalId === props.space?.ownershipMemberId
+              ),
+          )
+          .map((entry) => {
+            const subjectType =
+              entry.principalType === 'org'
+                ? ('department' as const)
+                : (entry.principalType as 'member' | 'group');
+            const known = directory.get(
+              collaboratorKey({ subjectType, subjectId: entry.principalId }),
+            );
+            return {
+              subjectType,
+              subjectId: entry.principalId,
+              name: known?.name ?? entry.principalId,
+              avatarUrl: known?.avatarUrl ?? null,
+              permission: entry.permission === 'owner' ? ('manage' as const) : entry.permission,
+            };
+          });
+      }
+      setBaseline(nextItems);
+      setDraft(nextItems);
+      const owner = directory.get(
+        collaboratorKey({
+          subjectType: 'member',
+          subjectId: props.space?.ownershipMemberId ?? '',
+        }),
+      );
+      setOwnerName(owner?.name ?? '知识库所有者');
+      setOwnerAvatarUrl(owner?.avatarUrl ?? null);
+    } catch (cause) {
+      setError(cause);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    if (!props.target) {
-      setInitializedTarget('');
+    if (!props.target) return;
+    setCategory(null);
+    setKeyword('');
+    setResults([]);
+    setSearched(false);
+    setBaseline([]);
+    setDraft([]);
+    setAcl(null);
+    setAccess(null);
+    setCurrentMemberName('');
+    setOwnerAvatarUrl(null);
+    setDirectoryMembers([]);
+    setDirectoryDepartments([]);
+    setDirectoryGroups([]);
+    void load();
+    // The target identity is the reload key.
+  }, [props.target?.kind, props.target?.id, teamId]);
+
+  useEffect(() => {
+    if (!props.target || (!category && keyword.trim().length === 0)) {
+      setResults([]);
+      setSearched(false);
+      setSearching(false);
       return;
     }
-    if (acl.isLoading || collaborators.isLoading || directory.isLoading) return;
-    if (props.target.kind === 'space' && collaborators.isLoading) return;
-    const targetKey = `${props.target.kind}:${props.target.id}`;
-    if (initializedTarget === targetKey) return;
-    const entries: DraftEntry[] = [];
-    const ownerMember = memberById.get(ownerId);
-    if (ownerId) {
-      entries.push({
-        key: keyOf('member', ownerId),
-        principalType: 'member',
-        principalId: ownerId,
-        name: ownerMember?.name ?? '知识库创建者',
-        ...(ownerMember?.avatarUrl ? { avatarUrl: ownerMember.avatarUrl } : {}),
-        role: 'owner',
-        protected: true,
-      });
-    }
-    for (const collaborator of collaborators.data?.items ?? []) {
-      if (collaborator.status !== 'active' || collaborator.memberId === ownerId) continue;
-      const member = memberById.get(collaborator.memberId);
-      entries.push({
-        key: keyOf('member', collaborator.memberId),
-        principalType: 'member',
-        principalId: collaborator.memberId,
-        name: member?.name ?? '未命名成员',
-        ...(member?.avatarUrl ? { avatarUrl: member.avatarUrl } : {}),
-        role: collaborator.role,
-        protected:
-          collaborator.memberId === session.data?.memberId ||
-          (collaborator.role === 'manage' && !session.data?.isWorkspaceOwner),
-        collaborator,
-      });
-    }
-    for (const entry of acl.data?.entries ?? []) {
-      if (entry.principalType !== 'group' && entry.principalType !== 'org') continue;
-      const unit =
-        entry.principalType === 'org'
-          ? directory.data?.departments.find((department) => department.id === entry.principalId)
-          : directory.data?.groups.find((group) => group.id === entry.principalId);
-      entries.push({
-        key: keyOf(entry.principalType, entry.principalId),
-        principalType: entry.principalType,
-        principalId: entry.principalId,
-        name: unit?.name ?? (entry.principalType === 'org' ? '未命名部门' : '未命名群组'),
-        role: entry.permission,
-        protected: entry.permission === 'manage' && !session.data?.isWorkspaceOwner,
-      });
-    }
-    setDraft(entries);
-    setInitializedTarget(targetKey);
-    setCategory(null);
-    setSearch('');
-    setError(null);
+    setSearching(true);
+    setSearched(false);
+    const timer = window.setTimeout(() => {
+      const normalized = keyword.trim().toLocaleLowerCase('zh-CN');
+      const candidates = [
+        ...(category === null || category === 'member' ? directoryMembers : []),
+        ...(category === null || category === 'department' ? directoryDepartments : []),
+        ...(category === null || category === 'group' ? directoryGroups : []),
+      ];
+      setResults(
+        candidates.filter(
+          (item) =>
+            (normalized.length === 0 ||
+              item.name.toLocaleLowerCase('zh-CN').includes(normalized)) &&
+            !draftKeys.has(collaboratorKey(item)) &&
+            !(item.subjectType === 'member' && item.subjectId === props.space?.ownershipMemberId) &&
+            !(item.subjectType === 'member' && item.subjectId === currentMemberId),
+        ),
+      );
+      setSearched(true);
+      setSearching(false);
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [
-    acl.data,
-    acl.isLoading,
-    collaborators.data,
-    collaborators.isLoading,
-    directory.data,
-    directory.isLoading,
-    initializedTarget,
-    memberById,
-    ownerId,
+    category,
+    currentMemberId,
+    directoryDepartments,
+    directoryGroups,
+    directoryMembers,
+    draftKeys,
+    keyword,
+    props.space?.ownershipMemberId,
     props.target,
-    session.data,
   ]);
 
-  const selectedMemberIds = useMemo(
-    () =>
-      new Set(
-        draft.filter((entry) => entry.principalType === 'member').map((entry) => entry.principalId),
-      ),
-    [draft],
-  );
-  const selectedUnitIds = useMemo(
-    () =>
-      new Set(
-        draft
-          .filter((entry) => entry.principalType !== 'member')
-          .map((entry) => keyOf(entry.principalType, entry.principalId)),
-      ),
-    [draft],
-  );
-  const normalizedSearch = search.trim().toLocaleLowerCase('zh-CN');
-
-  const shouldShow = (nextCategory: Category) => {
-    if (normalizedSearch) return true;
-    return category === nextCategory;
-  };
-
-  const toggleMember = (memberId: string) => {
-    const existing = draft.find(
-      (entry) => entry.principalType === 'member' && entry.principalId === memberId,
-    );
-    if (existing?.protected) return;
-    if (existing) {
-      setDraft((current) => current.filter((entry) => entry.key !== existing.key));
-      return;
-    }
-    const member = memberById.get(memberId);
+  const add = (item: TeamPrincipal) => {
     setDraft((current) => [
       ...current,
       {
-        key: keyOf('member', memberId),
-        principalType: 'member',
-        principalId: memberId,
-        name: member?.name ?? '未命名成员',
-        ...(member?.avatarUrl ? { avatarUrl: member.avatarUrl } : {}),
-        role: 'read',
-        protected: false,
+        subjectType: item.subjectType,
+        subjectId: item.subjectId,
+        name: item.name,
+        avatarUrl: item.avatarUrl,
+        permission: 'read',
       },
     ]);
-  };
-
-  const toggleUnit = (principalType: 'org' | 'group', principalId: string, name: string) => {
-    const key = keyOf(principalType, principalId);
-    const existing = draft.find((entry) => entry.key === key);
-    if (existing?.protected) return;
-    if (existing) {
-      setDraft((current) => current.filter((entry) => entry.key !== key));
-      return;
-    }
-    setDraft((current) => [
-      ...current,
-      {
-        key,
-        principalType,
-        principalId,
-        name,
-        role: 'read',
-        protected: false,
-      },
-    ]);
-  };
-
-  const changeRole = (key: string, role: EditableRole) => {
-    setDraft((current) =>
-      current.map((entry) => (entry.key === key && !entry.protected ? { ...entry, role } : entry)),
+    setResults((current) =>
+      current.filter((candidate) => collaboratorKey(candidate) !== collaboratorKey(item)),
     );
-  };
-
-  const removeDraft = (key: string) => {
-    setDraft((current) => current.filter((entry) => entry.key !== key || entry.protected));
-  };
-
-  const dirty = useMemo(() => {
-    const currentCollaborators = new Map(
-      (collaborators.data?.items ?? [])
-        .filter((entry) => entry.status === 'active' && entry.memberId !== ownerId)
-        .map((entry) => [entry.memberId, entry.role]),
-    );
-    const selectedCollaborators = new Map(
-      draft
-        .filter((entry) => entry.principalType === 'member' && entry.role !== 'owner')
-        .map((entry) => [entry.principalId, entry.role]),
-    );
-    if (
-      currentCollaborators.size !== selectedCollaborators.size ||
-      [...selectedCollaborators].some(
-        ([memberId, role]) => currentCollaborators.get(memberId) !== role,
-      )
-    ) {
-      return true;
-    }
-    const currentUnits = new Map(
-      (acl.data?.entries ?? [])
-        .filter((entry) => entry.principalType === 'group' || entry.principalType === 'org')
-        .map((entry) => [keyOf(entry.principalType, entry.principalId), entry.permission]),
-    );
-    const selectedUnits = new Map(
-      draft
-        .filter((entry) => entry.principalType !== 'member')
-        .map((entry) => [entry.key, entry.role]),
-    );
-    return (
-      currentUnits.size !== selectedUnits.size ||
-      [...selectedUnits].some(([key, role]) => currentUnits.get(key) !== role)
-    );
-  }, [acl.data?.entries, collaborators.data?.items, draft, ownerId]);
-
-  const applyMemberChanges = async (target: CollaboratorTarget) => {
-    if (target.kind !== 'space') return;
-    const current = new Map(
-      (collaborators.data?.items ?? [])
-        .filter((entry) => entry.status === 'active' && entry.memberId !== ownerId)
-        .map((entry) => [entry.memberId, entry]),
-    );
-    const desired = new Map(
-      draft
-        .filter((entry) => entry.principalType === 'member' && entry.role !== 'owner')
-        .map((entry) => [entry.principalId, entry.role as EditableRole]),
-    );
-    for (const [memberId, collaborator] of current) {
-      if (!desired.has(memberId)) {
-        await removeCollaborator(target.id, collaborator);
-      }
-    }
-    for (const [memberId, role] of desired) {
-      const existing = current.get(memberId);
-      if (!existing) {
-        await addCollaborator(target.id, { memberId, role });
-      } else if (existing.role !== role) {
-        await updateCollaborator(target.id, existing, role);
-      }
-    }
-    await queryClient.invalidateQueries({
-      queryKey: ['kb-product', 'collaborators', target.id],
-    });
   };
 
   const save = async () => {
-    const target = props.target;
-    if (!target || busy) return;
-    setBusy(true);
+    if (!props.target || !acl || !dirty || !editable) return;
+    setSaving(true);
     setError(null);
     try {
-      const currentUnits = new Map(
-        (acl.data?.entries ?? [])
-          .filter((entry) => entry.principalType === 'group' || entry.principalType === 'org')
-          .map((entry) => [keyOf(entry.principalType, entry.principalId), entry.permission]),
+      const next = await replaceCollaborators(
+        props.target.id,
+        draft.map((item) => ({
+          subjectType: item.subjectType,
+          subjectId: item.subjectId,
+          permission: item.permission,
+        })),
+        acl.permissionRevision,
       );
-      const nextUnits = new Map(
-        draft
-          .filter((entry) => entry.principalType !== 'member')
-          .map((entry) => [entry.key, entry.role]),
-      );
-      const unitChanged =
-        currentUnits.size !== nextUnits.size ||
-        [...nextUnits].some(([key, role]) => currentUnits.get(key) !== role);
-
-      await applyMemberChanges(target);
-
-      if (unitChanged || target.kind !== 'space') {
-        let expectedVersion = target.version;
-        let currentSpace = props.space;
-        if (target.kind === 'space') {
-          currentSpace = await getSpace(target.id);
-          expectedVersion = currentSpace.version;
-        } else if (target.kind === 'source') {
-          const source = await getSource(target.id);
-          currentSpace = await getSpace(source.knowledgeSpaceId);
-          if (!currentSpace.sourcePermissionEnabled) {
-            currentSpace = await updateSpace(currentSpace.id, {
-              version: currentSpace.version,
-              sourcePermissionEnabled: true,
-            });
-          }
-          if (acl.data?.permissionState === 'disabled') {
-            await transitionSourcePermission(source, 'enable');
-          }
-          expectedVersion = (await getSource(target.id)).version;
-        } else if (currentSpace) {
-          const directories = await listDirectories(currentSpace.id);
-          const directory = directories.find((entry) => entry.id === target.id);
-          if (directory) expectedVersion = directory.version;
-        }
-        const preservedWorkspaceEntries = (acl.data?.entries ?? []).filter(
-          (entry) => entry.principalType === 'workspace',
-        );
-        const entries = [
-          ...draft.map((entry) => ({
-            principalType: entry.principalType,
-            principalId: entry.principalId,
-            permission: entry.role,
-          })),
-          ...preservedWorkspaceEntries,
-        ];
-        await updateAcl(
-          target.kind,
-          target.id,
-          {
-            inheritMode: 'override',
-            entries: [
-              ...new Map(
-                entries.map((entry) => [keyOf(entry.principalType, entry.principalId), entry]),
-              ).values(),
-            ],
-          },
-          expectedVersion,
-        );
-      }
-
-      await Promise.all([
-        target.kind === 'space' ? collaborators.refetch() : Promise.resolve(),
-        acl.refetch(),
-        queryClient.invalidateQueries({ queryKey: ['kb-product', 'spaces'] }),
-        queryClient.invalidateQueries({ queryKey: ['kb-product', 'space', target.id] }),
-      ]);
+      setBaseline(next.items);
+      setDraft(next.items);
+      toast.success('协作者已更新');
       props.onChanged();
       props.onClose();
-    } catch (caught) {
-      await Promise.allSettled([
-        props.target?.kind === 'space' ? collaborators.refetch() : Promise.resolve(),
-        acl.refetch(),
-      ]);
-      setError(new Error(`协作者保存未全部完成：${messageOf(caught)}`));
+    } catch (cause) {
+      setError(cause);
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
   };
 
-  const restoreInheritance = async () => {
-    const target = props.target;
-    if (!target || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      if (target.kind === 'source' && target.source) {
-        await transitionSourcePermission(target.source, 'resume-inherit');
-      } else if (target.kind === 'directory') {
-        await resumeAcl(target.kind, target.id, target.version);
-      }
-      await acl.refetch();
-      props.onChanged();
-      props.onClose();
-    } catch (caught) {
-      setError(caught);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const canTransfer =
-    props.target?.kind === 'space' &&
-    Boolean(ownerId) &&
-    (session.data?.isWorkspaceOwner === true || session.data?.memberId === ownerId);
-  const transferCandidates = (collaborators.data?.items ?? [])
-    .filter(
-      (collaborator) =>
-        collaborator.status === 'active' &&
-        collaborator.role === 'manage' &&
-        collaborator.memberId !== ownerId,
-    )
-    .map((collaborator) => ({
-      memberId: collaborator.memberId,
-      name: memberById.get(collaborator.memberId)?.name ?? '未命名成员',
-    }));
-
-  const transferOwnership = async () => {
-    const target = props.target;
-    if (target?.kind !== 'space' || !transferMemberId || transferBusy) return;
-    setTransferBusy(true);
-    setTransferError(null);
-    try {
-      const latest = await getSpace(target.id);
-      await productApi.transferSpaceOwnership(target.id, transferMemberId, latest.version);
-      await queryClient.invalidateQueries({ queryKey: ['kb-product', 'spaces'] });
-      await queryClient.invalidateQueries({ queryKey: ['kb-product', 'space', target.id] });
-      props.onChanged();
-      setTransferOpen(false);
-      props.onClose();
-    } catch (caught) {
-      setTransferError(caught);
-    } finally {
-      setTransferBusy(false);
-    }
-  };
-
-  const visibleMembers = memberDirectory.filter((member) => {
-    if (!shouldShow('member')) return false;
-    return !normalizedSearch || member.name.toLocaleLowerCase('zh-CN').includes(normalizedSearch);
-  });
-  const visibleDepartments = (directory.data?.departments ?? []).filter((department) => {
-    if (!shouldShow('department')) return false;
-    return (
-      !normalizedSearch || department.name.toLocaleLowerCase('zh-CN').includes(normalizedSearch)
-    );
-  });
-  const visibleGroups = (directory.data?.groups ?? []).filter((group) => {
-    if (!shouldShow('group')) return false;
-    return !normalizedSearch || group.name.toLocaleLowerCase('zh-CN').includes(normalizedSearch);
-  });
-  const canRestore =
-    acl.data?.permissionState === 'independent' &&
-    (props.target?.kind === 'source' || props.target?.kind === 'directory');
+  const categoryItems: Array<{ type: SubjectType; label: string }> = [
+    { type: 'member', label: '成员' },
+    { type: 'department', label: '部门' },
+    { type: 'group', label: '群组' },
+  ];
 
   return (
-    <>
-      <ProductModal
-        open={Boolean(props.target)}
-        title="管理协作者"
-        description={props.target?.name}
-        size="xl"
-        onClose={() => !busy && props.onClose()}
-        footer={
-          <>
-            {canRestore ? (
-              <ProductButton busy={busy} onClick={() => void restoreInheritance()}>
-                <RepeatIcon boxSize={3.5} />
-                恢复知识库继承
-              </ProductButton>
-            ) : null}
-            {canTransfer ? (
-              <ProductButton
-                onClick={() => {
-                  setTransferMemberId('');
-                  setTransferError(null);
-                  setTransferOpen(true);
-                }}
-                disabled={busy}
-              >
-                转移所有权
-              </ProductButton>
-            ) : null}
-            <ProductButton onClick={props.onClose} disabled={busy}>
-              取消
-            </ProductButton>
-            <ProductButton
-              tone="primary"
-              busy={busy}
-              disabled={!dirty || acl.isLoading || directory.isLoading}
-              onClick={() => void save()}
-            >
-              确认
-            </ProductButton>
-          </>
-        }
-      >
-        <ProductError error={error ?? acl.error ?? collaborators.error ?? directory.error} />
-        {props.target?.kind === 'source' && !props.space?.sourcePermissionEnabled ? (
-          <div className="kb2-note">
-            确认后将为当前文件启用独立协作者权限，未单独设置的文件仍继承知识库协作者。
+    <ProductModal
+      open={Boolean(props.target)}
+      title="管理协作者"
+      onClose={() => {
+        if (!saving) props.onClose();
+      }}
+      size="lg"
+      width="800px"
+      bodyClassName="kb2-collaborator-modal-body"
+      contentClassName="kb2-collaborator-modal"
+      footer={
+        <>
+          <ProductButton onClick={props.onClose} disabled={saving}>
+            取消
+          </ProductButton>
+          <ProductButton
+            tone="primary"
+            busy={saving}
+            disabled={!editable || !dirty || loading}
+            onClick={() => void save()}
+          >
+            确认
+          </ProductButton>
+        </>
+      }
+    >
+      {error ? <ProductError error={error} /> : null}
+      {loading ? <ProductSkeleton rows={2} /> : null}
+
+      {!loading && !editable ? (
+        <section className="kb2-collaborator-readonly">
+          <div className="kb2-collaborator-row kb2-collaborator-owner">
+            <div className="kb2-collaborator-identity">
+              <span className="kb2-collaborator-avatar">
+                {ownerAvatarUrl ? <img src={ownerAvatarUrl} alt="" /> : '创'}
+              </span>
+              <div>
+                <strong>{ownerName}</strong>
+                <span>知识库所有者</span>
+              </div>
+            </div>
           </div>
-        ) : null}
+          {showCurrentMember ? (
+            <div className="kb2-collaborator-row kb2-collaborator-current">
+              <div className="kb2-collaborator-identity">
+                <strong>{currentMemberName}</strong>
+                <span>当前用户 · 只读保护</span>
+              </div>
+              <StatusTag value="受保护" tone="neutral" />
+            </div>
+          ) : null}
+          <p>当前资源使用继承权限，或你没有管理该资源协作者的权限。</p>
+          {draft.map((item) => (
+            <div className="kb2-collaborator-row" key={collaboratorKey(item)}>
+              <div className="kb2-collaborator-identity">
+                <strong>{item.name}</strong>
+                <span>{TYPE_LABELS[item.subjectType]}</span>
+              </div>
+              <StatusTag value={permissionLabel(item.permission)} tone="info" />
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {!loading && editable ? (
         <div className="kb2-collaborator-layout">
-          <section className="kb2-collaborator-picker" aria-label="选择协作者">
-            <label className="kb2-collaborator-search">
+          <section className="kb2-collaborator-picker" aria-label="协作者候选">
+            <div className="kb2-collaborator-search">
               <SearchIcon boxSize={4} />
               <ProductInput
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="搜索成员、部门或群组名称"
+                value={keyword}
+                placeholder="搜索成员/部门/群组名称"
                 aria-label="搜索成员、部门或群组"
+                onChange={(event) => setKeyword(event.target.value)}
               />
-            </label>
-            {!normalizedSearch && !category ? (
+            </div>
+
+            {category ? (
+              <div className="kb2-collaborator-path">
+                <button type="button" onClick={() => setCategory(null)}>
+                  全部
+                </button>
+                <ChevronRightIcon boxSize={3} />
+                <span>{TYPE_LABELS[category]}</span>
+              </div>
+            ) : null}
+
+            {!category && keyword.trim().length === 0 ? (
               <div className="kb2-collaborator-categories">
-                {[
-                  ['member', '成员', memberDirectory.length],
-                  ['department', '部门', directory.data?.departments.length ?? 0],
-                  ['group', '群组', directory.data?.groups.length ?? 0],
-                ].map(([value, label, count]) => (
-                  <button key={value} type="button" onClick={() => setCategory(value as Category)}>
-                    <span>{label}</span>
-                    <small>{count} 项</small>
-                    <ChevronRightIcon />
+                {categoryItems.map((item) => (
+                  <button type="button" key={item.type} onClick={() => setCategory(item.type)}>
+                    <span className="kb2-collaborator-avatar">{TYPE_ICONS[item.type]}</span>
+                    <span>{item.label}</span>
+                    <ChevronRightIcon boxSize={3.5} />
                   </button>
                 ))}
               </div>
-            ) : null}
-            {category || normalizedSearch ? (
-              <div className="kb2-collaborator-path">
-                <button type="button" onClick={() => setCategory(null)}>
-                  团队
-                </button>
-                {!normalizedSearch && category ? (
-                  <>
-                    <ChevronRightIcon />
-                    <strong>
-                      {category === 'member' ? '成员' : category === 'department' ? '部门' : '群组'}
-                    </strong>
-                  </>
-                ) : null}
-              </div>
-            ) : null}
-            <div className="kb2-collaborator-list">
-              {visibleMembers.map((member) => {
-                const checked = selectedMemberIds.has(member.memberId);
-                const protectedMember = draft.find(
-                  (entry) =>
-                    entry.principalType === 'member' && entry.principalId === member.memberId,
-                )?.protected;
-                return (
-                  <button
-                    key={member.memberId}
-                    type="button"
-                    className={checked ? 'is-selected' : ''}
-                    disabled={protectedMember}
-                    onClick={() => toggleMember(member.memberId)}
-                  >
+            ) : (
+              <div className="kb2-collaborator-results" aria-busy={searching}>
+                {searching ? <p className="kb2-muted">正在搜索…</p> : null}
+                {results.map((item) => (
+                  <button type="button" key={collaboratorKey(item)} onClick={() => add(item)}>
                     <span className="kb2-collaborator-avatar">
-                      {member.avatarUrl ? (
-                        <img src={member.avatarUrl} alt="" />
+                      {item.avatarUrl ? (
+                        <img src={item.avatarUrl} alt="" />
                       ) : (
-                        member.name.slice(0, 1)
+                        TYPE_ICONS[item.subjectType]
                       )}
                     </span>
-                    <strong>{member.name}</strong>
-                    <span aria-hidden="true">{checked ? '✓' : ''}</span>
+                    <span>
+                      <strong>{item.name}</strong>
+                      <small>{TYPE_LABELS[item.subjectType]}</small>
+                    </span>
                   </button>
-                );
-              })}
-              {visibleDepartments.map((department) => {
-                const key = keyOf('org', department.id);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    className={selectedUnitIds.has(key) ? 'is-selected' : ''}
-                    onClick={() => toggleUnit('org', department.id, department.name)}
-                  >
-                    <span className="kb2-collaborator-avatar">部</span>
-                    <strong>{department.name}</strong>
-                    <span aria-hidden="true">{selectedUnitIds.has(key) ? '✓' : ''}</span>
-                  </button>
-                );
-              })}
-              {visibleGroups.map((group) => {
-                const key = keyOf('group', group.id);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    className={selectedUnitIds.has(key) ? 'is-selected' : ''}
-                    onClick={() => toggleUnit('group', group.id, group.name)}
-                  >
-                    <span className="kb2-collaborator-avatar">组</span>
-                    <strong>{group.name}</strong>
-                    <span aria-hidden="true">{selectedUnitIds.has(key) ? '✓' : ''}</span>
-                  </button>
-                );
-              })}
-              {(normalizedSearch || category) &&
-              visibleMembers.length + visibleDepartments.length + visibleGroups.length === 0 ? (
-                <div className="kb2-table-muted">
-                  {directory.isLoading ? '正在读取目录…' : '没有匹配的成员、部门或群组'}
-                </div>
-              ) : null}
-            </div>
+                ))}
+                {searched && !searching && results.length === 0 ? (
+                  <p className="kb2-collaborator-empty">没有匹配的候选，请调整关键词</p>
+                ) : null}
+              </div>
+            )}
           </section>
+
           <section className="kb2-collaborator-selected" aria-label="已选协作者">
             <div className="kb2-collaborator-selected__head">
-              <strong>已选：{draft.length}</strong>
-              <span>确认后统一保存</span>
+              <strong>{`已选: ${draft.length + 1 + (showCurrentMember ? 1 : 0)}`}</strong>
             </div>
             <div className="kb2-collaborator-cards">
-              {draft.map((entry) => (
-                <div className="kb2-collaborator-card" key={entry.key}>
+              <div className="kb2-collaborator-row kb2-collaborator-owner">
+                <div className="kb2-collaborator-identity">
                   <span className="kb2-collaborator-avatar">
-                    {entry.avatarUrl ? (
-                      <img src={entry.avatarUrl} alt="" />
-                    ) : (
-                      entry.name.slice(0, 1)
-                    )}
+                    {ownerAvatarUrl ? <img src={ownerAvatarUrl} alt="" /> : '创'}
                   </span>
                   <div>
-                    <strong>{entry.name}</strong>
-                    <small>
-                      {entry.principalType === 'org'
-                        ? '部门'
-                        : entry.principalType === 'group'
-                          ? '群组'
-                          : '成员'}
-                    </small>
+                    <strong>{ownerName}</strong>
+                    <span>知识库所有者</span>
                   </div>
-                  {entry.role === 'owner' ? (
-                    <StatusTag value="创建者" tone="purple" />
-                  ) : (
-                    <ProductSelect
-                      value={entry.role}
-                      disabled={entry.protected || busy}
-                      aria-label={`${entry.name} 的角色`}
-                      onChange={(event) =>
-                        changeRole(entry.key, event.target.value as EditableRole)
-                      }
-                    >
-                      {Object.entries(ROLE_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </ProductSelect>
-                  )}
-                  <ProductIconButton
-                    label={`移除 ${entry.name}`}
-                    tone="danger"
-                    disabled={entry.protected || busy}
-                    onClick={() => removeDraft(entry.key)}
-                  >
-                    <DeleteIcon boxSize={3.5} />
-                  </ProductIconButton>
                 </div>
-              ))}
+              </div>
+              {showCurrentMember ? (
+                <div className="kb2-collaborator-row kb2-collaborator-current">
+                  <div className="kb2-collaborator-identity">
+                    <span className="kb2-collaborator-avatar">我</span>
+                    <div>
+                      <strong>{currentMemberName}</strong>
+                      <span>当前用户</span>
+                    </div>
+                  </div>
+                  <StatusTag value="受保护" tone="neutral" />
+                  <span aria-hidden="true" />
+                </div>
+              ) : null}
+              {draft.map((item) => {
+                const changeable = canChangeCollaborator(access, currentMemberId, item);
+                return (
+                  <div className="kb2-collaborator-row" key={collaboratorKey(item)}>
+                    <div className="kb2-collaborator-identity">
+                      <span className="kb2-collaborator-avatar">
+                        {item.avatarUrl ? (
+                          <img src={item.avatarUrl} alt="" />
+                        ) : (
+                          TYPE_ICONS[item.subjectType]
+                        )}
+                      </span>
+                      <div>
+                        <strong>{item.name}</strong>
+                        <span>{TYPE_LABELS[item.subjectType]}</span>
+                      </div>
+                    </div>
+                    <PermissionMenu
+                      name={item.name}
+                      value={item.permission}
+                      access={access}
+                      disabled={!changeable || saving}
+                      onChange={(permission) => {
+                        setDraft((current) =>
+                          current.map((candidate) =>
+                            collaboratorKey(candidate) === collaboratorKey(item)
+                              ? { ...candidate, permission }
+                              : candidate,
+                          ),
+                        );
+                      }}
+                    />
+                    <ProductIconButton
+                      label={`移除 ${item.name}`}
+                      tone="danger"
+                      disabled={!changeable || saving}
+                      onClick={() => {
+                        setDraft((current) =>
+                          current.filter(
+                            (candidate) => collaboratorKey(candidate) !== collaboratorKey(item),
+                          ),
+                        );
+                      }}
+                    >
+                      <CloseIcon boxSize={3.5} />
+                    </ProductIconButton>
+                  </div>
+                );
+              })}
             </div>
           </section>
         </div>
-      </ProductModal>
-      <ProductModal
-        open={transferOpen}
-        title="转移所有权"
-        description="转移后你将不再是该知识库的创建者。"
-        onClose={() => !transferBusy && setTransferOpen(false)}
-        footer={
-          <>
-            <ProductButton onClick={() => setTransferOpen(false)} disabled={transferBusy}>
-              取消
-            </ProductButton>
-            <ProductButton
-              tone="danger"
-              busy={transferBusy}
-              disabled={!transferMemberId}
-              onClick={() => void transferOwnership()}
-            >
-              确认转移所有权
-            </ProductButton>
-          </>
-        }
-      >
-        <ProductError error={transferError} />
-        <ProductField label="新所有者">
-          <ProductSelect
-            value={transferMemberId}
-            onChange={(event) => setTransferMemberId(event.target.value)}
-            disabled={transferCandidates.length === 0}
-          >
-            <option value="">
-              {transferCandidates.length === 0 ? '暂无满足条件的可管理成员' : '选择可管理成员'}
-            </option>
-            {transferCandidates.map((entry) => (
-              <option key={entry.memberId} value={entry.memberId}>
-                {entry.name}
-              </option>
-            ))}
-          </ProductSelect>
-        </ProductField>
-      </ProductModal>
-    </>
+      ) : null}
+    </ProductModal>
   );
 }

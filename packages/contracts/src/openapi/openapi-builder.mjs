@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const TARGET_CONTRACT_COUNTS = Object.freeze({
-  paths: 103,
-  operations: 132,
-  schemas: 161,
+  paths: 122,
+  operations: 156,
+  schemas: 188,
   parameters: 8,
 });
 
@@ -73,6 +73,7 @@ export const RUNTIME_OPERATION_IDS = Object.freeze([
   'API-ACL-RESUME',
   'API-COLLABORATOR-LIST',
   'API-COLLABORATOR-CREATE',
+  'API-COLLABORATOR-REPLACE',
   'API-COLLABORATOR-UPDATE',
   'API-COLLABORATOR-DELETE',
   'API-PERMISSION-ENABLE',
@@ -145,6 +146,29 @@ export const RUNTIME_OPERATION_IDS = Object.freeze([
   'API-OPS-CLEANUP',
   'API-OPS-RECONCILE',
   'API-OPS-OUTBOX-REPLAY',
+  'API-TEAM-LIST',
+  'API-TEAM-MEMBERS',
+  'API-TEAM-INVITE',
+  'API-TEAM-INVITE-REVOKE',
+  'API-TEAM-INVITE-ACCEPT',
+  'API-TEAM-INVITE-REJECT',
+  'API-TEAM-MEMBER-DELETE',
+  'API-TEAM-MEMBER-DEPARTMENTS',
+  'API-TEAM-TRANSFER',
+  'API-TEAM-DEPARTMENT-LIST',
+  'API-TEAM-DEPARTMENT-CREATE',
+  'API-TEAM-DEPARTMENT-UPDATE',
+  'API-TEAM-DEPARTMENT-MOVE',
+  'API-TEAM-DEPARTMENT-DELETE',
+  'API-TEAM-DEPARTMENT-MEMBERS',
+  'API-TEAM-GROUP-LIST',
+  'API-TEAM-GROUP-CREATE',
+  'API-TEAM-GROUP-UPDATE',
+  'API-TEAM-GROUP-MEMBERS',
+  'API-TEAM-GROUP-TRANSFER',
+  'API-TEAM-GROUP-DELETE',
+  'API-TEAM-PRINCIPAL-SEARCH',
+  'API-SPACE-AUTH-CHECK',
 ]);
 
 const HTTP_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace']);
@@ -197,6 +221,9 @@ function operationEntries(document) {
 
 function groupOf(operationId) {
   if (/^API-(HEALTH|OPENAPI|OPS-STATUS)/.test(operationId)) return 'system';
+  if (operationId === 'API-SPACE-AUTH-CHECK' || operationId.startsWith('API-TEAM-')) {
+    return 'team';
+  }
   if (operationId.startsWith('API-SPACE-')) return 'space';
   if (operationId.startsWith('API-DIRECTORY-')) return 'directory';
   if (operationId.startsWith('API-SOURCE-')) return 'source';
@@ -247,6 +274,9 @@ function stageOf(operationId) {
 }
 
 function capabilityIdsOf(operationId) {
+  if (operationId.startsWith('API-TEAM-') || operationId === 'API-SPACE-AUTH-CHECK') {
+    return ['AUTH-001', 'AUTH-002', 'AUTH-003', 'AUTH-004'];
+  }
   if (operationId === 'API-SPACE-REFERENCES') return ['KB-002', 'KB-003'];
   if (
     [
@@ -439,7 +469,7 @@ export function buildKnowledgeContractArtifacts(repoRoot) {
       parameters: actualCounts.parameters,
       runtimeOperations: runtimeRoutes.length,
       deferredOperations: deferredRoutes.length,
-      canonicalCollections: 25,
+      canonicalCollections: 32,
       vectorProfiles: 4,
       canonicalQueues: 13,
     },

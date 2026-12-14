@@ -2722,12 +2722,46 @@
       "get": {
         "operationId": "API-SPACE-TRAINING-ERRORS",
         "summary": "按 Source 分组列出知识库训练异常",
-        "tags": ["Source"],
+        "tags": [
+          "Source"
+        ],
         "parameters": [
-          {"name":"spaceId","in":"path","required":true,"schema":{"type":"string"}},
-          {"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},
-          {"name":"cursor","in":"query","required":false,"schema":{"type":"string"}},
-          {"name":"X-Workspace-Id","in":"header","required":true,"schema":{"type":"string"},"example":"ws_acme_cn"}
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          }
         ],
         "x-required-scope": "knowledge:read",
         "x-rate-limit": "100 QPS/workspace",
@@ -2735,15 +2769,66 @@
         "x-audit": false,
         "x-downstream-allowed": false,
         "responses": {
-          "200": {"description":"训练异常分组","content":{"application/json":{"schema":{"type":"object","required":["success","data","traceId","requestId"],"properties":{"success":{"type":"boolean","const":true},"data":{"$ref":"#/components/schemas/TrainingErrorGroupList"},"traceId":{"type":"string"},"requestId":{"type":"string"}}}}}},
-          "400":{"$ref":"#/components/responses/Problem400"},
-          "401":{"$ref":"#/components/responses/Problem401"},
-          "403":{"$ref":"#/components/responses/Problem403"},
-          "404":{"$ref":"#/components/responses/Problem404"},
-          "429":{"$ref":"#/components/responses/Problem429"},
-          "500":{"$ref":"#/components/responses/Problem500"}
+          "200": {
+            "description": "训练异常分组",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingErrorGroupList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
         },
-        "security":[{"JWTAuth":[]},{"APIKeyAuth":["knowledge:read"]}]
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
       }
     },
     "/v1/knowledge/sources/{sourceId}": {
@@ -4030,84 +4115,355 @@
       "get": {
         "operationId": "API-SOURCE-TRAINING-DETAIL",
         "summary": "获取 Source 训练阶段详情",
-        "tags": ["Source"],
-        "parameters": [
-          {"name":"sourceId","in":"path","required":true,"schema":{"type":"string"}},
-          {"name":"X-Workspace-Id","in":"header","required":true,"schema":{"type":"string"},"example":"ws_acme_cn"}
+        "tags": [
+          "Source"
         ],
-        "x-required-scope":"knowledge:read",
-        "x-rate-limit":"100 QPS/workspace",
-        "x-timeout-ms":5000,
-        "x-audit":false,
-        "x-downstream-allowed":false,
-        "responses":{
-          "200":{"description":"训练详情","content":{"application/json":{"schema":{"type":"object","required":["success","data","traceId","requestId"],"properties":{"success":{"type":"boolean","const":true},"data":{"$ref":"#/components/schemas/TrainingDetail"},"traceId":{"type":"string"},"requestId":{"type":"string"}}}}}},
-          "400":{"$ref":"#/components/responses/Problem400"},
-          "401":{"$ref":"#/components/responses/Problem401"},
-          "403":{"$ref":"#/components/responses/Problem403"},
-          "404":{"$ref":"#/components/responses/Problem404"},
-          "429":{"$ref":"#/components/responses/Problem429"},
-          "500":{"$ref":"#/components/responses/Problem500"}
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "训练详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingDetail"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
         },
-        "security":[{"JWTAuth":[]},{"APIKeyAuth":["knowledge:read"]}]
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
       }
     },
     "/v1/knowledge/sources/{sourceId}/training-errors": {
       "get": {
         "operationId": "API-SOURCE-TRAINING-ERRORS",
         "summary": "获取 Source 分块训练异常",
-        "tags": ["Source"],
-        "parameters": [
-          {"name":"sourceId","in":"path","required":true,"schema":{"type":"string"}},
-          {"name":"limit","in":"query","required":false,"schema":{"type":"integer","minimum":1,"maximum":100,"default":20}},
-          {"name":"cursor","in":"query","required":false,"schema":{"type":"string"}},
-          {"name":"X-Workspace-Id","in":"header","required":true,"schema":{"type":"string"},"example":"ws_acme_cn"}
+        "tags": [
+          "Source"
         ],
-        "x-required-scope":"knowledge:read",
-        "x-rate-limit":"100 QPS/workspace",
-        "x-timeout-ms":5000,
-        "x-audit":false,
-        "x-downstream-allowed":false,
-        "responses":{
-          "200":{"description":"训练异常列表","content":{"application/json":{"schema":{"type":"object","required":["success","data","traceId","requestId"],"properties":{"success":{"type":"boolean","const":true},"data":{"$ref":"#/components/schemas/TrainingErrorList"},"traceId":{"type":"string"},"requestId":{"type":"string"}}}}}},
-          "400":{"$ref":"#/components/responses/Problem400"},
-          "401":{"$ref":"#/components/responses/Problem401"},
-          "403":{"$ref":"#/components/responses/Problem403"},
-          "404":{"$ref":"#/components/responses/Problem404"},
-          "429":{"$ref":"#/components/responses/Problem429"},
-          "500":{"$ref":"#/components/responses/Problem500"}
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "训练异常列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingErrorList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
         },
-        "security":[{"JWTAuth":[]},{"APIKeyAuth":["knowledge:read"]}]
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
       }
     },
     "/v1/knowledge/sources/{sourceId}/training-errors/retry": {
       "post": {
-        "operationId":"API-SOURCE-TRAINING-RETRY",
-        "summary":"重试 Source 训练异常",
-        "tags":["Source"],
-        "parameters":[
-          {"name":"sourceId","in":"path","required":true,"schema":{"type":"string"}},
-          {"name":"X-Workspace-Id","in":"header","required":true,"schema":{"type":"string"},"example":"ws_acme_cn"},
-          {"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string","minLength":16,"maxLength":128}}
+        "operationId": "API-SOURCE-TRAINING-RETRY",
+        "summary": "重试 Source 训练异常",
+        "tags": [
+          "Source"
         ],
-        "x-required-scope":"knowledge:write",
-        "x-rate-limit":"30 QPS/workspace",
-        "x-timeout-ms":15000,
-        "x-audit":true,
-        "x-downstream-allowed":false,
-        "responses":{
-          "200":{"description":"全部重试已受理","content":{"application/json":{"schema":{"type":"object","required":["success","data","traceId","requestId"],"properties":{"success":{"type":"boolean","const":true},"data":{"$ref":"#/components/schemas/TrainingRetryResult"},"traceId":{"type":"string"},"requestId":{"type":"string"}}}}}},
-          "207":{"description":"部分重试已受理","content":{"application/json":{"schema":{"type":"object","required":["success","data","traceId","requestId"],"properties":{"success":{"type":"boolean","const":true},"data":{"$ref":"#/components/schemas/TrainingRetryResult"},"traceId":{"type":"string"},"requestId":{"type":"string"}}}}}},
-          "400":{"$ref":"#/components/responses/Problem400"},
-          "401":{"$ref":"#/components/responses/Problem401"},
-          "403":{"$ref":"#/components/responses/Problem403"},
-          "404":{"$ref":"#/components/responses/Problem404"},
-          "409":{"$ref":"#/components/responses/Problem409"},
-          "429":{"$ref":"#/components/responses/Problem429"},
-          "500":{"$ref":"#/components/responses/Problem500"}
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Workspace-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ws_acme_cn"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scope": "knowledge:write",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "全部重试已受理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingRetryResult"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "部分重试已受理",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrainingRetryResult"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          }
         },
-        "requestBody":{"required":false,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/TrainingRetryRequest"}}}},
-        "security":[{"JWTAuth":[]},{"APIKeyAuth":["knowledge:write"]}]
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingRetryRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:write"
+            ]
+          }
+        ]
       }
     },
     "/v1/knowledge/sources/{sourceId}/segments": {
@@ -7869,26 +8225,16 @@
             }
           }
         }
-      }
-    },
-    "/v1/knowledge/spaces/{spaceId}/collaborators/{memberId}": {
-      "patch": {
-        "operationId": "API-COLLABORATOR-UPDATE",
-        "summary": "更新协作者权限",
+      },
+      "put": {
+        "operationId": "API-COLLABORATOR-REPLACE",
+        "summary": "原子替换 Knowledge Space 协作者",
         "tags": [
           "权限"
         ],
         "parameters": [
           {
             "name": "spaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "memberId",
             "in": "path",
             "required": true,
             "schema": {
@@ -7941,7 +8287,7 @@
         "x-downstream-allowed": false,
         "responses": {
           "200": {
-            "description": "协作者",
+            "description": "原子更新后的协作者快照",
             "content": {
               "application/json": {
                 "schema": {
@@ -7958,7 +8304,7 @@
                       "const": true
                     },
                     "data": {
-                      "$ref": "#/components/schemas/Collaborator"
+                      "$ref": "#/components/schemas/CollaboratorSnapshot"
                     },
                     "traceId": {
                       "type": "string"
@@ -7971,10 +8317,8 @@
                 "example": {
                   "success": true,
                   "data": {
-                    "memberId": "mem_01JABCDEF",
-                    "role": "write",
-                    "status": "active",
-                    "grantedAt": "2026-10-21T09:00:00+08:00"
+                    "items": [],
+                    "permissionRevision": 4
                   },
                   "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
                   "requestId": "req_01JABCDEF123"
@@ -8002,12 +8346,6 @@
           },
           "500": {
             "$ref": "#/components/responses/Problem500"
-          },
-          "502": {
-            "$ref": "#/components/responses/Problem502"
-          },
-          "504": {
-            "$ref": "#/components/responses/Problem504"
           }
         },
         "security": [
@@ -8025,119 +8363,21 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CollaboratorUpdate"
+                "$ref": "#/components/schemas/CollaboratorReplace"
               },
               "example": {
-                "role": "manage",
-                "version": 3
+                "collaborators": [
+                  {
+                    "subjectType": "member",
+                    "subjectId": "mem_01JABCDEF",
+                    "permission": "read"
+                  }
+                ],
+                "expectedPermissionRevision": 3
               }
             }
           }
         }
-      },
-      "delete": {
-        "operationId": "API-COLLABORATOR-DELETE",
-        "summary": "移除协作者",
-        "tags": [
-          "权限"
-        ],
-        "parameters": [
-          {
-            "name": "spaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "memberId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Workspace-Id",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "ws_acme_cn"
-          },
-          {
-            "name": "X-Request-Id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "example": "req_01JABCDEF123"
-          },
-          {
-            "name": "traceparent",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "example": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 16,
-              "maxLength": 128
-            },
-            "example": "8c45a1f2-0ee1-4e21-937b-1a2e4c2f0921"
-          }
-        ],
-        "x-required-scope": "knowledge:manage",
-        "x-rate-limit": "30 QPS/workspace",
-        "x-timeout-ms": 15000,
-        "x-audit": true,
-        "x-downstream-allowed": false,
-        "responses": {
-          "204": {
-            "description": "操作完成，无响应体"
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem400"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem401"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem403"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem404"
-          },
-          "409": {
-            "$ref": "#/components/responses/Problem409"
-          },
-          "429": {
-            "$ref": "#/components/responses/Problem429"
-          },
-          "500": {
-            "$ref": "#/components/responses/Problem500"
-          }
-        },
-        "security": [
-          {
-            "JWTAuth": []
-          },
-          {
-            "APIKeyAuth": [
-              "knowledge:manage"
-            ]
-          }
-        ]
       }
     },
     "/v1/knowledge/spaces/{spaceId}/ownership-transfer": {
@@ -20798,6 +21038,2977 @@
           }
         }
       }
+    },
+    "/v1/knowledge/teams": {
+      "get": {
+        "operationId": "API-TEAM-LIST",
+        "summary": "列出当前账号所属团队与待接受邀请",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeamList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/members": {
+      "get": {
+        "operationId": "API-TEAM-MEMBERS",
+        "summary": "分页获取团队成员",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeamMemberList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/invitations": {
+      "post": {
+        "operationId": "API-TEAM-INVITE",
+        "summary": "邀请 DSH 账号加入团队",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InvitationResult"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/invitations/{invitationId}": {
+      "delete": {
+        "operationId": "API-TEAM-INVITE-REVOKE",
+        "summary": "撤销团队邀请",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/invitations/{invitationId}/accept": {
+      "post": {
+        "operationId": "API-TEAM-INVITE-ACCEPT",
+        "summary": "接受团队邀请",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:write",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationToken"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeamMember"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/invitations/{invitationId}/reject": {
+      "post": {
+        "operationId": "API-TEAM-INVITE-REJECT",
+        "summary": "拒绝团队邀请",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:write",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationToken"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/members/{memberId}": {
+      "delete": {
+        "operationId": "API-TEAM-MEMBER-DELETE",
+        "summary": "移除团队成员并清理 ACL",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/members/{memberId}/departments": {
+      "put": {
+        "operationId": "API-TEAM-MEMBER-DEPARTMENTS",
+        "summary": "覆盖成员所属部门",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentMembers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/ownership-transfer": {
+      "post": {
+        "operationId": "API-TEAM-TRANSFER",
+        "summary": "转让团队所有权",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamOwnershipTransfer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeamSummary"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/departments": {
+      "get": {
+        "operationId": "API-TEAM-DEPARTMENT-LIST",
+        "summary": "获取团队部门树",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DepartmentList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "API-TEAM-DEPARTMENT-CREATE",
+        "summary": "创建团队部门",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Department"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/departments/{departmentId}": {
+      "patch": {
+        "operationId": "API-TEAM-DEPARTMENT-UPDATE",
+        "summary": "更新团队部门",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Department"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "API-TEAM-DEPARTMENT-DELETE",
+        "summary": "删除空部门并清理 ACL",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionedMutation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/departments/{departmentId}/move": {
+      "post": {
+        "operationId": "API-TEAM-DEPARTMENT-MOVE",
+        "summary": "移动团队部门",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentMove"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/departments/{departmentId}/members": {
+      "put": {
+        "operationId": "API-TEAM-DEPARTMENT-MEMBERS",
+        "summary": "覆盖部门成员",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentMemberIds"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/groups": {
+      "get": {
+        "operationId": "API-TEAM-GROUP-LIST",
+        "summary": "获取团队群组",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/GroupList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "API-TEAM-GROUP-CREATE",
+        "summary": "创建团队群组",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Group"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/groups/{groupId}": {
+      "patch": {
+        "operationId": "API-TEAM-GROUP-UPDATE",
+        "summary": "更新团队群组",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Group"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "API-TEAM-GROUP-DELETE",
+        "summary": "删除群组并清理 ACL",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/groups/{groupId}/members": {
+      "put": {
+        "operationId": "API-TEAM-GROUP-MEMBERS",
+        "summary": "覆盖群组成员与角色",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupMembers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/groups/{groupId}/ownership-transfer": {
+      "post": {
+        "operationId": "API-TEAM-GROUP-TRANSFER",
+        "summary": "转让群组所有权",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamOwnershipTransfer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/teams/{teamId}/principals": {
+      "get": {
+        "operationId": "API-TEAM-PRINCIPAL-SEARCH",
+        "summary": "搜索协作者候选主体",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "100 QPS/workspace",
+        "x-timeout-ms": 5000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TeamPrincipalList"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/spaces/{spaceId}/auth-check": {
+      "post": {
+        "operationId": "API-SPACE-AUTH-CHECK",
+        "summary": "校验当前用户对知识库的最终权限",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:read",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": false,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AuthorizationCheck"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:read"
+            ]
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/spaces/{spaceId}/collaborators/{subjectType}/{subjectId}": {
+      "patch": {
+        "operationId": "API-COLLABORATOR-UPDATE",
+        "summary": "更新协作者权限",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollaboratorUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Collaborator"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "API-COLLABORATOR-DELETE",
+        "summary": "删除协作者",
+        "tags": [
+          "团队管理"
+        ],
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/WorkspaceHeader"
+          },
+          {
+            "$ref": "#/components/parameters/RequestIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TraceParentHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyHeader"
+          }
+        ],
+        "x-required-scope": "knowledge:manage",
+        "x-rate-limit": "30 QPS/workspace",
+        "x-timeout-ms": 15000,
+        "x-audit": true,
+        "x-downstream-allowed": false,
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "traceId",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "traceId": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Problem504"
+          }
+        },
+        "security": [
+          {
+            "JWTAuth": []
+          },
+          {
+            "APIKeyAuth": [
+              "knowledge:manage"
+            ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -21712,94 +24923,345 @@
       },
       "TrainingStage": {
         "type": "object",
-        "required": ["mode", "status", "queuedCount", "trainingCount", "errorCount"],
+        "required": [
+          "mode",
+          "status",
+          "queuedCount",
+          "trainingCount",
+          "errorCount"
+        ],
         "properties": {
-          "mode": {"type":"string","enum":["parse","imageParse","qa","image","auto","index","rebuild","ready"]},
-          "status": {"type":"string","enum":["not_started","waiting","running","ready","error"]},
-          "queuedCount": {"type":"integer","minimum":0},
-          "trainingCount": {"type":"integer","minimum":0},
-          "errorCount": {"type":"integer","minimum":0}
+          "mode": {
+            "type": "string",
+            "enum": [
+              "parse",
+              "imageParse",
+              "qa",
+              "image",
+              "auto",
+              "index",
+              "rebuild",
+              "ready"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "waiting",
+              "running",
+              "ready",
+              "error"
+            ]
+          },
+          "queuedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trainingCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errorCount": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "TrainingDetail": {
         "type": "object",
-        "required": ["sourceId","trainingType","stages","totalErrors","trainedCount"],
+        "required": [
+          "sourceId",
+          "trainingType",
+          "stages",
+          "totalErrors",
+          "trainedCount"
+        ],
         "properties": {
-          "sourceId": {"type":"string","pattern":"^[a-f0-9]{24}$"},
-          "trainingType": {"type":"string","enum":["chunk","qa","imageParse"]},
-          "stages": {"type":"array","items":{"$ref":"#/components/schemas/TrainingStage"}},
-          "totalErrors": {"type":"integer","minimum":0},
-          "trainedCount": {"type":"integer","minimum":0}
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "trainingType": {
+            "type": "string",
+            "enum": [
+              "chunk",
+              "qa",
+              "imageParse"
+            ]
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingStage"
+            }
+          },
+          "totalErrors": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trainedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "TrainingError": {
         "type": "object",
-        "required": ["id","sourceId","dataId","chunkIndex","stage","status","error","editable","deletable","version"],
+        "required": [
+          "id",
+          "sourceId",
+          "dataId",
+          "chunkIndex",
+          "stage",
+          "status",
+          "error",
+          "editable",
+          "deletable",
+          "version"
+        ],
         "properties": {
-          "id": {"type":"string","pattern":"^[a-f0-9]{24}$"},
-          "sourceId": {"type":"string","pattern":"^[a-f0-9]{24}$"},
-          "dataId": {"type":["string","null"],"pattern":"^[a-f0-9]{24}$"},
-          "chunkIndex": {"type":["integer","null"],"minimum":0},
-          "stage": {"type":"string","enum":["parse","imageParse","qa","image","auto","index","rebuild"]},
-          "status": {"type":"string","enum":["error","rebuild_failed"]},
-          "error": {"type":"object","required":["code","retryable"],"properties":{"code":{"type":"string"},"retryable":{"type":"boolean"}}},
-          "editable": {"type":"boolean"},
-          "deletable": {"type":"boolean"},
-          "version": {"type":["integer","null"],"minimum":1}
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "dataId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "chunkIndex": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "parse",
+              "imageParse",
+              "qa",
+              "image",
+              "auto",
+              "index",
+              "rebuild"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "error",
+              "rebuild_failed"
+            ]
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              }
+            }
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "deletable": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
         }
       },
       "TrainingErrorList": {
         "type": "object",
-        "required": ["items","pageInfo"],
+        "required": [
+          "items",
+          "pageInfo"
+        ],
         "properties": {
-          "items": {"type":"array","items":{"$ref":"#/components/schemas/TrainingError"}},
-          "pageInfo": {"$ref":"#/components/schemas/PageInfo"}
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingError"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
         }
       },
       "TrainingErrorSource": {
         "type": "object",
-        "required": ["id","name","kind","processingStatus"],
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "processingStatus"
+        ],
         "properties": {
-          "id": {"type":"string","pattern":"^[a-f0-9]{24}$"},
-          "name": {"type":"string"},
-          "kind": {"type":"string","enum":["file","text","url","template","backup","api_library","feishu","yuque","dingtalk","image"]},
-          "processingStatus": {"type":"string"}
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "text",
+              "url",
+              "template",
+              "backup",
+              "api_library",
+              "feishu",
+              "yuque",
+              "dingtalk",
+              "image"
+            ]
+          },
+          "processingStatus": {
+            "type": "string"
+          }
         }
       },
       "TrainingErrorGroup": {
         "type": "object",
-        "required": ["source","errorCount","items","hasMoreItems","nextItemCursor"],
+        "required": [
+          "source",
+          "errorCount",
+          "items",
+          "hasMoreItems",
+          "nextItemCursor"
+        ],
         "properties": {
-          "source": {"$ref":"#/components/schemas/TrainingErrorSource"},
-          "errorCount": {"type":"integer","minimum":1},
-          "items": {"type":"array","items":{"$ref":"#/components/schemas/TrainingError"}},
-          "hasMoreItems": {"type":"boolean"},
-          "nextItemCursor": {"type":["string","null"]}
+          "source": {
+            "$ref": "#/components/schemas/TrainingErrorSource"
+          },
+          "errorCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingError"
+            }
+          },
+          "hasMoreItems": {
+            "type": "boolean"
+          },
+          "nextItemCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       },
       "TrainingErrorGroupList": {
         "type": "object",
-        "required": ["items","pageInfo"],
+        "required": [
+          "items",
+          "pageInfo"
+        ],
         "properties": {
-          "items": {"type":"array","items":{"$ref":"#/components/schemas/TrainingErrorGroup"}},
-          "pageInfo": {"$ref":"#/components/schemas/PageInfo"}
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingErrorGroup"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
         }
       },
       "TrainingRetryRequest": {
         "type": "object",
         "properties": {
-          "errorIds": {"type":"array","minItems":1,"maxItems":100,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-f0-9]{24}$"}}
+          "errorIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            }
+          }
         }
       },
       "TrainingRetryResult": {
         "type": "object",
-        "required": ["requested","succeeded","failed","items"],
+        "required": [
+          "requested",
+          "succeeded",
+          "failed",
+          "items"
+        ],
         "properties": {
-          "code": {"type":"string","const":"KNOWLEDGE_PARTIAL_SUCCESS"},
-          "requested": {"type":"integer","minimum":0},
-          "succeeded": {"type":"integer","minimum":0},
-          "failed": {"type":"integer","minimum":0},
-          "items": {"type":"array","items":{"type":"object","required":["id","success"],"properties":{"id":{"type":"string"},"success":{"type":"boolean"},"code":{"type":"string"},"jobId":{"type":"string"}}}}
+          "code": {
+            "type": "string",
+            "const": "KNOWLEDGE_PARTIAL_SUCCESS"
+          },
+          "requested": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "succeeded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "success"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "success": {
+                  "type": "boolean"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "jobId": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       },
       "PageInfo": {
@@ -23220,42 +26682,37 @@
       "Collaborator": {
         "type": "object",
         "required": [
-          "memberId",
-          "role",
-          "status",
-          "grantedAt"
+          "subjectType",
+          "subjectId",
+          "permission"
         ],
         "properties": {
-          "memberId": {
+          "subjectType": {
             "type": "string",
-            "examples": [
-              "mem_01JABCDEF"
+            "enum": [
+              "member",
+              "department",
+              "group"
             ]
           },
-          "role": {
+          "subjectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "permission": {
             "type": "string",
             "enum": [
               "read",
               "write",
-              "manage",
-              "owner"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "revoked"
-            ],
-            "examples": [
-              "active"
-            ]
-          },
-          "grantedAt": {
-            "type": "string",
-            "format": "date-time",
-            "examples": [
-              "2026-10-21T10:00:00+08:00"
+              "manage"
             ]
           }
         }
@@ -26892,43 +30349,123 @@
       "CollaboratorCreate": {
         "type": "object",
         "required": [
-          "memberId",
-          "role"
+          "subjectType",
+          "subjectId",
+          "permission"
         ],
         "properties": {
-          "memberId": {
+          "subjectType": {
+            "type": "string",
+            "enum": [
+              "member",
+              "department",
+              "group"
+            ]
+          },
+          "subjectId": {
             "type": "string"
           },
-          "role": {
+          "permission": {
             "type": "string",
             "enum": [
               "read",
               "write",
-              "manage",
-              "owner"
+              "manage"
             ]
+          },
+          "expectedPermissionRevision": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
       "CollaboratorUpdate": {
         "type": "object",
         "required": [
-          "role",
-          "version"
+          "permission",
+          "expectedPermissionRevision"
         ],
         "properties": {
-          "role": {
+          "permission": {
             "type": "string",
             "enum": [
               "read",
               "write",
-              "manage",
-              "owner"
+              "manage"
             ]
           },
-          "version": {
+          "expectedPermissionRevision": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 0
+          }
+        }
+      },
+      "CollaboratorReplace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "collaborators",
+          "expectedPermissionRevision"
+        ],
+        "properties": {
+          "collaborators": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "subjectType",
+                "subjectId",
+                "permission"
+              ],
+              "properties": {
+                "subjectType": {
+                  "type": "string",
+                  "enum": [
+                    "member",
+                    "department",
+                    "group"
+                  ]
+                },
+                "subjectId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "permission": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "write",
+                    "manage"
+                  ]
+                }
+              }
+            }
+          },
+          "expectedPermissionRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CollaboratorSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "permissionRevision"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Collaborator"
+            }
+          },
+          "permissionRevision": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -29169,6 +32706,654 @@
           },
           "job": {
             "$ref": "#/components/schemas/Job"
+          }
+        }
+      },
+      "TeamSummary": {
+        "type": "object",
+        "required": [
+          "teamId",
+          "name",
+          "ownerMemberId",
+          "status",
+          "version"
+        ],
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ownerMemberId": {
+            "type": "string"
+          },
+          "memberId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TeamList": {
+        "type": "object",
+        "required": [
+          "items",
+          "invitations"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            }
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TeamMember": {
+        "type": "object",
+        "required": [
+          "memberId",
+          "accountId",
+          "name",
+          "status",
+          "role",
+          "joinedAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "memberId": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "pending",
+              "leave"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ]
+          },
+          "departmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "contact": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TeamMemberList": {
+        "type": "object",
+        "required": [
+          "items",
+          "pageInfo"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamMember"
+            }
+          },
+          "pageInfo": {
+            "type": "object",
+            "required": [
+              "nextCursor",
+              "hasMore"
+            ],
+            "properties": {
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "InvitationCreate": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "name"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "InvitationToken": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "InvitationResult": {
+        "type": "object",
+        "required": [
+          "invitationId",
+          "accountId",
+          "name",
+          "token",
+          "expiresAt"
+        ],
+        "properties": {
+          "invitationId": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Department": {
+        "type": "object",
+        "required": [
+          "departmentId",
+          "name",
+          "path",
+          "version"
+        ],
+        "properties": {
+          "departmentId": {
+            "type": "string"
+          },
+          "parentDepartmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "memberCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "childCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "DepartmentList": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Department"
+            }
+          }
+        }
+      },
+      "DepartmentCreate": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "parentDepartmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "avatarUrl": {
+            "type": "string",
+            "maxLength": 262144,
+            "description": "An HTTP(S) image URL or a data:image/png, data:image/jpeg, or data:image/webp base64 URI."
+          }
+        }
+      },
+      "DepartmentUpdate": {
+        "type": "object",
+        "required": [
+          "name",
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "avatarUrl": {
+            "type": "string",
+            "maxLength": 262144,
+            "description": "An HTTP(S) image URL or a data:image/png, data:image/jpeg, or data:image/webp base64 URI."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "DepartmentMove": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "parentDepartmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "DepartmentMembers": {
+        "type": "object",
+        "required": [
+          "departmentIds"
+        ],
+        "properties": {
+          "departmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DepartmentMemberIds": {
+        "type": "object",
+        "required": [
+          "memberIds"
+        ],
+        "properties": {
+          "memberIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GroupMember": {
+        "type": "object",
+        "required": [
+          "memberId",
+          "role"
+        ],
+        "properties": {
+          "memberId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "member"
+            ]
+          }
+        }
+      },
+      "Group": {
+        "type": "object",
+        "required": [
+          "groupId",
+          "name",
+          "ownerMemberId",
+          "members",
+          "version"
+        ],
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ownerMemberId": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupMember"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "GroupList": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            }
+          }
+        }
+      },
+      "GroupCreate": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "GroupUpdate": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "GroupMembers": {
+        "type": "object",
+        "required": [
+          "members",
+          "version"
+        ],
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupMember"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "TeamOwnershipTransfer": {
+        "type": "object",
+        "required": [
+          "targetMemberId",
+          "version"
+        ],
+        "properties": {
+          "targetMemberId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "TeamPrincipal": {
+        "type": "object",
+        "required": [
+          "subjectType",
+          "subjectId",
+          "name"
+        ],
+        "properties": {
+          "subjectType": {
+            "type": "string",
+            "enum": [
+              "member",
+              "department",
+              "group"
+            ]
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TeamPrincipalList": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamPrincipal"
+            }
+          }
+        }
+      },
+      "AuthorizationCheckRequest": {
+        "type": "object",
+        "required": [
+          "permission"
+        ],
+        "properties": {
+          "permission": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write",
+              "manage"
+            ]
+          }
+        }
+      },
+      "AuthorizationCheck": {
+        "type": "object",
+        "required": [
+          "allowed",
+          "permission",
+          "permissionRevision",
+          "source"
+        ],
+        "properties": {
+          "allowed": {
+            "type": "boolean",
+            "const": true
+          },
+          "permission": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write",
+              "manage",
+              "owner"
+            ]
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "isTeamOwner": {
+            "type": "boolean"
+          },
+          "permissionRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "resource-owner",
+                  "workspace-owner",
+                  "team-owner",
+                  "api-key",
+                  "member",
+                  "department",
+                  "group",
+                  "workspace"
+                ]
+              },
+              "principalId": {
+                "type": "string"
+              }
+            }
           }
         }
       }

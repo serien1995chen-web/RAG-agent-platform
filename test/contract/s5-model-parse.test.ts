@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TARGET_CONTRACT_COUNTS } from '../../packages/contracts/src';
 
 const root = join(import.meta.dirname, '..', '..');
 const openapi = JSON.parse(
@@ -242,7 +243,7 @@ describe('S5 model and parse frozen contract', () => {
   });
 
   it('keeps S5 operation wiring separate from the S6 worker registry', () => {
-    expect(runtime.operations).toHaveLength(132);
+    expect(runtime.operations).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
     expect(deferred.operations).toHaveLength(0);
     const worker = readFileSync(
       join(root, 'projects', 'app', 'src', 'runtime', 'knowledge-worker.ts'),

@@ -32,12 +32,12 @@ describe('S8 contract and runtime closure', () => {
       expect(runtime.has(operationId), operationId).toBe(true);
       expect(deferred.has(operationId), operationId).toBe(false);
     }
-    expect(RUNTIME_ROUTE_REGISTRY).toHaveLength(132);
+    expect(RUNTIME_ROUTE_REGISTRY).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
     expect(DEFERRED_OPERATION_MANIFEST).toHaveLength(0);
     expect(TARGET_CONTRACT_COUNTS).toEqual({
-      paths: 103,
-      operations: 132,
-      schemas: 161,
+      paths: 122,
+      operations: 156,
+      schemas: 188,
       parameters: 8,
     });
   });

@@ -240,7 +240,7 @@ describe('FastGPT local-file import parity', () => {
 
       observations.targetDirectoryCount = await page.getByText('目标目录', { exact: true }).count();
       observations.importHeadingCount = await page
-        .getByRole('heading', { name: '新建 / 导入' })
+        .getByRole('heading', { name: '新建/导入' })
         .count();
       observations.importSubtitleCount = await page.getByText('导入到', { exact: false }).count();
       observations.exitVisible = await page

@@ -5,8 +5,14 @@ import type { KnowledgeProblem } from '@kb/contracts';
 export interface ConsoleSession {
   workspaceId: string;
   memberId: string;
+  accountId?: string;
+  accountName?: string;
   scopes: string[];
   isWorkspaceOwner: boolean;
+  membershipStatus?: 'active' | 'pending';
+  pendingInvitationId?: string;
+  groupIds?: string[];
+  departmentIds?: string[];
   expiresIn: number;
 }
 
@@ -103,6 +109,11 @@ export function ensureConsoleSession(): Promise<ConsoleSession> {
 
 function resetConsoleSession(): void {
   sessionPromise = undefined;
+}
+
+export function refreshConsoleSession(): Promise<ConsoleSession> {
+  resetConsoleSession();
+  return ensureConsoleSession();
 }
 
 export function ensureConsoleDirectory(): Promise<ConsoleDirectory> {

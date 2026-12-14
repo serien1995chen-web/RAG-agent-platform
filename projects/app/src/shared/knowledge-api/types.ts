@@ -6,9 +6,16 @@ import type { NextApiRequest } from 'next';
 export interface KnowledgeAuthSubject {
   authType: 'jwt' | 'api_key';
   memberId: string;
+  accountId?: string;
+  accountName?: string;
   workspaceIds: readonly string[];
   scopes: readonly string[];
   isWorkspaceOwner?: boolean;
+  isTeamOwner?: boolean;
+  membershipStatus?: 'active' | 'pending';
+  pendingInvitationId?: string;
+  groupIds?: readonly string[];
+  departmentIds?: readonly string[];
   apiKeyId?: string;
   apiKeyPrefix?: string;
   spaceIds?: readonly string[];
@@ -20,7 +27,15 @@ export interface KnowledgeRequestContext {
   subject: KnowledgeAuthSubject;
   workspaceId: string;
   memberId: string;
+  accountId?: string;
+  accountName?: string;
   scopes: readonly string[];
+  isWorkspaceOwner?: boolean;
+  isTeamOwner?: boolean;
+  membershipStatus?: 'active' | 'pending';
+  pendingInvitationId?: string;
+  groupIds?: readonly string[];
+  departmentIds?: readonly string[];
   requestId: string;
   traceId: string;
 }

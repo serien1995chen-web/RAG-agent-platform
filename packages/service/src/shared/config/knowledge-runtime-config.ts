@@ -37,7 +37,7 @@ const EnvironmentSchema = z.object({
   KB_FILE_PUBLIC_BASE_URL: z.string().url().default('http://127.0.0.1:3010'),
   KB_FILE_TICKET_SECRET_REF: z.string().min(1).default('env:KB_FILE_TICKET_SECRET'),
   KB_CREDENTIAL_ENCRYPTION_KEY_REF: z.string().min(1).default('env:KB_CREDENTIAL_ENCRYPTION_KEY'),
-  KB_AUTH_MODE: z.enum(['mock', 'iam']).default('mock'),
+  KB_AUTH_MODE: z.enum(['mock', 'iam', 'dsh']).default('mock'),
   KB_MOCK_AUTH_TOKEN: z.string().min(16).optional(),
   KB_MOCK_WORKSPACE_ID: z.string().min(1).max(64).optional(),
   KB_MOCK_MEMBER_ID: z.string().min(1).max(128).optional(),
@@ -45,6 +45,10 @@ const EnvironmentSchema = z.object({
   KB_CONSOLE_DIRECTORY_FILE: z.string().trim().min(1).optional(),
   KB_MOCK_SCOPES: z.string().default('knowledge:read,knowledge:write,knowledge:manage'),
   KB_MOCK_WORKSPACE_OWNER: z.enum(['true', 'false']).default('false'),
+  KB_DSH_BRIDGE_SECRET_FILE: z.string().trim().min(1).optional(),
+  KB_DSH_CLOCK_SKEW_SECONDS: z.coerce.number().int().min(0).max(300).default(30),
+  KB_BOOTSTRAP_TEAM_OWNER_MEMBER_ID: z.string().trim().min(1).max(128).optional(),
+  KB_BOOTSTRAP_AUTO_OWNER: z.enum(['true', 'false']).default('false'),
   API_KEY_HMAC_SECRET_FILE: z.string().trim().min(1).optional(),
   KB_USAGE_PRICING_PROFILE: z.enum(['zero-v1', 'fixture-v1']).optional(),
   KB_USAGE_PRICING_PROFILE_FILE: z.string().trim().min(1).optional(),
@@ -98,7 +102,15 @@ export interface KnowledgeRuntimeConfig {
   filePublicBaseUrl: string;
   fileTicketSecretRef: string;
   credentialEncryptionKeyRef: string;
-  auth: { mode: 'mock'; fixture: KnowledgeMockAuthConfig } | { mode: 'iam' } | { mode: 'disabled' };
+  auth:
+    | { mode: 'mock'; fixture: KnowledgeMockAuthConfig }
+    | { mode: 'iam' }
+    | { mode: 'dsh'; secret: string; clockSkewSeconds: number }
+    | { mode: 'disabled' };
+  teamBootstrap?: {
+    ownerMemberId?: string;
+    autoOwner: boolean;
+  };
   consoleDirectoryFile?: string;
   s10: {
     apiKeyHmacSecret: string;
@@ -194,30 +206,52 @@ export function loadKnowledgeRuntimeConfig(
         .filter(Boolean),
     ),
   ];
+  let dshSecret: string | undefined;
+  if (data.KB_AUTH_MODE === 'dsh') {
+    if (!data.KB_DSH_BRIDGE_SECRET_FILE) {
+      throw new ConfigValidationException([
+        'KB_AUTH_MODE=dsh 时必须配置 KB_DSH_BRIDGE_SECRET_FILE',
+      ]);
+    }
+    try {
+      dshSecret = readFileSync(data.KB_DSH_BRIDGE_SECRET_FILE, 'utf8').trim();
+    } catch {
+      throw new ConfigValidationException(['KB_DSH_BRIDGE_SECRET_FILE 文件不可读']);
+    }
+    if (Buffer.byteLength(dshSecret, 'utf8') < 32) {
+      throw new ConfigValidationException(['KB_DSH_BRIDGE_SECRET_FILE 内容少于 32 bytes']);
+    }
+  }
   const auth =
     data.KB_AUTH_MODE === 'iam'
       ? ({ mode: 'iam' } as const)
-      : fixtureComplete
+      : data.KB_AUTH_MODE === 'dsh'
         ? ({
-            mode: 'mock',
-            fixture: {
-              token: data.KB_MOCK_AUTH_TOKEN!,
-              workspaceId: data.KB_MOCK_WORKSPACE_ID!,
-              memberId: data.KB_MOCK_MEMBER_ID!,
-              ...(configuredWorkspaceMemberIds.length > 0
-                ? {
-                    workspaceMemberIds: [
-                      ...new Set([data.KB_MOCK_MEMBER_ID!, ...configuredWorkspaceMemberIds]),
-                    ],
-                  }
-                : {}),
-              scopes: data.KB_MOCK_SCOPES.split(',')
-                .map((scope) => scope.trim())
-                .filter(Boolean),
-              isWorkspaceOwner: data.KB_MOCK_WORKSPACE_OWNER === 'true',
-            },
+            mode: 'dsh',
+            secret: dshSecret!,
+            clockSkewSeconds: data.KB_DSH_CLOCK_SKEW_SECONDS,
           } as const)
-        : ({ mode: 'disabled' } as const);
+        : fixtureComplete
+          ? ({
+              mode: 'mock',
+              fixture: {
+                token: data.KB_MOCK_AUTH_TOKEN!,
+                workspaceId: data.KB_MOCK_WORKSPACE_ID!,
+                memberId: data.KB_MOCK_MEMBER_ID!,
+                ...(configuredWorkspaceMemberIds.length > 0
+                  ? {
+                      workspaceMemberIds: [
+                        ...new Set([data.KB_MOCK_MEMBER_ID!, ...configuredWorkspaceMemberIds]),
+                      ],
+                    }
+                  : {}),
+                scopes: data.KB_MOCK_SCOPES.split(',')
+                  .map((scope) => scope.trim())
+                  .filter(Boolean),
+                isWorkspaceOwner: data.KB_MOCK_WORKSPACE_OWNER === 'true',
+              },
+            } as const)
+          : ({ mode: 'disabled' } as const);
 
   return {
     environment: data.KB_ENV,
@@ -243,6 +277,16 @@ export function loadKnowledgeRuntimeConfig(
     fileTicketSecretRef: data.KB_FILE_TICKET_SECRET_REF,
     credentialEncryptionKeyRef: data.KB_CREDENTIAL_ENCRYPTION_KEY_REF,
     auth,
+    ...(data.KB_BOOTSTRAP_TEAM_OWNER_MEMBER_ID || data.KB_BOOTSTRAP_AUTO_OWNER === 'true'
+      ? {
+          teamBootstrap: {
+            ...(data.KB_BOOTSTRAP_TEAM_OWNER_MEMBER_ID
+              ? { ownerMemberId: data.KB_BOOTSTRAP_TEAM_OWNER_MEMBER_ID }
+              : {}),
+            autoOwner: data.KB_BOOTSTRAP_AUTO_OWNER === 'true',
+          },
+        }
+      : {}),
     ...(data.KB_CONSOLE_DIRECTORY_FILE
       ? { consoleDirectoryFile: data.KB_CONSOLE_DIRECTORY_FILE }
       : {}),

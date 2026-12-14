@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   DEFERRED_OPERATION_MANIFEST,
+  TARGET_CONTRACT_COUNTS,
   RUNTIME_ROUTE_REGISTRY,
   matchRuntimeRoute,
   validateRouteRegistry,
@@ -28,7 +29,7 @@ const expectedGroups = {
   source: 14,
   segment: 11,
   tag: 7,
-  access: 13,
+  access: 14,
   job: 8,
   import: 11,
   connector: 7,
@@ -42,6 +43,7 @@ const expectedGroups = {
   audit: 1,
   operations: 3,
   synonym: 8,
+  team: 23,
 } as const;
 
 const apiKeyOperations = new Set([
@@ -134,17 +136,12 @@ function matrixRows() {
 }
 
 describe('L1-B19 API-001 contract and runtime coverage', () => {
-  it('L1-B19-API-001-Q01 全部 132 个 runtime operations 均完成合同与路由矩阵', () => {
-    expect(artifacts.actualCounts).toEqual({
-      paths: 103,
-      operations: 132,
-      schemas: 161,
-      parameters: 8,
-    });
-    expect(RUNTIME_ROUTE_REGISTRY).toHaveLength(132);
+  it('L1-B19-API-001-Q01 全部 runtime operations 均完成合同与路由矩阵', () => {
+    expect(artifacts.actualCounts).toEqual(TARGET_CONTRACT_COUNTS);
+    expect(RUNTIME_ROUTE_REGISTRY).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
     expect(DEFERRED_OPERATION_MANIFEST).toHaveLength(0);
     const ids = RUNTIME_ROUTE_REGISTRY.map((route) => route.operationId);
-    expect(new Set(ids).size).toBe(132);
+    expect(new Set(ids).size).toBe(TARGET_CONTRACT_COUNTS.operations);
 
     const groups = Object.fromEntries(
       Object.keys(expectedGroups).map((group) => [
@@ -153,7 +150,9 @@ describe('L1-B19 API-001 contract and runtime coverage', () => {
       ]),
     );
     expect(groups).toEqual({ ...expectedGroups, model: 6 });
-    expect(Object.values(groups).reduce((sum, count) => sum + count, 0)).toBe(132);
+    expect(Object.values(groups).reduce((sum, count) => sum + count, 0)).toBe(
+      TARGET_CONTRACT_COUNTS.operations,
+    );
 
     const documentOperations = new Map<string, { method: string; path: string }>();
     for (const [path, item] of Object.entries(document.paths)) {
@@ -165,7 +164,7 @@ describe('L1-B19 API-001 contract and runtime coverage', () => {
         }
       }
     }
-    expect(documentOperations.size).toBe(132);
+    expect(documentOperations.size).toBe(TARGET_CONTRACT_COUNTS.operations);
     for (const route of RUNTIME_ROUTE_REGISTRY) {
       expect(documentOperations.get(route.operationId), route.operationId).toEqual({
         method: route.method,
@@ -177,8 +176,10 @@ describe('L1-B19 API-001 contract and runtime coverage', () => {
     }
 
     const rows = matrixRows();
-    expect(rows).toHaveLength(132);
-    expect(new Set(rows.map((row) => row.operationId)).size).toBe(132);
+    expect(rows).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
+    expect(new Set(rows.map((row) => row.operationId)).size).toBe(
+      TARGET_CONTRACT_COUNTS.operations,
+    );
     expect(rows.every((row) => row.deferred === false)).toBe(true);
     expect(
       rows.every(
@@ -228,7 +229,7 @@ describe('L1-B19 API-001 contract and runtime coverage', () => {
     expect(envelopeProblems).toEqual([]);
   });
 
-  it('L1-B19-API-001-N01 public route registry validation accepts the frozen 132-operation contract', () => {
+  it('L1-B19-API-001-N01 public route registry validation accepts the frozen contract', () => {
     expect(validateRouteRegistry()).toEqual([]);
   });
 

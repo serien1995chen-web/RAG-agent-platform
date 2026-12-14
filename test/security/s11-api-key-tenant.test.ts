@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TARGET_CONTRACT_COUNTS } from '../../packages/contracts/src';
 import {
   workspaceFilter,
   workspaceScopedModel,
@@ -50,7 +51,7 @@ describe('TEST-X-SECURITY-APIKEY-SCOPE / ROTATION / TENANT-GUARD', () => {
     ) as { operations: Array<{ operationId: string }> };
     const runtimeIds = new Set(runtime.operations.map((operation) => operation.operationId));
     const deferredIds = new Set(deferred.operations.map((operation) => operation.operationId));
-    expect(runtime.operations).toHaveLength(132);
+    expect(runtime.operations).toHaveLength(TARGET_CONTRACT_COUNTS.operations);
     expect(deferred.operations).toHaveLength(0);
     expect(runtimeIds.has('API-APIKEY-CREATE')).toBe(true);
     expect(runtimeIds.has('API-APIKEY-ROTATE')).toBe(true);

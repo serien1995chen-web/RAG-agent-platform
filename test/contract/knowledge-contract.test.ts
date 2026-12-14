@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildKnowledgeContractArtifacts,
   RUNTIME_OPERATION_IDS,
+  TARGET_CONTRACT_COUNTS,
 } from '../../packages/contracts/src/openapi/openapi-builder.mjs';
 
 const repoRoot = process.cwd();
@@ -46,18 +47,13 @@ function resolvePointer(ref: string): unknown {
 }
 
 describe('knowledge target contract', () => {
-  it('freezes 103 paths, 132 operations, 161 schemas and 8 parameters', () => {
-    expect(artifacts.actualCounts).toEqual({
-      paths: 103,
-      operations: 132,
-      schemas: 161,
-      parameters: 8,
-    });
+  it('matches the target contract counts', () => {
+    expect(artifacts.actualCounts).toEqual(TARGET_CONTRACT_COUNTS);
     expect(Object.keys(document.components.securitySchemes)).toEqual(['JWTAuth', 'APIKeyAuth']);
   });
 
-  it('splits runtime 132 and deferred 0 with no overlap and full union', () => {
-    expect(artifacts.runtimeRegistry.count).toBe(132);
+  it('splits the full runtime and deferred set with no overlap', () => {
+    expect(artifacts.runtimeRegistry.count).toBe(TARGET_CONTRACT_COUNTS.operations);
     expect(artifacts.deferredManifest.count).toBe(0);
     const full = new Set(artifacts.fullRegistry.routes.map((route) => route.operationId));
     const runtime = new Set(artifacts.runtimeRegistry.operations.map((route) => route.operationId));
@@ -67,7 +63,7 @@ describe('knowledge target contract', () => {
     expect([...runtime].sort()).toEqual([...RUNTIME_OPERATION_IDS].sort());
     expect([...runtime].filter((id) => deferred.has(id))).toEqual([]);
     expect(new Set([...runtime, ...deferred])).toEqual(full);
-    expect(runtime.size + deferred.size).toBe(132);
+    expect(runtime.size + deferred.size).toBe(TARGET_CONTRACT_COUNTS.operations);
   });
 
   it('resolves every component reference and uses only KNOWLEDGE errors', () => {
@@ -82,7 +78,7 @@ describe('knowledge target contract', () => {
     expect(responseText).not.toContain('501999');
   });
 
-  it('contains 73 Capabilities, 24 collections, 4 vector profiles and 13 queues', () => {
+  it('contains 73 Capabilities, 32 collections, 4 vector profiles and 13 queues', () => {
     const manifest = JSON.parse(
       readFileSync(
         join(repoRoot, 'packages/contracts/src/knowledge/canonical-manifest.data.json'),
@@ -95,7 +91,7 @@ describe('knowledge target contract', () => {
       vectorProfiles: Array<{ dimension: number; storageType: string }>;
     };
     expect(manifest.capabilities).toHaveLength(73);
-    expect(manifest.mongoCollections).toHaveLength(24);
+    expect(manifest.mongoCollections).toHaveLength(32);
     expect(manifest.mongoCollections.every((name) => name.startsWith('knowledge_'))).toBe(true);
     expect(manifest.queues).toHaveLength(13);
     expect(manifest.queues.every((name) => name.startsWith('knowledge-'))).toBe(true);

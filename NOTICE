@@ -7,7 +7,7 @@ NOTICE
 生成脚本: scripts/generate-sbom.mjs（禁止手工维护本文件）
 SBOM 产物: artifacts/sbom.json
 
-一、直接依赖（166）
+一、直接依赖（168）
 名称@版本 | 许可证 | scope | 来源 workspace
 @apidevtools/json-schema-ref-parser@11.7.2 | MIT | production | packages/service
 @apidevtools/swagger-parser@10.1.1 | MIT | production | packages/contracts
@@ -123,6 +123,8 @@ nanoid@5.1.5 | MIT | production | packages/contracts,projects/app
 next-i18next@15.4.2 | MIT | production | projects/app
 next@16.3.0 | MIT | production | projects/app
 node-cron@3.0.3 | ISC | production | packages/service
+office-oxide-wasm@0.1.8 | MIT | production | packages/parse
+officeparser@7.8.0 | MIT | production | packages/parse
 openai@6.34.0 | Apache-2.0 | production | packages/qa,packages/service
 openapi-types@12.1.3 | MIT | production | packages/contracts
 p-limit@7.2.0 | MIT | production | packages/service,projects/app
@@ -136,7 +138,7 @@ proxy-addr@2.0.7 | MIT | production | packages/service
 proxy-agent@6.5.0 | MIT | production | packages/service
 proxy-from-env@1.1.0 | MIT | production | packages/service
 react-day-picker@9.14.0 | MIT | production | packages/web
-react-dom@18.3.1 | MIT | production | projects/app
+react-dom@18.3.1 | MIT | production | packages/web,projects/app
 react-hook-form@7.43.1 | MIT | production | packages/web
 react-i18next@14.1.2 | MIT | production | packages/web
 react-markdown@9.1.0 | MIT | production | packages/web
@@ -176,7 +178,7 @@ zod-openapi@5.4.6 | MIT | production | packages/contracts
 zod@4.1.12 | MIT | production | packages/contracts,packages/service,packages/web
 zustand@4.5.6 | MIT | production | packages/web
 
-二、传递依赖（1654）
+二、传递依赖（1671）
 名称@版本 | 许可证 | scope | 依赖父链
 @ai-sdk/anthropic@3.0.135 | Apache-2.0 | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → @ai-sdk/anthropic@3.0.135
 @ai-sdk/gateway@3.0.221 | Apache-2.0 | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → ai@6.0.315 → @ai-sdk/gateway@3.0.221
@@ -318,6 +320,7 @@ zustand@4.5.6 | MIT | production | packages/web
 @babel/types@8.0.6 | MIT | development | . → tsdown@0.21.10 → rolldown-plugin-dts@0.23.2 → ast-kit@3.0.0 → @babel/parser@8.0.6 → @babel/types@8.0.6
 @bcoe/v8-coverage@1.0.2 | MIT | development | . → @vitest/coverage-v8@4.1.11 → @bcoe/v8-coverage@1.0.2
 @borewit/text-codec@0.2.2 | MIT | production | packages/parse → file-type@21.3.0 → token-types@6.1.2 → @borewit/text-codec@0.2.2
+@borewit/text-codec@0.2.3 | MIT | production | packages/parse → officeparser@7.8.0 → file-type@22.3.0 → @tokenizer/inflate@0.6.1 → token-types@6.2.0 → @borewit/text-codec@0.2.3
 @braintree/sanitize-url@7.1.2 | MIT | production | packages/web → mermaid@11.16.1 → @braintree/sanitize-url@7.1.2
 @chakra-ui/anatomy@2.2.1 | MIT | production | packages/web → @chakra-ui/system@2.6.1 → @chakra-ui/theme-utils@2.0.20 → @chakra-ui/theme@3.3.0 → @chakra-ui/anatomy@2.2.1
 @chakra-ui/color-mode@2.2.0 | MIT | production | packages/web → @chakra-ui/system@2.6.1 → @chakra-ui/color-mode@2.2.0
@@ -511,6 +514,7 @@ zustand@4.5.6 | MIT | production | packages/web
 @tanstack/query-core@4.36.1 | MIT | production | packages/web → @tanstack/react-query@4.36.1 → @tanstack/query-core@4.36.1
 @tanstack/table-core@8.21.3 | MIT | production | packages/web → @tanstack/react-table@8.21.3 → @tanstack/table-core@8.21.3
 @tokenizer/inflate@0.4.1 | MIT | production | packages/parse → file-type@21.3.0 → @tokenizer/inflate@0.4.1
+@tokenizer/inflate@0.6.1 | MIT | production | packages/parse → officeparser@7.8.0 → file-type@22.3.0 → @tokenizer/inflate@0.6.1
 @tokenizer/token@0.3.0 | MIT | production | packages/parse → file-type@21.3.0 → strtok3@10.3.5 → @tokenizer/token@0.3.0
 @tootallnate/quickjs-emscripten@0.23.0 | MIT | production | packages/service → proxy-agent@6.5.0 → pac-proxy-agent@7.2.0 → @tootallnate/quickjs-emscripten@0.23.0
 @types/body-parser@1.19.6 | MIT | development | packages/service → @types/multer@1.4.12 → @types/express@5.0.6 → @types/body-parser@1.19.6
@@ -606,6 +610,7 @@ zustand@4.5.6 | MIT | production | packages/web
 @vitest/snapshot@4.1.11 | MIT | development | . → vitest@4.1.11 → @vitest/snapshot@4.1.11
 @vitest/spy@4.1.11 | MIT | development | . → vitest@4.1.11 → @vitest/spy@4.1.11
 @vitest/utils@4.1.11 | MIT | development | . → @vitest/coverage-v8@4.1.11 → @vitest/utils@4.1.11
+@xmldom/xmldom@0.9.12 | MIT | production | packages/parse → officeparser@7.8.0 → @xmldom/xmldom@0.9.12
 @zag-js/dom-query@0.31.1 | MIT | production | packages/web → @chakra-ui/react@2.10.7 → @zag-js/focus-visible@0.31.1 → @zag-js/dom-query@0.31.1
 @zag-js/element-size@0.31.1 | MIT | production | packages/web → @chakra-ui/react@2.10.7 → @chakra-ui/hooks@2.4.4 → @zag-js/element-size@0.31.1
 @zag-js/focus-visible@0.31.1 | MIT | production | packages/web → @chakra-ui/react@2.10.7 → @zag-js/focus-visible@0.31.1
@@ -690,6 +695,7 @@ birpc@4.2.0 | MIT | development | . → tsdown@0.21.10 → rolldown-plugin-dts@0
 bl@5.1.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → ora@7.0.1 → stdin-discarder@0.1.0 → bl@5.1.0
 block-stream2@2.1.0 | MIT | production | sdk/storage → minio@8.0.7 → block-stream2@2.1.0
 bluebird@3.4.7 | MIT | production | packages/parse → mammoth@1.11.0 → bluebird@3.4.7
+bmp-js@0.1.0 | MIT | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → bmp-js@0.1.0
 bmp-ts@1.0.9 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → jimp@1.6.1 → @jimp/js-bmp@1.6.1 → bmp-ts@1.0.9
 boolbase@1.0.0 | ISC | production | packages/parse → cheerio@1.0.0-rc.12 → cheerio-select@2.1.0 → boolbase@1.0.0
 bowser@1.9.4 | MIT | production | sdk/storage → ali-oss@6.23.0 → bowser@1.9.4
@@ -995,9 +1001,11 @@ fastq@1.20.3 | ISC | development | . → tailwindcss@3.4.18 → fast-glob@3.3.3 
 fault@1.0.4 | MIT | production | packages/web → react-syntax-highlighter@15.6.1 → lowlight@1.20.0 → fault@1.0.4
 fdir@6.5.0 | MIT | development | . → vite@6.4.3 → fdir@6.5.0
 fecha@4.2.3 | MIT | production | sdk/otel → winston@3.17.0 → logform@2.7.0 → fecha@4.2.3
+fflate@0.8.3 | MIT | production | packages/parse → officeparser@7.8.0 → fflate@0.8.3
 figures@6.1.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → figures@6.1.0
 file-entry-cache@8.0.0 | MIT | development | . → eslint@9.39.4 → file-entry-cache@8.0.0
 file-type@21.3.4 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → jimp@1.6.1 → @jimp/core@1.6.1 → file-type@21.3.4
+file-type@22.3.0 | MIT | production | packages/parse → officeparser@7.8.0 → file-type@22.3.0
 fill-range@7.1.1 | MIT | development | . → @chakra-ui/cli@2.5.8 → chokidar@3.6.0 → braces@3.0.3 → fill-range@7.1.1
 filter-obj@1.1.0 | MIT | production | sdk/storage → minio@8.0.7 → query-string@7.1.3 → filter-obj@1.1.0
 find-cache-dir@3.3.2 | MIT | development | packages/service → mongodb-memory-server@10.4.3 → mongodb-memory-server-core@10.4.3 → find-cache-dir@3.3.2
@@ -1098,6 +1106,7 @@ human-signals@8.0.1 | Apache-2.0 | development | . → @chakra-ui/cli@2.5.8 → 
 humanize-ms@1.2.1 | MIT | production | sdk/storage → ali-oss@6.23.0 → humanize-ms@1.2.1
 i18next-fs-backend@2.6.9 | MIT | production | projects/app → next-i18next@15.4.2 → i18next-fs-backend@2.6.9
 i18next@25.10.10 | MIT | production | projects/app → next-i18next@15.4.2 → i18next@25.10.10
+idb-keyval@6.3.0 | Apache-2.0 | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → idb-keyval@6.3.0
 ieee754@1.2.1 | BSD-3-Clause | production | packages/parse → file-type@21.3.0 → token-types@6.1.2 → ieee754@1.2.1
 ignore@5.3.2 | MIT | development | . → eslint@9.39.4 → ignore@5.3.2
 ignore@7.0.12 | MIT | development | . → typescript-eslint@8.71.0 → @typescript-eslint/eslint-plugin@8.71.0 → ignore@7.0.12
@@ -1180,6 +1189,7 @@ is-typedarray@1.0.0 | MIT | production | sdk/storage → cos-nodejs-sdk-v5@3.0.0
 is-unicode-supported@1.3.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → ora@7.0.1 → is-unicode-supported@1.3.0
 is-unicode-supported@2.1.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → is-unicode-supported@2.1.0
 is-unsafe@2.0.2 | MIT | production | sdk/storage → minio@8.0.7 → fast-xml-parser@5.11.2 → is-unsafe@2.0.2
+is-url@1.2.4 | MIT | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → is-url@1.2.4
 is-weakmap@2.0.2 | MIT | development | . → eslint-config-next@16.3.6 → eslint-plugin-import@2.32.0 → array-includes@3.2.0 → es-abstract@1.24.2 → typed-array-byte-offset@1.0.5 → reflect.getprototypeof@1.0.10 → which-builtin-type@1.2.1 → which-collection@1.0.2 → is-weakmap@2.0.2
 is-weakref@1.1.1 | MIT | development | . → eslint-config-next@16.3.6 → eslint-plugin-import@2.32.0 → array-includes@3.2.0 → es-abstract@1.24.2 → is-weakref@1.1.1
 is-weakset@2.0.4 | MIT | development | . → eslint-config-next@16.3.6 → eslint-plugin-import@2.32.0 → array-includes@3.2.0 → es-abstract@1.24.2 → typed-array-byte-offset@1.0.5 → reflect.getprototypeof@1.0.10 → which-builtin-type@1.2.1 → which-collection@1.0.2 → is-weakset@2.0.4
@@ -1363,7 +1373,7 @@ node-domexception@1.0.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli
 node-emoji@2.2.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → marked-terminal@7.3.0 → node-emoji@2.2.0
 node-eval@2.0.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → bundle-n-require@1.1.2 → node-eval@2.0.0
 node-exports-info@1.6.2 | MIT | development | . → eslint-config-next@16.3.6 → eslint-import-resolver-node@0.3.10 → resolve@2.0.0-next.7 → node-exports-info@1.6.2
-node-fetch@2.7.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → node-fetch@2.7.0
+node-fetch@2.7.0 | MIT | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → node-fetch@2.7.0
 node-hex@1.0.1 | MIT | production | sdk/storage → ali-oss@6.23.0 → urllib@2.44.1 → formstream@1.5.2 → node-hex@1.0.1
 node-releases@2.0.60 | MIT | development | . → @svgr/webpack@6.5.1 → @babel/core@7.29.7 → @babel/helper-compilation-targets@7.29.7 → browserslist@4.29.4 → node-releases@2.0.60
 normalize-path@3.0.0 | MIT | production | projects/app → archiver@7.0.1 → archiver-utils@5.0.2 → normalize-path@3.0.0
@@ -1392,6 +1402,7 @@ onetime@7.0.0 | MIT | development | . → lint-staged@16.4.0 → listr2@9.0.5 �
 open-editor@5.1.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → open-editor@5.1.0
 open@10.2.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → open@10.2.0
 openai@4.104.0 | Apache-2.0 | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0
+opencollective-postinstall@2.0.3 | MIT | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → opencollective-postinstall@2.0.3
 option@0.2.4 | BSD-2-Clause | production | packages/parse → mammoth@1.11.0 → lop@0.4.2 → option@0.2.4
 optionator@0.9.4 | MIT | development | . → eslint@9.39.4 → optionator@0.9.4
 ora@7.0.1 | MIT | development | . → @chakra-ui/cli@2.5.8 → ora@7.0.1
@@ -1438,6 +1449,7 @@ path-scurry@2.0.2 | BlueOak-1.0.0 | development | . → @chakra-ui/cli@2.5.8 →
 path-type@4.0.0 | MIT | production | packages/web → @emotion/react@11.11.1 → @emotion/babel-plugin@11.13.5 → babel-plugin-macros@3.1.0 → cosmiconfig@7.1.0 → path-type@4.0.0
 pathe@2.0.3 | MIT | development | . → vitest@4.1.11 → pathe@2.0.3
 pause-stream@0.0.11 | MIT | production | sdk/storage → ali-oss@6.23.0 → urllib@2.44.1 → formstream@1.5.2 → pause-stream@0.0.11
+pdfjs-dist@6.1.200 | Apache-2.0 | production | packages/parse → officeparser@7.8.0 → pdfjs-dist@6.1.200
 pend@1.2.0 | MIT | production | packages/parse → yauzl@3.4.0 → pend@1.2.0
 performance-now@2.1.0 | MIT | production | sdk/storage → cos-nodejs-sdk-v5@3.0.0 → cos-request@1.3.3 → performance-now@2.1.0
 pg-connection-string@2.14.1 | MIT | production | packages/service → pg@8.23.1 → pg-connection-string@2.14.1
@@ -1532,6 +1544,7 @@ reflect.getprototypeof@1.0.10 | MIT | development | . → eslint-config-next@16.
 refractor@3.6.0 | MIT | production | packages/web → react-syntax-highlighter@15.6.1 → refractor@3.6.0
 regenerate-unicode-properties@10.3.0 | MIT | development | . → @svgr/webpack@6.5.1 → @babel/preset-env@7.29.7 → @babel/plugin-syntax-unicode-sets-regex@7.18.6 → @babel/helper-create-regexp-features-plugin@7.29.10 → regexpu-core@6.5.3 → regenerate-unicode-properties@10.3.0
 regenerate@1.5.0 | MIT | development | . → @svgr/webpack@6.5.1 → @babel/preset-env@7.29.7 → @babel/plugin-syntax-unicode-sets-regex@7.18.6 → @babel/helper-create-regexp-features-plugin@7.29.10 → regexpu-core@6.5.3 → regenerate@1.5.0
+regenerator-runtime@0.13.11 | MIT | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → regenerator-runtime@0.13.11
 regexp-tree@0.1.27 | MIT | production | packages/search → safe-regex@2.1.1 → regexp-tree@0.1.27
 regexp.prototype.flags@1.5.4 | MIT | development | . → eslint-config-next@16.3.6 → eslint-plugin-react@7.37.5 → string.prototype.matchall@4.1.0 → regexp.prototype.flags@1.5.4
 regexpu-core@6.5.3 | MIT | development | . → @svgr/webpack@6.5.1 → @babel/preset-env@7.29.7 → @babel/plugin-syntax-unicode-sets-regex@7.18.6 → @babel/helper-create-regexp-features-plugin@7.29.10 → regexpu-core@6.5.3
@@ -1661,6 +1674,7 @@ strip-json-comments@3.1.1 | MIT | development | . → eslint@9.39.4 → @eslint/
 strnum@1.1.2 | MIT | production | sdk/storage → cos-nodejs-sdk-v5@3.0.0 → cos-fast-xml-parser@1.0.0 → strnum@1.1.2
 strnum@2.4.2 | MIT | production | sdk/storage → minio@8.0.7 → fast-xml-parser@5.11.2 → strnum@2.4.2
 strtok3@10.3.5 | MIT | production | packages/parse → file-type@21.3.0 → strtok3@10.3.5
+strtok3@10.8.0 | MIT | production | packages/parse → officeparser@7.8.0 → file-type@22.3.0 → strtok3@10.8.0
 style-to-js@1.1.21 | MIT | production | packages/web → hast-util-to-jsx-runtime@2.3.6 → style-to-js@1.1.21
 style-to-object@1.0.14 | MIT | production | packages/web → hast-util-to-jsx-runtime@2.3.6 → style-to-js@1.1.21 → style-to-object@1.0.14
 styled-jsx@5.1.6 | MIT | production | projects/app → next@16.3.0 → styled-jsx@5.1.6
@@ -1681,6 +1695,8 @@ tar-stream@3.2.2 | MIT | production | projects/app → archiver@7.0.1 → tar-st
 teex@1.0.1 | MIT | production | projects/app → archiver@7.0.1 → tar-stream@3.2.2 → bare-fs@4.8.2 → bare-stream@2.13.4 → teex@1.0.1
 terminal-link@5.0.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → terminal-link@5.0.0
 terminal-size@4.0.1 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → ink@7.1.0 → terminal-size@4.0.1
+tesseract.js-core@7.0.0 | Apache-2.0 | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → tesseract.js-core@7.0.0
+tesseract.js@7.0.0 | Apache-2.0 | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0
 text-decoder@1.2.7 | Apache-2.0 | production | projects/app → archiver@7.0.1 → tar-stream@3.2.2 → streamx@2.28.1 → text-decoder@1.2.7
 text-hex@1.0.0 | MIT | production | sdk/otel → winston@3.17.0 → @dabh/diagnostics@2.0.9 → @so-ric/colorspace@1.1.6 → text-hex@1.0.0
 thenify-all@1.6.0 | MIT | production | sdk/storage → ali-oss@6.23.0 → utility@1.18.0 → mz@2.7.0 → thenify-all@1.6.0
@@ -1700,9 +1716,10 @@ to-arraybuffer@1.0.1 | MIT | production | sdk/storage → ali-oss@6.23.0 → str
 to-regex-range@5.0.1 | MIT | development | . → @chakra-ui/cli@2.5.8 → chokidar@3.6.0 → braces@3.0.3 → fill-range@7.1.1 → to-regex-range@5.0.1
 toggle-selection@1.0.6 | MIT | production | packages/web → @chakra-ui/react@2.10.7 → @chakra-ui/hooks@2.4.4 → copy-to-clipboard@3.3.3 → toggle-selection@1.0.6
 token-types@6.1.2 | MIT | production | packages/parse → file-type@21.3.0 → token-types@6.1.2
+token-types@6.2.0 | MIT | production | packages/parse → officeparser@7.8.0 → file-type@22.3.0 → @tokenizer/inflate@0.6.1 → token-types@6.2.0
 tough-cookie@4.1.4 | BSD-3-Clause | production | sdk/storage → cos-nodejs-sdk-v5@3.0.0 → cos-request@1.3.3 → tough-cookie@4.1.4
 tough-cookie@5.1.2 | BSD-3-Clause | development | packages/web → jsdom@26.1.0 → tough-cookie@5.1.2
-tr46@0.0.3 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → node-fetch@2.7.0 → whatwg-url@5.0.0 → tr46@0.0.3
+tr46@0.0.3 | MIT | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → node-fetch@2.7.0 → whatwg-url@5.0.0 → tr46@0.0.3
 tr46@5.1.1 | MIT | production | packages/service → mongoose@8.24.5 → mongodb@6.20.0 → mongodb-connection-string-url@3.0.2 → whatwg-url@14.2.0 → tr46@5.1.1
 tree-kill@1.2.2 | MIT | development | . → tsdown@0.21.10 → tree-kill@1.2.2
 trim-lines@3.0.1 | MIT | production | packages/web → react-markdown@9.1.0 → mdast-util-to-hast@13.2.1 → trim-lines@3.0.1
@@ -1773,14 +1790,15 @@ vfile-location@5.0.3 | MIT | production | packages/web → rehype-raw@7.0.0 → 
 vfile-message@4.0.3 | MIT | production | packages/web → hast-util-to-jsx-runtime@2.3.6 → vfile-message@4.0.3
 void-elements@3.1.0 | MIT | production | packages/web → react-i18next@14.1.2 → html-parse-stringify@3.1.0 → void-elements@3.1.0
 w3c-xmlserializer@5.0.0 | MIT | development | packages/web → jsdom@26.1.0 → w3c-xmlserializer@5.0.0
+wasm-feature-detect@1.10.1 | Apache-2.0 | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → wasm-feature-detect@1.10.1
 web-namespaces@2.0.1 | MIT | production | packages/web → rehype-raw@7.0.0 → hast-util-raw@9.1.0 → web-namespaces@2.0.1
 web-streams-polyfill@4.0.0-beta.3 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → formdata-node@4.4.1 → web-streams-polyfill@4.0.0-beta.3
-webidl-conversions@3.0.1 | BSD-2-Clause | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → node-fetch@2.7.0 → whatwg-url@5.0.0 → webidl-conversions@3.0.1
+webidl-conversions@3.0.1 | BSD-2-Clause | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → node-fetch@2.7.0 → whatwg-url@5.0.0 → webidl-conversions@3.0.1
 webidl-conversions@7.0.0 | BSD-2-Clause | production | packages/service → mongoose@8.24.5 → mongodb@6.20.0 → mongodb-connection-string-url@3.0.2 → whatwg-url@14.2.0 → webidl-conversions@7.0.0
 whatwg-encoding@3.1.1 | MIT | development | packages/web → jsdom@26.1.0 → whatwg-encoding@3.1.1
 whatwg-mimetype@4.0.0 | MIT | development | packages/web → jsdom@26.1.0 → whatwg-mimetype@4.0.0
 whatwg-url@14.2.0 | MIT | production | packages/service → mongoose@8.24.5 → mongodb@6.20.0 → mongodb-connection-string-url@3.0.2 → whatwg-url@14.2.0
-whatwg-url@5.0.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → openai@4.104.0 → node-fetch@2.7.0 → whatwg-url@5.0.0
+whatwg-url@5.0.0 | MIT | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → node-fetch@2.7.0 → whatwg-url@5.0.0
 which-boxed-primitive@1.1.1 | MIT | development | . → eslint-config-next@16.3.6 → eslint-plugin-import@2.32.0 → array-includes@3.2.0 → es-abstract@1.24.2 → unbox-primitive@1.1.0 → which-boxed-primitive@1.1.1
 which-builtin-type@1.2.1 | MIT | development | . → eslint-config-next@16.3.6 → eslint-plugin-import@2.32.0 → array-includes@3.2.0 → es-abstract@1.24.2 → typed-array-byte-offset@1.0.5 → reflect.getprototypeof@1.0.10 → which-builtin-type@1.2.1
 which-collection@1.0.2 | MIT | development | . → eslint-config-next@16.3.6 → eslint-plugin-import@2.32.0 → array-includes@3.2.0 → es-abstract@1.24.2 → typed-array-byte-offset@1.0.5 → reflect.getprototypeof@1.0.10 → which-builtin-type@1.2.1 → which-collection@1.0.2
@@ -1826,6 +1844,7 @@ yocto-queue@1.2.2 | MIT | production | packages/service → p-limit@7.2.0 → yo
 yoctocolors@2.2.0 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → log-symbols@7.0.1 → yoctocolors@2.2.0
 yoga-layout@3.2.1 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → command-code@1.88.0 → ink@7.1.0 → yoga-layout@3.2.1
 zip-stream@6.0.1 | MIT | production | projects/app → archiver@7.0.1 → zip-stream@6.0.1
+zlibjs@0.3.1 | MIT | production | packages/parse → officeparser@7.8.0 → tesseract.js@7.0.0 → zlibjs@0.3.1
 zod-validation-error@3.5.4 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → zod-validation-error@3.5.4
 zod-validation-error@4.0.2 | MIT | development | . → eslint-config-next@16.3.6 → eslint-plugin-react-hooks@7.1.1 → zod-validation-error@4.0.2
 zod@3.25.76 | MIT | development | . → @chakra-ui/cli@2.5.8 → cli-welcome@2.2.3 → clear-any-console@1.16.4 → langbase@1.2.4 → zod@3.25.76

@@ -22,7 +22,8 @@ export type OperationGroup =
   | 'usage'
   | 'audit'
   | 'operations'
-  | 'synonym';
+  | 'synonym'
+  | 'team';
 
 export type PlannedStage = 'BASE' | 'F1' | 'F2' | 'F3' | 'F4' | 'F5';
 

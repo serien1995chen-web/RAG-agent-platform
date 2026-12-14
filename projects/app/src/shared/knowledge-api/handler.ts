@@ -15,6 +15,11 @@ import { resolveSynonymMultipart, SYNONYM_MULTIPART_MAX_BYTES } from './s09-syno
 import type { KnowledgeApiRuntime, KnowledgeAuthSubject, KnowledgeDispatchResult } from './types';
 
 const PUBLIC_OPERATIONS = new Set(['API-OPENAPI']);
+const PENDING_MEMBER_OPERATIONS = new Set([
+  'API-TEAM-LIST',
+  'API-TEAM-INVITE-ACCEPT',
+  'API-TEAM-INVITE-REJECT',
+]);
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const MAX_REQUEST_BODY_BYTES = 10 * 1024 * 1024;
 const MAX_UPLOAD_PART_BYTES = 8 * 1024 * 1024;
@@ -363,6 +368,12 @@ export function createKnowledgeApiHandler(): NextApiHandler {
             })()
           : resolveWorkspace(request, subject, requestId, traceId);
       if (!skipAuthentication) {
+        if (
+          subject.membershipStatus === 'pending' &&
+          !PENDING_MEMBER_OPERATIONS.has(route.operationId)
+        ) {
+          throw forbidden(requestId, traceId);
+        }
         await assertScopes(runtime, route, subject, workspaceId, requestId, traceId);
       }
 
@@ -458,7 +469,21 @@ export function createKnowledgeApiHandler(): NextApiHandler {
                     subject,
                     workspaceId,
                     memberId: subject.memberId,
+                    ...(subject.accountId ? { accountId: subject.accountId } : {}),
+                    ...(subject.accountName ? { accountName: subject.accountName } : {}),
                     scopes: subject.scopes,
+                    isWorkspaceOwner: subject.isWorkspaceOwner ?? false,
+                    ...(subject.isTeamOwner !== undefined
+                      ? { isTeamOwner: subject.isTeamOwner }
+                      : {}),
+                    ...(subject.membershipStatus
+                      ? { membershipStatus: subject.membershipStatus }
+                      : {}),
+                    ...(subject.pendingInvitationId
+                      ? { pendingInvitationId: subject.pendingInvitationId }
+                      : {}),
+                    ...(subject.groupIds ? { groupIds: subject.groupIds } : {}),
+                    ...(subject.departmentIds ? { departmentIds: subject.departmentIds } : {}),
                     requestId,
                     traceId,
                   },

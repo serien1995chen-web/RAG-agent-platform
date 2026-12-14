@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TARGET_CONTRACT_COUNTS } from '../../packages/contracts/src';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const openapi = JSON.parse(
@@ -42,7 +43,7 @@ const S3_OPERATIONS = [
 
 describe('S3 catalog governance contract', () => {
   it('keeps the seven S3 operations in the W2 runtime', () => {
-    expect(runtime.count).toBe(132);
+    expect(runtime.count).toBe(TARGET_CONTRACT_COUNTS.operations);
     expect(deferred.count).toBe(0);
     const runtimeIds = new Set(runtime.operations.map((operation) => operation.operationId));
     const deferredIds = new Set(deferred.operations.map((operation) => operation.operationId));
@@ -58,8 +59,8 @@ describe('S3 catalog governance contract', () => {
   });
 
   it('keeps contract counts frozen and exposes path/batch/export fields', () => {
-    expect(Object.keys(openapi.paths)).toHaveLength(103);
-    expect(Object.keys(openapi.components.schemas)).toHaveLength(161);
+    expect(Object.keys(openapi.paths)).toHaveLength(TARGET_CONTRACT_COUNTS.paths);
+    expect(Object.keys(openapi.components.schemas)).toHaveLength(TARGET_CONTRACT_COUNTS.schemas);
     for (const schema of ['KnowledgeSpace', 'Directory', 'Source']) {
       expect(
         (openapi.components.schemas[schema]?.properties as Record<string, unknown>)?.parentPath,

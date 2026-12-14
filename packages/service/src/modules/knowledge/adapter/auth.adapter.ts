@@ -11,29 +11,10 @@ import {
   matchesApiKeySecretHash,
 } from '../domain/s10-api-key';
 import { verifyConsoleSession } from './console-session';
+import type { KnowledgeAuthInput, KnowledgeSubject } from './auth.types';
+import type { KnowledgeDshAuthProvider } from './dsh-auth.adapter';
 
-export interface KnowledgeSubject {
-  memberId: string;
-  workspaceIds: readonly string[];
-  scopes: readonly string[];
-  authType: 'jwt' | 'api_key';
-  isWorkspaceOwner: boolean;
-  apiKeyId?: string;
-  apiKeyPrefix?: string;
-  spaceIds?: readonly string[];
-  ipHash?: string;
-  userAgentHash?: string;
-}
-
-export interface KnowledgeAuthInput {
-  authorization: string | undefined;
-  workspaceId: string | null;
-  requestId: string;
-  traceId: string;
-  consoleSession?: string;
-  ipAddress?: string;
-  userAgent?: string;
-}
+export type { KnowledgeAuthInput, KnowledgeSubject } from './auth.types';
 
 export class KnowledgeMockAuthProvider {
   constructor(
@@ -57,6 +38,35 @@ export class KnowledgeMockAuthProvider {
         traceId: input.traceId,
         details: { provider: 'IAM', status: 'EXTERNAL_UNVERIFIED' },
       });
+    }
+    if (this.auth.mode === 'dsh') {
+      const session = input.consoleSession
+        ? verifyConsoleSession(input.consoleSession, this.auth.secret)
+        : null;
+      const workspaceId = input.workspaceId ?? session?.workspaceId ?? null;
+      if (!session || !workspaceId || session.workspaceId !== workspaceId) {
+        throw createKnowledgeError({
+          code: 'KNOWLEDGE_AUTH_REQUIRED',
+          requestId: input.requestId,
+          traceId: input.traceId,
+          details: { reason: 'dsh_assertion_required' },
+        });
+      }
+      return {
+        memberId: session.memberId,
+        ...(session.accountId ? { accountId: session.accountId } : {}),
+        ...(session.accountName ? { accountName: session.accountName } : {}),
+        workspaceIds: [workspaceId],
+        scopes: session.scopes,
+        authType: 'jwt',
+        isWorkspaceOwner: false,
+        membershipStatus: session.membershipStatus,
+        ...(session.pendingInvitationId
+          ? { pendingInvitationId: session.pendingInvitationId }
+          : {}),
+        ...(session.groupIds ? { groupIds: session.groupIds } : {}),
+        ...(session.departmentIds ? { departmentIds: session.departmentIds } : {}),
+      };
     }
     if (this.environment === 'production') {
       throw createKnowledgeError({
@@ -204,10 +214,15 @@ export class KnowledgeCompositeAuthProvider {
   constructor(
     private readonly jwt: KnowledgeMockAuthProvider,
     private readonly apiKey: KnowledgeApiKeyAuthProvider,
+    private readonly dsh?: KnowledgeDshAuthProvider,
   ) {}
 
   authenticate(input: KnowledgeAuthInput): Promise<KnowledgeSubject> {
     const token = bearerToken(input.authorization);
+    if (token?.startsWith('dsh1_')) {
+      if (!this.dsh) return Promise.reject(authRequired(input));
+      return this.dsh.authenticate(input);
+    }
     return token?.startsWith('kn_live_')
       ? this.apiKey.authenticate(input)
       : this.jwt.authenticate(input);
@@ -223,6 +238,8 @@ export function tenantContextOf(
   return {
     workspaceId,
     memberId: subject.memberId,
+    ...(subject.accountId ? { accountId: subject.accountId } : {}),
+    ...(subject.accountName ? { accountName: subject.accountName } : {}),
     requestId,
     traceId,
     ...(subject.apiKeyId ? { apiKeyId: subject.apiKeyId } : {}),
@@ -232,5 +249,10 @@ export function tenantContextOf(
     ...(subject.userAgentHash ? { userAgentHash: subject.userAgentHash } : {}),
     scopes: subject.scopes,
     isWorkspaceOwner: subject.isWorkspaceOwner,
+    ...(subject.isTeamOwner !== undefined ? { isTeamOwner: subject.isTeamOwner } : {}),
+    ...(subject.membershipStatus ? { membershipStatus: subject.membershipStatus } : {}),
+    ...(subject.pendingInvitationId ? { pendingInvitationId: subject.pendingInvitationId } : {}),
+    ...(subject.groupIds ? { groupIds: subject.groupIds } : {}),
+    ...(subject.departmentIds ? { departmentIds: subject.departmentIds } : {}),
   };
 }

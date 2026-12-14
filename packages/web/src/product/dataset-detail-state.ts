@@ -3,7 +3,10 @@ import type { Directory, Job, Segment, Source, Tag } from './types';
 export type DetailTab = 'collectionCard' | 'dataCard' | 'test' | 'import';
 
 export function normalizeDetailTab(value?: string): DetailTab {
-  if (value === 'dataCard' || value === 'test' || value === 'import') return value;
+  if (value === 'dataCard' || value === 'test' || value === 'import') {
+    return value;
+  }
+  if (value === 'collaborators') return 'collectionCard';
   return 'collectionCard';
 }
 

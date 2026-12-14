@@ -552,9 +552,12 @@ describe('L1-B06-ING-001 product upload flow', () => {
     const row = page.getByRole('row').filter({ hasText: created!.name });
     await playwrightExpect(row).toHaveCount(1);
     await shot(page, 'file003-readonly-detail.png');
-    const previewEntry = row.getByRole('button', { name: '预览' });
+    const rowActions = row.locator('.kb2-row-actions');
+    const previewEntry = rowActions.getByRole('button', { name: '预览' });
     const previewEntryCount = await previewEntry.count();
-    const downloadEntryCount = await row.getByRole('button', { name: /更多操作|下载/ }).count();
+    const downloadEntryCount = await rowActions
+      .getByRole('button', { name: /更多操作|下载/ })
+      .count();
     expect(
       {
         previewStatus: previewResponse.status,

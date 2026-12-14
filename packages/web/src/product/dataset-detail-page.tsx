@@ -17,7 +17,6 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react';
 import {
-  addCollaborator,
   applyTags,
   archiveSources,
   batchSources,
@@ -41,7 +40,6 @@ import {
   ProductBatchError,
   productApi,
   productErrorView,
-  removeCollaborator,
   transitionSourcePermission,
   updateAcl,
   updateDirectory,
@@ -66,12 +64,12 @@ import {
   sourceStatusView,
   type DetailTab,
 } from './dataset-detail-state';
+import { resolveMemberName, teamAccessDisplayName } from './dataset-access';
 import { TagNameCombobox } from './tag-name-combobox';
 import { ProductAppShell } from './shell';
 import type {
-  Acl,
   BatchResult,
-  Collaborator,
+  Acl,
   Directory,
   Job,
   KnowledgeSpace,
@@ -98,7 +96,6 @@ import {
   ProductMenuItem,
   ProductModal,
   ProductPage,
-  ProductPageHeader,
   ProductSearchBox,
   ProductSelect,
   ProductSkeleton,
@@ -122,6 +119,7 @@ import {
 import { SearchWorkspace } from './search-workspace';
 import { modelsForRole, type KnowledgeModelRole } from './model-candidates';
 import { ModelSelect } from './model-selector';
+import { listAllTeamMembers, listTeams } from './team-api';
 
 export interface DatasetDetailQuery {
   datasetId: string;
@@ -173,7 +171,6 @@ export function DatasetDetailPage(props: {
   const [structuredImportKind, setStructuredImportKind] = useState<StructuredImportKind | null>(
     null,
   );
-  const [batchMode, setBatchMode] = useState(false);
   const [selectedSourceIds, setSelectedSourceIds] = useState<string[]>([]);
   const [rowMenuId, setRowMenuId] = useState<string | null>(null);
   const [rowMenuInitialFocus, setRowMenuInitialFocus] = useState<'first' | 'last' | null>(null);
@@ -387,11 +384,13 @@ export function DatasetDetailPage(props: {
       queryClient.invalidateQueries({ queryKey: ['kb-product', 'sources', datasetId] }),
       queryClient.invalidateQueries({ queryKey: ['kb-product', 'tags', datasetId] }),
       queryClient.invalidateQueries({ queryKey: ['kb-product', 'jobs', datasetId] }),
+      queryClient.invalidateQueries({
+        queryKey: ['kb-product', 'space-collaborators', datasetId],
+      }),
     ]);
   };
 
   const changeTab = (next: Exclude<DetailTab, 'dataCard' | 'import'>) => {
-    setBatchMode(false);
     setSelectedSourceIds([]);
     navigate({ datasetId, currentTab: next });
   };
@@ -657,7 +656,6 @@ export function DatasetDetailPage(props: {
       await invalidateCollection();
       if (result.failed === 0) {
         setBatchDialog(null);
-        setBatchMode(false);
         setBatchDeleteText('');
         toast.success('删除成功');
       } else {
@@ -916,26 +914,6 @@ export function DatasetDetailPage(props: {
   return (
     <ProductAppShell active="knowledge" title={space?.name ?? '知识库'}>
       <ProductPage className={`kb2-detail-page${tab === 'test' ? ' kb2-detail-page--test' : ''}`}>
-        {tab !== 'test' ? (
-          <ProductPageHeader
-            breadcrumbs={
-              <DatasetBreadcrumb
-                datasetName={space?.name ?? '知识库'}
-                directoryPath={currentPath}
-                onRoot={() => navigate({ datasetId, currentTab: 'collectionCard' }, true)}
-                onDirectory={(directory) =>
-                  navigate(
-                    { datasetId, currentTab: 'collectionCard', parentId: directory.id },
-                    true,
-                  )
-                }
-              />
-            }
-            title={space?.name ?? '知识库详情'}
-            description={space?.description || '这个知识库还没有介绍。'}
-          />
-        ) : null}
-
         <ProductError
           error={
             spaceQuery.error ??
@@ -954,37 +932,24 @@ export function DatasetDetailPage(props: {
           }}
         />
 
-        {tab !== 'test' ? (
-          <div className="kb2-detail-nav" role="navigation" aria-label="知识库视图">
-            <div className="kb2-detail-nav__path">
-              <ProductTypeIcon kind={productTypeOf(space?.iconKey).kind} />
-              <span>{space?.accessMode === 'restricted' ? '受限访问' : '工作区可见'}</span>
-            </div>
-            {knowledgeViewTabs}
+        <div className="kb2-detail-nav" role="navigation" aria-label="知识库视图">
+          <div className="kb2-detail-nav__path">
+            <DatasetBreadcrumb
+              datasetName={space?.name ?? '知识库'}
+              directoryPath={currentPath}
+              onRoot={() => navigate({ datasetId, currentTab: 'collectionCard' }, true)}
+              onDirectory={(directory) =>
+                navigate({ datasetId, currentTab: 'collectionCard', parentId: directory.id }, true)
+              }
+            />
           </div>
-        ) : null}
+          {knowledgeViewTabs}
+          <span aria-hidden="true" />
+        </div>
 
         {tab === 'test' ? (
           <div className="kb2-detail-layout kb2-detail-layout--test">
             <div className="kb2-detail-test-main">
-              <div className="kb2-detail-toolbar">
-                <div className="kb2-breadcrumbs kb2-detail-toolbar__breadcrumbs">
-                  <DatasetBreadcrumb
-                    rootLabel="根目录"
-                    datasetName={space?.name ?? '知识库'}
-                    directoryPath={currentPath}
-                    onRoot={() => navigate({ datasetId, currentTab: 'collectionCard' }, true)}
-                    onDirectory={(directory) =>
-                      navigate(
-                        { datasetId, currentTab: 'collectionCard', parentId: directory.id },
-                        true,
-                      )
-                    }
-                  />
-                </div>
-                {knowledgeViewTabs}
-                <span aria-hidden="true" />
-              </div>
               <section className="kb2-detail-panel">
                 <SearchWorkspace datasetId={datasetId} datasetName={space?.name ?? '知识库'} />
               </section>
@@ -1018,12 +983,50 @@ export function DatasetDetailPage(props: {
         ) : (
           <div className="kb2-detail-layout">
             <section className="kb2-detail-panel" aria-label="Collection 列表">
-              <div className="kb2-collection-header">
-                <div>
-                  <h2>{currentDirectory?.name ?? '全部文件'}</h2>
-                  <p>
-                    {currentDirectories.length} 个目录 · {currentSources.length} 个文件
-                  </p>
+              <div className="kb2-collection-header kb2-collection-header--toolbar">
+                <div className="kb2-collection-header__main">
+                  <h2>{`文件（${currentDirectories.length + currentSources.length}）`}</h2>
+                  <div className="kb2-collection-search">
+                    <ProductSearchBox
+                      value={search}
+                      onChange={setSearch}
+                      placeholder="搜索文件或目录"
+                    />
+                  </div>
+                  <div className="kb2-collection-tag-filter">
+                    <span>标签</span>
+                    <ProductSelect
+                      aria-label="标签筛选"
+                      value={tagId}
+                      onChange={(event) => {
+                        setTagId(event.target.value);
+                        setTagValue('');
+                      }}
+                    >
+                      <option value="">全部</option>
+                      {tags
+                        .filter((tag) => tag.status === 'active')
+                        .map((tag) => (
+                          <option key={tag.id} value={tag.id}>
+                            {tag.label}
+                          </option>
+                        ))}
+                    </ProductSelect>
+                    {selectedTag?.options?.length ? (
+                      <ProductSelect
+                        aria-label="标签值筛选"
+                        value={tagValue}
+                        onChange={(event) => setTagValue(event.target.value)}
+                      >
+                        <option value="">全部值</option>
+                        {selectedTag.options.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </ProductSelect>
+                    ) : null}
+                  </div>
                 </div>
                 <div className="kb2-collection-header__actions">
                   {failedJobs.length > 0 ? (
@@ -1048,7 +1051,7 @@ export function DatasetDetailPage(props: {
                       onClick={() => setImportMenuOpen((value) => !value)}
                     >
                       <ExternalLinkIcon boxSize={3.5} />
-                      新建 / 导入
+                      新建/导入
                     </ProductButton>
                     <ProductMenu
                       open={importMenuOpen}
@@ -1117,64 +1120,6 @@ export function DatasetDetailPage(props: {
                       </ProductMenuItem>
                     </ProductMenu>
                   </div>
-                </div>
-              </div>
-
-              <div className="kb2-toolbar kb2-collection-toolbar">
-                <div className="kb2-toolbar__summary">
-                  {search || tagId
-                    ? `筛选结果 ${currentDirectories.length + currentSources.length} 项`
-                    : '目录优先排序'}
-                </div>
-                <div className="kb2-toolbar__controls">
-                  <ProductSearchBox
-                    value={search}
-                    onChange={setSearch}
-                    placeholder="搜索文件或目录"
-                  />
-                  <ProductSelect
-                    aria-label="标签筛选"
-                    value={tagId}
-                    onChange={(event) => {
-                      setTagId(event.target.value);
-                      setTagValue('');
-                    }}
-                  >
-                    <option value="">全部标签</option>
-                    {tags
-                      .filter((tag) => tag.status === 'active')
-                      .map((tag) => (
-                        <option key={tag.id} value={tag.id}>
-                          {tag.label}
-                        </option>
-                      ))}
-                  </ProductSelect>
-                  {selectedTag?.options?.length ? (
-                    <ProductSelect
-                      aria-label="标签值筛选"
-                      value={tagValue}
-                      onChange={(event) => setTagValue(event.target.value)}
-                    >
-                      <option value="">全部值</option>
-                      {selectedTag.options.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </ProductSelect>
-                  ) : null}
-                  <ProductButton
-                    size="sm"
-                    tone={batchMode ? 'primary' : 'secondary'}
-                    onClick={() => {
-                      setBatchMode((value) => !value);
-                      setSelectedSourceIds([]);
-                      setArchiveStage('idle');
-                    }}
-                  >
-                    <CheckIcon boxSize={3.5} />
-                    批量管理
-                  </ProductButton>
                 </div>
               </div>
 
@@ -1344,19 +1289,17 @@ export function DatasetDetailPage(props: {
                         return (
                           <tr key={source.id}>
                             <td className="kb2-collection-table__check">
-                              {batchMode ? (
-                                <ProductCheckbox
-                                  checked={selectedSourceIds.includes(source.id)}
-                                  onChange={(checked) =>
-                                    setSelectedSourceIds((current) =>
-                                      checked
-                                        ? [...new Set([...current, source.id])]
-                                        : current.filter((id) => id !== source.id),
-                                    )
-                                  }
-                                  label={`选择 ${source.name}`}
-                                />
-                              ) : null}
+                              <ProductCheckbox
+                                checked={selectedSourceIds.includes(source.id)}
+                                onChange={(checked) =>
+                                  setSelectedSourceIds((current) =>
+                                    checked
+                                      ? [...new Set([...current, source.id])]
+                                      : current.filter((id) => id !== source.id),
+                                  )
+                                }
+                                label={`选择 ${source.name}`}
+                              />
                             </td>
                             <td>
                               <button
@@ -1582,8 +1525,12 @@ export function DatasetDetailPage(props: {
           </div>
         )}
 
-        {batchMode && selectedSourceIds.length > 0 ? (
-          <div className="kb2-batch-bar" role="region" aria-label="Collection 批量操作">
+        {selectedSourceIds.length > 0 ? (
+          <div
+            className="kb2-batch-bar kb2-batch-bar--collection"
+            role="region"
+            aria-label="Collection 批量操作"
+          >
             <span className="kb2-batch-bar__count">已选择 {selectedSourceIds.length} 个文件</span>
             {archiveStage !== 'idle' ? (
               <span role="status" className="kb2-batch-bar__count">
@@ -1618,9 +1565,6 @@ export function DatasetDetailPage(props: {
               }}
             >
               批量删除
-            </ProductButton>
-            <ProductButton tone="ghost" onClick={() => setSelectedSourceIds([])}>
-              清空选择
             </ProductButton>
           </div>
         ) : null}
@@ -2326,6 +2270,39 @@ function DatasetInfoPanel(props: {
   const [autoSyncError, setAutoSyncError] = useState<unknown>(null);
   const type = productTypeOf(props.space?.iconKey);
   const canManage = permissionRank(props.space?.effectivePermission) >= 30;
+  const membersQuery = useQuery({
+    queryKey: ['kb-product', 'team-members', props.space?.workspaceId],
+    queryFn: () => listAllTeamMembers(props.space!.workspaceId),
+    enabled: Boolean(props.space?.workspaceId),
+  });
+  const teamsQuery = useQuery({
+    queryKey: ['kb-product', 'teams'],
+    queryFn: listTeams,
+    enabled: Boolean(canManage && props.space?.workspaceId),
+  });
+  const collaboratorsQuery = useQuery({
+    queryKey: ['kb-product', 'space-collaborators', props.space?.id],
+    queryFn: () => listCollaborators(props.space!.id),
+    enabled: Boolean(canManage && props.space?.id),
+  });
+  const owner = membersQuery.data?.find(
+    (member) => member.memberId === props.space?.ownershipMemberId,
+  );
+  const ownerName = resolveMemberName(
+    membersQuery.data ?? [],
+    props.space?.ownershipMemberId ?? '',
+    membersQuery.isLoading ? '加载中…' : '未知成员',
+  );
+  const ownerAvatarUrl = owner?.avatarUrl ?? null;
+  const selectedTeam = teamsQuery.data?.items.find(
+    (team) => team.teamId === props.space?.workspaceId,
+  );
+  const teamAccessName = teamAccessDisplayName(
+    selectedTeam?.name,
+    props.space?.ownershipMemberId ?? '',
+    ownerName,
+  );
+  const explicitCollaborators = collaboratorsQuery.data?.items ?? [];
   const binding = (modelType: ModelBinding['modelType']) =>
     props.bindings.find((entry) => entry.modelType === modelType && entry.status === 'active');
   const authorizedModels = (role: KnowledgeModelRole) => modelsForRole(props.models, role);
@@ -2467,11 +2444,7 @@ function DatasetInfoPanel(props: {
         <div className="kb2-info-group">
           <h3>基本信息</h3>
           <InfoLine label="知识库 ID" value={props.space?.id ?? '—'} mono />
-          <InfoLine label="创建者" value={props.space?.ownershipMemberId ?? '后端未提供'} />
-          <InfoLine
-            label="访问模式"
-            value={props.space?.accessMode === 'restricted' ? '受限访问' : '工作区可见'}
-          />
+          <InfoLine label="创建者" value={ownerName} />
           <InfoLine label="更新时间" value={formatDate(props.space?.updatedAt)} />
         </div>
         <div className="kb2-info-group">
@@ -2565,13 +2538,63 @@ function DatasetInfoPanel(props: {
                 <EditIcon boxSize={3.5} />
               </ProductIconButton>
             </div>
-            <div className="kb2-collaborator-summary">
-              <span className="kb2-collaborator-summary__avatar">创</span>
-              <div>
-                <strong>知识库创建者</strong>
-                <small>知识库创建者与已授权成员</small>
+            <div className="kb2-collaborator-summary-list">
+              <div className="kb2-collaborator-summary">
+                <span className="kb2-collaborator-summary__avatar">
+                  {ownerAvatarUrl ? <img src={ownerAvatarUrl} alt="" /> : ownerName.slice(0, 1)}
+                </span>
+                <div>
+                  <strong>{ownerName}</strong>
+                  <small>知识库所有者</small>
+                </div>
               </div>
+              {props.space?.accessMode === 'workspace' ? (
+                <div className="kb2-collaborator-summary">
+                  <span className="kb2-collaborator-summary__avatar">团</span>
+                  <div>
+                    <strong>{teamAccessName}</strong>
+                    <small>团队</small>
+                  </div>
+                </div>
+              ) : null}
+              {explicitCollaborators.map((collaborator) => (
+                <div
+                  className="kb2-collaborator-summary"
+                  key={`${collaborator.subjectType}:${collaborator.subjectId}`}
+                >
+                  <span className="kb2-collaborator-summary__avatar">
+                    {collaborator.avatarUrl ? (
+                      <img src={collaborator.avatarUrl} alt="" />
+                    ) : (
+                      collaborator.name.slice(0, 1)
+                    )}
+                  </span>
+                  <div>
+                    <strong>{collaborator.name}</strong>
+                    <small>
+                      {collaborator.subjectType === 'member'
+                        ? '成员'
+                        : collaborator.subjectType === 'department'
+                          ? '部门'
+                          : '群组'}
+                    </small>
+                  </div>
+                </div>
+              ))}
             </div>
+            {collaboratorsQuery.isLoading ? (
+              <span className="kb2-table-muted" role="status">
+                正在加载协作者…
+              </span>
+            ) : null}
+            <ProductError
+              error={membersQuery.error ?? teamsQuery.error ?? collaboratorsQuery.error}
+              onRetry={() => {
+                void membersQuery.refetch();
+                void teamsQuery.refetch();
+                void collaboratorsQuery.refetch();
+              }}
+            />
           </div>
         ) : null}
       </aside>
@@ -3358,72 +3381,29 @@ export function LegacyResourcePermissionDialog(props: {
   const toast = useProductToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [memberId, setMemberId] = useState('');
-  const [role, setRole] = useState<Collaborator['role']>('read');
+  const [activeSource, setActiveSource] = useState<Source | null>(props.target?.source ?? null);
+  const [activeVersion, setActiveVersion] = useState(props.target?.version ?? 0);
   const [principalType, setPrincipalType] =
     useState<Acl['entries'][number]['principalType']>('member');
   const [principalId, setPrincipalId] = useState('');
   const [permission, setPermission] = useState<Acl['entries'][number]['permission']>('read');
-  const [activeVersion, setActiveVersion] = useState(0);
-  const [activeSource, setActiveSource] = useState<Source | null>(null);
   const [pendingTransition, setPendingTransition] = useState<'disable' | 'detach' | null>(null);
   const acl = useQuery({
     queryKey: ['kb-product', 'acl', props.target?.kind, props.target?.id],
     queryFn: () => getAcl(props.target!.kind, props.target!.id),
-    enabled: Boolean(props.target),
-  });
-  const collaborators = useQuery({
-    queryKey: ['kb-product', 'collaborators', props.target?.id],
-    queryFn: () => listCollaborators(props.target!.id),
-    enabled: props.target?.kind === 'space',
+    enabled: Boolean(props.target && props.target.kind !== 'space'),
   });
 
   useEffect(() => {
     setError(null);
-    setMemberId('');
     setPrincipalId('');
     setActiveVersion(props.target?.version ?? 0);
     setActiveSource(props.target?.source ?? null);
     setPendingTransition(null);
   }, [props.target]);
 
-  const addSpaceCollaborator = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!props.target || props.target.kind !== 'space' || !memberId.trim()) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await addCollaborator(props.target.id, { memberId: memberId.trim(), role });
-      await Promise.all([acl.refetch(), collaborators.refetch()]);
-      props.onChanged();
-      setMemberId('');
-      toast.success('协作者已添加');
-    } catch (caught) {
-      setError(caught);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const removeSpaceCollaborator = async (collaborator: Collaborator) => {
-    if (!props.target) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await removeCollaborator(props.target.id, collaborator);
-      await Promise.all([acl.refetch(), collaborators.refetch()]);
-      props.onChanged();
-      toast.success('协作者已移除');
-    } catch (caught) {
-      setError(caught);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const addAclEntry = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!props.target || !acl.data || !principalId.trim()) return;
+  const persistEntries = async (entries: Acl['entries'], successMessage: string) => {
+    if (!props.target || !acl.data || props.target.kind === 'space') return;
     setBusy(true);
     setError(null);
     try {
@@ -3432,29 +3412,41 @@ export function LegacyResourcePermissionDialog(props: {
         props.target.id,
         {
           inheritMode: 'override',
-          entries: [
-            ...acl.data.entries,
-            { principalType, principalId: principalId.trim(), permission },
-          ],
+          entries,
         },
         activeVersion,
       );
+      setActiveVersion((value) => value + 1);
       await acl.refetch();
-      if (props.target.kind === 'source' && activeSource) {
+      if (activeSource) {
         const refreshed = await getSource(activeSource.id);
         setActiveSource(refreshed);
         setActiveVersion(refreshed.version);
-      } else {
-        setActiveVersion((value) => value + 1);
       }
       props.onChanged();
-      setPrincipalId('');
-      toast.success('权限条目已添加');
-    } catch (caught) {
-      setError(caught);
+      toast.success(successMessage);
+    } catch (cause) {
+      setError(cause);
     } finally {
       setBusy(false);
     }
+  };
+
+  const addEntry = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!acl.data || !principalId.trim()) return;
+    await persistEntries(
+      [
+        ...acl.data.entries,
+        {
+          principalType,
+          principalId: principalId.trim(),
+          permission,
+        },
+      ],
+      '权限条目已添加',
+    );
+    setPrincipalId('');
   };
 
   const transition = async (action: 'enable' | 'disable' | 'detach' | 'resume-inherit') => {
@@ -3469,8 +3461,8 @@ export function LegacyResourcePermissionDialog(props: {
       await acl.refetch();
       props.onChanged();
       toast.success('Source 权限状态已更新');
-    } catch (caught) {
-      setError(caught);
+    } catch (cause) {
+      setError(cause);
     } finally {
       setBusy(false);
     }
@@ -3487,13 +3479,20 @@ export function LegacyResourcePermissionDialog(props: {
   return (
     <>
       <ProductModal
-        open={Boolean(props.target)}
+        open={Boolean(props.target && props.target.kind !== 'space')}
         title="权限配置"
         description={props.target?.name}
         size="lg"
-        onClose={() => !busy && props.onClose()}
+        onClose={() => {
+          if (!busy) props.onClose();
+        }}
+        footer={
+          <ProductButton onClick={props.onClose} disabled={busy}>
+            关闭
+          </ProductButton>
+        }
       >
-        <ProductError error={error ?? acl.error ?? collaborators.error} />
+        <ProductError error={error ?? acl.error} />
         <div className="kb2-note">
           {acl.data
             ? `ACL：${acl.data.permissionState} / ${acl.data.inheritMode} · 权限版本 ${acl.data.permissionRevision}`
@@ -3542,71 +3541,41 @@ export function LegacyResourcePermissionDialog(props: {
             ) : null}
           </div>
         ) : null}
-        {props.target?.kind === 'space' ? (
-          <>
-            <form className="kb2-permission-add" onSubmit={addSpaceCollaborator}>
-              <ProductField label="成员 ID">
-                <ProductInput
-                  value={memberId}
-                  onChange={(event) => setMemberId(event.target.value)}
-                  placeholder="输入成员标识"
-                />
-              </ProductField>
-              <ProductField label="角色">
-                <ProductSelect
-                  value={role}
-                  onChange={(event) => setRole(event.target.value as Collaborator['role'])}
-                >
-                  <option value="read">只读</option>
-                  <option value="write">可写</option>
-                  <option value="manage">可管理</option>
-                </ProductSelect>
-              </ProductField>
-              <ProductButton type="submit" tone="primary" busy={busy} disabled={!memberId.trim()}>
-                添加
-              </ProductButton>
-            </form>
-            <div className="kb2-tag-manager-list">
-              {(collaborators.data?.items ?? [])
-                .filter((item) => item.status === 'active')
-                .map((item) => (
-                  <div className="kb2-tag-manager-row" key={item.memberId}>
-                    <span>
-                      <strong>{item.memberId}</strong>
-                      <small>
-                        {item.role} · {formatDate(item.grantedAt)}
-                      </small>
-                    </span>
-                    <StatusTag value={item.role} tone="info" />
-                    <ProductIconButton
-                      label={`移除协作者 ${item.memberId}`}
-                      tone="danger"
-                      onClick={() => void removeSpaceCollaborator(item)}
-                    >
-                      <DeleteIcon boxSize={3.5} />
-                    </ProductIconButton>
-                  </div>
-                ))}
-            </div>
-          </>
-        ) : null}
-        <div className="kb2-divider" />
         <h3 className="kb2-dialog-section-title">ACL 条目</h3>
         <div className="kb2-tag-manager-list">
-          {(acl.data?.entries ?? []).map((entry, index) => (
+          {(acl.data?.entries ?? []).map((entry) => (
             <div
               className="kb2-tag-manager-row"
-              key={`${entry.principalType}-${entry.principalId}-${index}`}
+              key={`${entry.principalType}:${entry.principalId}`}
             >
               <span>
                 <strong>{entry.principalId}</strong>
                 <small>{entry.principalType}</small>
               </span>
               <StatusTag value={entry.permission} tone="info" />
+              <ProductIconButton
+                label={`移除 ACL 条目 ${entry.principalId}`}
+                tone="danger"
+                disabled={
+                  busy || entry.permission === 'owner' || acl.data?.permissionState === 'disabled'
+                }
+                onClick={() =>
+                  void persistEntries(
+                    (acl.data?.entries ?? []).filter(
+                      (candidate) =>
+                        candidate.principalType !== entry.principalType ||
+                        candidate.principalId !== entry.principalId,
+                    ),
+                    '权限条目已移除',
+                  )
+                }
+              >
+                <DeleteIcon boxSize={3.5} />
+              </ProductIconButton>
             </div>
           ))}
         </div>
-        <form className="kb2-acl-add" onSubmit={addAclEntry}>
+        <form className="kb2-acl-add" onSubmit={addEntry}>
           <ProductField label="主体类型">
             <ProductSelect
               value={principalType}
@@ -3616,7 +3585,7 @@ export function LegacyResourcePermissionDialog(props: {
             >
               <option value="member">成员</option>
               <option value="group">群组</option>
-              <option value="org">组织</option>
+              <option value="org">部门</option>
               <option value="workspace">工作区</option>
             </ProductSelect>
           </ProductField>
@@ -3642,7 +3611,7 @@ export function LegacyResourcePermissionDialog(props: {
             type="submit"
             tone="primary"
             busy={busy}
-            disabled={!principalId.trim() || !acl.data}
+            disabled={!principalId.trim() || !acl.data || acl.data.permissionState === 'disabled'}
           >
             添加 ACL
           </ProductButton>
@@ -3656,10 +3625,12 @@ export function LegacyResourcePermissionDialog(props: {
             ? '解除继承后，该 Source 将使用独立 ACL。'
             : '关闭后，该 Source 的独立协作者配置将被清空。'
         }
-        onClose={() => !busy && setPendingTransition(null)}
+        onClose={() => {
+          if (!busy) setPendingTransition(null);
+        }}
         footer={
           <>
-            <ProductButton onClick={() => setPendingTransition(null)} disabled={busy}>
+            <ProductButton disabled={busy} onClick={() => setPendingTransition(null)}>
               取消
             </ProductButton>
             <ProductButton
@@ -3695,6 +3666,9 @@ function ResourcePermissionDialog(props: {
   onClose: () => void;
   onChanged: () => void;
 }) {
+  if (props.target?.kind !== 'space') {
+    return <LegacyResourcePermissionDialog {...props} />;
+  }
   return (
     <CollaboratorManagerDialog
       target={props.target}
