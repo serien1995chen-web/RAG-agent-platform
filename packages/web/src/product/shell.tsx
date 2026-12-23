@@ -1,6 +1,6 @@
 'use client';
 
-import { CopyIcon } from '@chakra-ui/icons';
+import { CopyIcon, StarIcon } from '@chakra-ui/icons';
 import { useEffect, useState, type ReactNode } from 'react';
 
 /** Compare a product page window with its top-level window. */
@@ -19,7 +19,7 @@ export function useEmbeddedFrame(): boolean {
 
 export function ProductAppShell(props: {
   children: ReactNode;
-  active?: 'knowledge';
+  active?: 'knowledge' | 'skills';
   title?: string;
   embedded?: boolean;
 }) {
@@ -44,6 +44,14 @@ export function ProductAppShell(props: {
             >
               <CopyIcon boxSize="22px" />
               <span>知识库</span>
+            </a>
+            <a
+              href="/skills"
+              className="kb2-rail__item"
+              aria-current={props.active === 'skills' ? 'page' : undefined}
+            >
+              <StarIcon boxSize="20px" />
+              <span>技能</span>
             </a>
           </nav>
           <div className="kb2-rail__footer" aria-hidden="true">

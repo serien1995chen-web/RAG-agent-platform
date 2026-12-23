@@ -80,6 +80,14 @@ import {
   KnowledgeTeamMemberSchema,
   KnowledgeTeamSchema,
 } from './knowledge-team.schemas';
+import {
+  type KnowledgeMarketInstallationDoc,
+  type KnowledgeMarketSkillDoc,
+  type KnowledgePersonalSkillDoc,
+  KnowledgeMarketInstallationSchema,
+  KnowledgeMarketSkillSchema,
+  KnowledgePersonalSkillSchema,
+} from './knowledge-skills.schemas';
 
 export interface KnowledgeSchemaEntry {
   modelName: string;
@@ -248,6 +256,21 @@ export const KNOWLEDGE_SCHEMA_REGISTRY: readonly KnowledgeSchemaEntry[] = [
     collection: 'knowledge_team_group_members',
     schema: KnowledgeTeamGroupMemberSchema,
   },
+  {
+    modelName: 'KnowledgeMarketSkill',
+    collection: 'knowledge_skill_market',
+    schema: KnowledgeMarketSkillSchema,
+  },
+  {
+    modelName: 'KnowledgePersonalSkill',
+    collection: 'knowledge_skill_personal',
+    schema: KnowledgePersonalSkillSchema,
+  },
+  {
+    modelName: 'KnowledgeMarketInstallation',
+    collection: 'knowledge_skill_installations',
+    schema: KnowledgeMarketInstallationSchema,
+  },
 ];
 
 export interface KnowledgeRegisteredModels {
@@ -283,6 +306,9 @@ export interface KnowledgeRegisteredModels {
   KnowledgeTeamDepartmentMember: Model<KnowledgeTeamDepartmentMemberDoc>;
   KnowledgeTeamGroup: Model<KnowledgeTeamGroupDoc>;
   KnowledgeTeamGroupMember: Model<KnowledgeTeamGroupMemberDoc>;
+  KnowledgeMarketSkill: Model<KnowledgeMarketSkillDoc>;
+  KnowledgePersonalSkill: Model<KnowledgePersonalSkillDoc>;
+  KnowledgeMarketInstallation: Model<KnowledgeMarketInstallationDoc>;
 }
 
 function modelFor<TDoc>(connection: Connection, modelName: string, schema: Schema): Model<TDoc> {
@@ -435,6 +461,21 @@ export function registerKnowledgeModels(connection: Connection): KnowledgeRegist
       connection,
       'KnowledgeTeamGroupMember',
       KnowledgeTeamGroupMemberSchema,
+    ),
+    KnowledgeMarketSkill: modelFor<KnowledgeMarketSkillDoc>(
+      connection,
+      'KnowledgeMarketSkill',
+      KnowledgeMarketSkillSchema,
+    ),
+    KnowledgePersonalSkill: modelFor<KnowledgePersonalSkillDoc>(
+      connection,
+      'KnowledgePersonalSkill',
+      KnowledgePersonalSkillSchema,
+    ),
+    KnowledgeMarketInstallation: modelFor<KnowledgeMarketInstallationDoc>(
+      connection,
+      'KnowledgeMarketInstallation',
+      KnowledgeMarketInstallationSchema,
     ),
   };
 }
