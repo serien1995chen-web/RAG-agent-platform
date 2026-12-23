@@ -75,6 +75,7 @@ const allowedApiPages = new Set([
   'healthz.ts',
   'readyz.ts',
   join('v1', 'knowledge', '[...path].ts'),
+  join('v1', 'skills', '[...path].ts'),
 ]);
 for (const file of pageFiles) {
   const relativeApiPath = relative(apiRoot, file);
@@ -175,11 +176,17 @@ for (const directory of forbiddenModuleDirectories) {
 }
 
 const knowledgeCatchAll = join(apiRoot, 'v1', 'knowledge', '[...path].ts');
+const skillCatchAll = join(apiRoot, 'v1', 'skills', '[...path].ts');
 if (!existsSync(knowledgeCatchAll)) {
   problems.push('缺少唯一 canonical knowledge catch-all');
 }
 for (const file of pageFiles) {
-  if (file !== knowledgeCatchAll && file.includes('[...') && relative(apiRoot, file) !== file) {
+  if (
+    file !== knowledgeCatchAll &&
+    file !== skillCatchAll &&
+    file.includes('[...') &&
+    relative(apiRoot, file) !== file
+  ) {
     problems.push(`发现未批准 catch-all: ${relative(repoRoot, file)}`);
   }
 }

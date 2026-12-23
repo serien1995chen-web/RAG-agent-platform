@@ -285,7 +285,9 @@
   border: 1px solid var(--kb2-line, #e1e5ec);
   border-radius: 14px;
   background: var(--kb2-surface, #fff);
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .managedCard:hover {
@@ -821,4 +823,3 @@
     white-space: normal;
   }
 }
-

@@ -361,20 +361,23 @@ export function SkillsWorkspace(props: { initialMode?: 'market' | 'manage' }) {
     );
   }, [embedOrigin, embedded]);
 
-  const replace = useCallback((changed: SkillCard) => {
-    setCatalog((items) => items.map((item) => (item.id === changed.id ? changed : item)));
-    setInstalled((items) => {
-      if (!changed.installed) return items.filter((item) => item.id !== changed.id);
-      return items.some((item) => item.id === changed.id)
-        ? items.map((item) => (item.id === changed.id ? changed : item))
-        : [changed, ...items];
-    });
-    setPersonal((items) => items.map((item) => (item.id === changed.id ? changed : item)));
-    setDetail((current) =>
-      current?.card.id === changed.id ? { ...current, card: changed } : current,
-    );
-    notifyEmbeddedChanged();
-  }, [notifyEmbeddedChanged]);
+  const replace = useCallback(
+    (changed: SkillCard) => {
+      setCatalog((items) => items.map((item) => (item.id === changed.id ? changed : item)));
+      setInstalled((items) => {
+        if (!changed.installed) return items.filter((item) => item.id !== changed.id);
+        return items.some((item) => item.id === changed.id)
+          ? items.map((item) => (item.id === changed.id ? changed : item))
+          : [changed, ...items];
+      });
+      setPersonal((items) => items.map((item) => (item.id === changed.id ? changed : item)));
+      setDetail((current) =>
+        current?.card.id === changed.id ? { ...current, card: changed } : current,
+      );
+      notifyEmbeddedChanged();
+    },
+    [notifyEmbeddedChanged],
+  );
 
   const refresh = useCallback(
     async (signal?: AbortSignal) => {
@@ -687,7 +690,9 @@ export function SkillsWorkspace(props: { initialMode?: 'market' | 'manage' }) {
                 >
                   返回技能市场
                 </button>
-              ) : headerActions}
+              ) : (
+                headerActions
+              )}
             </div>
           </header>
 

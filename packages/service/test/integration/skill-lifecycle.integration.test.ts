@@ -1,11 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  KnowledgeSkillRepository,
-  SkillRepositoryError,
-  createKnowledgeMongoConnection,
-  loadKnowledgeRuntimeConfig,
-} from '../../src';
+import { KnowledgeSkillRepository, createKnowledgeMongoConnection } from '../../src';
+import type { SkillRepositoryError } from '../../src';
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 16);
 const actor = {
@@ -16,8 +12,9 @@ let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let repository: KnowledgeSkillRepository;
 
 beforeAll(async () => {
-  const runtime = loadKnowledgeRuntimeConfig();
-  connection = await createKnowledgeMongoConnection(runtime.mongoUri);
+  connection = await createKnowledgeMongoConnection(
+    process.env.KB_TEST_MONGO_URI ?? 'mongodb://127.0.0.1:27017/kb_skill_lifecycle?replicaSet=rs0',
+  );
   await connection.collection('knowledge_team_members').insertOne({
     workspaceId: actor.workspaceId,
     memberId: `member_${suffix}`,
