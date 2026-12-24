@@ -339,6 +339,7 @@ export { DatasetDetailPage } from './product/dataset-detail-page';
 export type { DatasetDetailQuery } from './product/dataset-detail-page';
 export { JobsPage } from './product/jobs-page';
 export { ProductAppShell } from './product/shell';
+export { useEmbeddedFrame } from './product/shell';
 export { FastGptProductProvider } from './product/theme';
 export { productTokens } from './product/tokens';
 export {

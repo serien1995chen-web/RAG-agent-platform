@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  allowedDevOrigins: ['127.0.0.1'],
   // workspace 包以 TS 源码导出，由 Next 统一编译。
   transpilePackages: [
     '@kb/contracts',
@@ -18,6 +19,7 @@ const nextConfig: NextConfig = {
       { source: '/healthz', destination: '/api/healthz' },
       { source: '/readyz', destination: '/api/readyz' },
       { source: '/v1/knowledge/:path*', destination: '/api/v1/knowledge/:path*' },
+      { source: '/v1/skills/:path*', destination: '/api/v1/skills/:path*' },
     ];
   },
 };

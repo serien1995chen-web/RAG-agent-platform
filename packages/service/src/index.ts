@@ -4,6 +4,19 @@
  */
 export const PACKAGE_NAME = '@kb/service' as const;
 
+export {
+  KnowledgeSkillRepository,
+  SkillRepositoryError,
+  validateSkillPackage,
+} from './modules/skills/skill.repository';
+export type {
+  ResolvedSkill,
+  SkillActor,
+  SkillCard,
+  SkillFileInput,
+} from './modules/skills/skill.repository';
+export { SKILL_CATEGORIES } from './shared/persistence/schemas/knowledge-skills.schemas';
+
 export { loadKnowledgeRuntimeConfig } from './shared/config/knowledge-runtime-config';
 export { loadConsoleDirectory } from './shared/config/console-directory';
 export type { ConsoleDirectory } from './shared/config/console-directory';

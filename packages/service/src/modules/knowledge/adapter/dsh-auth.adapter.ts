@@ -13,7 +13,7 @@ export interface DshAssertionClaims {
   name: string;
   avatarUrl?: string | null;
   teamId: string;
-  target?: 'knowledge' | 'team';
+  target?: 'knowledge' | 'team' | 'skills';
   invitationId?: string;
   parentOrigin?: string;
   jti: string;

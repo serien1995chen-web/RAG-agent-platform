@@ -43,7 +43,11 @@ export default async function handler(
       Date.now(),
       config.auth.clockSkewSeconds,
     );
-    if (!claims || claims.target !== target || (target !== 'knowledge' && target !== 'team')) {
+    if (
+      !claims ||
+      claims.target !== target ||
+      (target !== 'knowledge' && target !== 'team' && target !== 'skills')
+    ) {
       response.status(401).json({ error: { code: 'KNOWLEDGE_AUTH_REQUIRED' } });
       return;
     }
@@ -124,9 +128,13 @@ export default async function handler(
         ? `/team?teamId=${encodeURIComponent(claims.teamId)}${
             claims.invitationId ? `&invitationId=${encodeURIComponent(claims.invitationId)}` : ''
           }${claims.parentOrigin ? `&embedOrigin=${encodeURIComponent(claims.parentOrigin)}` : ''}`
-        : `/dataset/list${
-            claims.parentOrigin ? `?embedOrigin=${encodeURIComponent(claims.parentOrigin)}` : ''
-          }`;
+        : target === 'skills'
+          ? `/skills${
+              claims.parentOrigin ? `?embedOrigin=${encodeURIComponent(claims.parentOrigin)}` : ''
+            }`
+          : `/dataset/list${
+              claims.parentOrigin ? `?embedOrigin=${encodeURIComponent(claims.parentOrigin)}` : ''
+            }`;
     response.redirect(302, destination);
   } catch {
     response.status(503).json({ error: { code: 'KNOWLEDGE_DEPENDENCY_UNAVAILABLE' } });
