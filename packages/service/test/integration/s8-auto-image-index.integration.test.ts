@@ -2,9 +2,7 @@ import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FileTicketService } from '../../../../sdk/storage/src/file-ticket';
 import { S5MockModelCatalog } from '../../src/modules/knowledge/adapter/s5-aiproxy-catalog.adapter';
-import { S8FileTicketAdapter } from '../../src/modules/knowledge/adapter/s8-file-ticket.adapter';
 import { S8ModelResolver } from '../../src/modules/knowledge/adapter/s8-model-resolver';
 import { S8CaptionApplication } from '../../src/modules/knowledge/application/s8-caption.application';
 import { S8ContentEnhancementApplication } from '../../src/modules/knowledge/application/s8-content-enhancement.application';
@@ -231,12 +229,10 @@ describe('TEST-PARSE-005-BLOCK document image asset indexing', () => {
           };
         },
       },
-      tickets: new S8FileTicketAdapter(
-        new FileTicketService(
-          `s8-auto-image-ticket-${suffix}-at-least-32-bytes`,
-          'http://127.0.0.1:3010',
-        ),
-      ),
+      content: {
+        readObjectBytes: async () =>
+          Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      },
       vectors: new KnowledgeVectorRepository(pool),
       fulltext: new KnowledgeFullTextRepository(connection),
       indexes,

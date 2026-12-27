@@ -522,11 +522,34 @@ export function SegmentEditorModal(props: {
 }
 
 export function SegmentImage(props: { blobId: string; alt: string }) {
-  const ticket = useQuery({
-    queryKey: ['kb-product', 'file-preview', props.blobId],
-    queryFn: () => productApi.previewFile(props.blobId),
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
+  const image = useQuery({
+    queryKey: ['kb-product', 'authenticated-image', props.blobId],
+    queryFn: async () => {
+      const response = await fetch(
+        `/v1/knowledge/files/${encodeURIComponent(props.blobId)}/content`,
+        { credentials: 'same-origin', headers: { accept: 'image/png, image/jpeg' } },
+      );
+      if (!response.ok) {
+        throw new Error(`图片读取失败（HTTP ${response.status}）`);
+      }
+      const blob = await response.blob();
+      if (!blob.type.startsWith('image/')) {
+        throw new Error('图片读取响应不是受支持的图片格式');
+      }
+      return blob;
+    },
   });
-  if (ticket.isLoading) {
+  useEffect(() => {
+    if (!image.data) {
+      setObjectUrl(null);
+      return;
+    }
+    const nextUrl = URL.createObjectURL(image.data);
+    setObjectUrl(nextUrl);
+    return () => URL.revokeObjectURL(nextUrl);
+  }, [image.data]);
+  if (image.isLoading || (image.data && !objectUrl)) {
     return (
       <div className="kb2-center-state">
         <Spinner size="sm" />
@@ -534,6 +557,15 @@ export function SegmentImage(props: { blobId: string; alt: string }) {
       </div>
     );
   }
-  if (!ticket.data) return <ProductError error={ticket.error} />;
-  return <img className="kb2-data-image" src={ticket.data.url} alt={props.alt} />;
+  if (image.error || !objectUrl) {
+    return (
+      <div role="alert">
+        <ProductError error={image.error ?? new Error('图片读取失败')} />
+        <ProductButton size="sm" onClick={() => void image.refetch()}>
+          重试读取图片
+        </ProductButton>
+      </div>
+    );
+  }
+  return <img className="kb2-data-image" src={objectUrl} alt={props.alt} />;
 }

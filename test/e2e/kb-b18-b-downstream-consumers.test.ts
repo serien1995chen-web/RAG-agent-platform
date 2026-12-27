@@ -402,7 +402,7 @@ describe('L1-B18-B independent downstream consumers over real HTTP', () => {
       memberId: memberA,
       authToken: tokenA,
       modelMode: 'real',
-      aiproxyBaseUrl: provider.baseUrl,
+      litellmBaseUrl: provider.baseUrl,
     });
     try {
       await setEmbeddingBinding(

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-provider_env="${S11_PROVIDER_ENV_FILE:-${HOME}/.config/rag-agent-platform/s11-provider.env}"
+provider_env="${KB_MODEL_GATEWAY_ENV_FILE:-${HOME}/.config/rag-agent-platform/litellm-model-gateway.env}"
 
 if [[ ! -f "${provider_env}" ]]; then
   echo "Real provider environment file not found: ${provider_env}" >&2
@@ -20,7 +20,23 @@ source "${repo_root}/projects/app/.env.local"
 source "${provider_env}"
 set +a
 
-for name in AIPROXY_BASE_URL AIPROXY_API_TOKEN; do
+# The application environment is shared with Compose, while this launcher runs
+# Node directly on WSL and reaches the published local ports.
+export KB_MONGO_URI="$(
+  printf '%s' "${KB_MONGO_URI}" |
+    sed -E \
+      -e 's#//([^/@]+@)?mongo:#//\1127.0.0.1:#' \
+      -e 's#[?&]replicaSet=[^&]+##g' \
+      -e 's#$#?directConnection=true#'
+)"
+export KB_REDIS_URL="$(
+  printf '%s' "${KB_REDIS_URL}" | sed -E 's#//([^/@]+@)?redis:#//\1127.0.0.1:#'
+)"
+export KB_PG_URL="$(
+  printf '%s' "${KB_PG_URL}" | sed -E 's#//([^/@]+@)?pgvector:#//\1127.0.0.1:#'
+)"
+
+for name in LITELLM_BASE_URL LITELLM_KNOWLEDGE_API_KEY; do
   if [[ -z "${!name:-}" ]]; then
     echo "Missing ${name} in ${provider_env}" >&2
     exit 1
@@ -28,11 +44,8 @@ for name in AIPROXY_BASE_URL AIPROXY_API_TOKEN; do
 done
 
 export KB_EXTERNAL_MODEL_MODE=real
-export AIPROXY_MODE="${AIPROXY_MODE:-openai}"
-export S11_AIPROXY_MODEL_MAPPING_APPROVED=true
-export AIPROXY_MODEL_PROFILE_JSON="$(
-  tr -d '\n\r' < "${repo_root}/deploy/config/tokendance-knowledge-models.json"
-)"
+export LITELLM_API_KEY_REF="${LITELLM_API_KEY_REF:-env:LITELLM_KNOWLEDGE_API_KEY}"
+export KB_MODEL_CATALOG_FILE="${repo_root}/deploy/config/litellm-knowledge-models.json"
 export KB_FILE_PUBLIC_BASE_URL=http://127.0.0.1:3010
 
 cd "${repo_root}"

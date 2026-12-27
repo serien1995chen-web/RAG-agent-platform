@@ -144,7 +144,7 @@ function audioFormat(mimeType: string): string {
 }
 
 function vlmMessages(input: Extract<S5ModelInvocation, { kind: 'vlm' }>): unknown[] {
-  const imageParts = input.imageUrls.map((url) => ({
+  const imageParts = (input.imageUrls ?? []).map((url) => ({
     type: 'image_url',
     image_url: { url },
   }));

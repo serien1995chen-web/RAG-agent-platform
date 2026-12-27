@@ -21,7 +21,7 @@ describe('TEST-X-S11-LICENSE-OBLIGATIONS / TEST-X-S11-RELEASE-IMAGES', () => {
     expect(notice).toContain('licenseTextEnd');
   });
 
-  it('requires six runtime image classes and app/worker shared digest', () => {
+  it('requires five runtime image classes and app/worker shared digest', () => {
     const manifest = loadManifest();
     expect(validateManifest(manifest)).toEqual([]);
     expect(manifest.services.map((entry: { service: string }) => entry.service)).toEqual([
@@ -29,7 +29,6 @@ describe('TEST-X-S11-LICENSE-OBLIGATIONS / TEST-X-S11-RELEASE-IMAGES', () => {
       'redis',
       'pgvector',
       'minio',
-      'aiproxy',
       'app',
       'worker',
     ]);

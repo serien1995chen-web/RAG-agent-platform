@@ -67,7 +67,8 @@ export function estimateInvocationPointsMicros(
         outputTokens: invocation.maxOutputTokens,
       });
     case 'vlm': {
-      const inputTokens = MAX_INPUT_TOKENS + invocation.imageUrls.length * 1_000;
+      const imageCount = (invocation.imageUrls?.length ?? 0) + (invocation.imageData?.length ?? 0);
+      const inputTokens = MAX_INPUT_TOKENS + imageCount * 1_000;
       const outputTokens =
         invocation.maxOutputTokens === undefined ? MAX_OUTPUT_TOKENS : invocation.maxOutputTokens;
       return computeUsagePointsMicros({
@@ -143,8 +144,11 @@ function validateBudget(invocation: S5ModelInvocation, requestId: string, traceI
       }
       break;
     case 'vlm':
-      if (invocation.imageUrls.length > MAX_VLM_IMAGES) {
-        fail({ field: 'imageUrls', max: MAX_VLM_IMAGES });
+      if (
+        (invocation.imageUrls?.length ?? 0) + (invocation.imageData?.length ?? 0) >
+        MAX_VLM_IMAGES
+      ) {
+        fail({ field: 'images', max: MAX_VLM_IMAGES });
       }
       if (
         invocation.maxOutputTokens !== undefined &&
@@ -164,7 +168,9 @@ function validateBudget(invocation: S5ModelInvocation, requestId: string, traceI
         items.some((item) =>
           item.type === 'text'
             ? item.text.trim().length === 0
-            : !/^https?:\/\//i.test(item.image_url.url),
+            : item.type === 'image_bytes'
+              ? item.bytes.byteLength === 0 || item.bytes.byteLength > 10 * 1024 * 1024
+              : !/^https?:\/\//i.test(item.image_url.url),
         )
       ) {
         fail({ field: 'input', reason: 'invalid_embedding_input_item' });
@@ -217,7 +223,9 @@ function validateBudget(invocation: S5ModelInvocation, requestId: string, traceI
 }
 
 function resultTypeOk(model: ModelCatalogItem, kind: S5ModelType): boolean {
-  return model.authorized && model.type === kind;
+  if (!model.authorized) return false;
+  if (model.type === kind) return true;
+  return kind === 'vlm' && model.type === 'llm' && model.capabilities.includes('vision');
 }
 
 function transportCode(kind: S5ModelTransportError['kind']): KnowledgeErrorCode {
@@ -264,6 +272,7 @@ export class S5ModelGateway implements S5ModelGatewayPort {
       limiter?: S5KeyedLimiterPort;
       maxAttempts?: number;
       sleep?: (ms: number) => Promise<void>;
+      provider?: string;
     },
   ) {}
 
@@ -460,7 +469,7 @@ export class S5ModelGateway implements S5ModelGatewayPort {
       outputTokens: Math.max(0, outputTokens),
       status,
       fallbackUsed,
-      provider: 'aiproxy',
+      provider: this.input.provider ?? 'aiproxy',
       resourceType: request.resourceType ?? 'space',
       resourceId: request.resourceId ?? request.knowledgeSpaceId ?? request.workspaceId,
       intent,
@@ -485,6 +494,7 @@ export function createS5ModelGateway(input: {
   pricing?: S10PricingProfile;
   limiter: S5KeyedLimiterPort;
   sleep?: (ms: number) => Promise<void>;
+  provider?: string;
 }): S5ModelGateway {
   return new S5ModelGateway(input);
 }

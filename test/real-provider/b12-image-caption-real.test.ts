@@ -73,10 +73,6 @@ function fixtureBytes(image: ImageCase): Buffer {
   return Buffer.from(readFileSync(join(fixtureRoot, image.encodedFile), 'utf8').trim(), 'base64');
 }
 
-function dataUrl(image: ImageCase): string {
-  return `data:${image.mimeType};base64,${fixtureBytes(image).toString('base64')}`;
-}
-
 beforeAll(async () => {
   const config = loadKnowledgeRuntimeConfig({
     ...process.env,
@@ -240,18 +236,17 @@ describe('TEST-X-IMAGE-CAPTION / L1-B12-MULTI-001-P01 real provider', () => {
     };
     const vectorRepository = new KnowledgeVectorRepository(pool);
     const indexes = new S8ImageIndexRepository(connection);
-    const imageDataUrls = new Map<string, string>();
+    const imageBytes = new Map<string, Uint8Array>();
     const application = new S8CaptionApplication({
       store: new S6ProcessingRepository(connection),
       objects: new KnowledgeObjectRefRepository(connection),
       models: new S8ModelResolver(connection, catalog),
       gateway: gatewayPort,
-      tickets: {
-        issueImage(input) {
-          return {
-            url: imageDataUrls.get(input.blobId) ?? '',
-            expiresAt: new Date(Date.now() + 300_000).toISOString(),
-          };
+      content: {
+        readObjectBytes: async ({ ref }) => {
+          const bytes = imageBytes.get(ref.blobId);
+          if (!bytes) throw new Error(`missing image fixture bytes: ${ref.blobId}`);
+          return bytes;
         },
       },
       vectors: vectorRepository,
@@ -339,7 +334,7 @@ describe('TEST-X-IMAGE-CAPTION / L1-B12-MULTI-001-P01 real provider', () => {
           abortedAt: null,
         },
       });
-      imageDataUrls.set(blobId, dataUrl(image));
+      imageBytes.set(blobId, bytes);
       await models.KnowledgeSource.updateOne({ _id: source._id }, { $inc: { version: 1 } });
       const job = await models.KnowledgeJob.create({
         workspaceId,

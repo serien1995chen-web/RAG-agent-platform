@@ -13,13 +13,12 @@ import {
   S5MockModelCatalog,
   S6ProcessingRepository,
   S8CaptionApplication,
-  S8FileTicketAdapter,
   S8ImageIndexRepository,
   S8ModelResolver,
   type KnowledgeConnections,
   type TenantContext,
 } from '../../packages/service/src/index';
-import { FileTicketService, MinioKnowledgeObjectStore } from '../../sdk/storage/src/index';
+import { MinioKnowledgeObjectStore } from '../../sdk/storage/src/index';
 import { apiHeaders, createSpace, startS4App, type S4AppHarness } from './s4-app-harness';
 
 export interface B12ImageDeepRequest {
@@ -468,9 +467,10 @@ export async function startB12ImageDeepHarness(
           };
         },
       },
-      tickets: new S8FileTicketAdapter(
-        new FileTicketService(`s8-e2e-ticket-secret-${suffix}-at-least-32-bytes`, app.baseUrl),
-      ),
+      content: {
+        readObjectBytes: async () =>
+          Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      },
       vectors: new KnowledgeVectorRepository(pool),
       fulltext: new KnowledgeFullTextRepository(connection),
       indexes: new S8ImageIndexRepository(connection),

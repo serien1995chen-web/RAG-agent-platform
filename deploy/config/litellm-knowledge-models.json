@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "id": "embedding.text-embedding-v4-1024",
+      "displayName": "Text Embedding v4 (1024)",
+      "provider": "LiteLLM",
+      "type": "embedding",
+      "capabilities": ["text-embedding", "caption-embedding"],
+      "dimension": 1024,
+      "limits": {
+        "maxToken": 8192
+      }
+    },
+    {
+      "id": "embedding.text-embedding-v3-1024",
+      "displayName": "Text Embedding v3 (1024)",
+      "provider": "LiteLLM",
+      "type": "embedding",
+      "capabilities": ["text-embedding", "caption-embedding"],
+      "dimension": 1024,
+      "limits": {
+        "maxToken": 8192
+      }
+    },
+    {
+      "id": "llm.deepseek-flash",
+      "displayName": "DeepSeek Flash",
+      "provider": "LiteLLM",
+      "type": "llm",
+      "capabilities": ["chat", "vision"]
+    },
+    {
+      "id": "llm.deepseek-v4-pro",
+      "displayName": "DeepSeek V4 Pro",
+      "provider": "LiteLLM",
+      "type": "llm",
+      "capabilities": ["chat"]
+    },
+    {
+      "id": "llm.kimi-k3",
+      "displayName": "Kimi K3",
+      "provider": "LiteLLM",
+      "type": "llm",
+      "capabilities": ["chat", "vision"]
+    }
+  ],
+  "defaults": {
+    "embedding": "embedding.text-embedding-v4-1024",
+    "textLLM": "llm.deepseek-flash",
+    "imageLLM": "llm.deepseek-flash"
+  }
+}

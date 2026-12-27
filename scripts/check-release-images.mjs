@@ -18,7 +18,7 @@ export function loadManifest(path = manifestPath) {
 export function validateManifest(manifest) {
   const errors = [];
   if (manifest.schemaVersion !== 1) errors.push('schemaVersion must be 1');
-  const expected = ['mongo', 'redis', 'pgvector', 'minio', 'aiproxy', 'app', 'worker'];
+  const expected = ['mongo', 'redis', 'pgvector', 'minio', 'app', 'worker'];
   const services = new Map(manifest.services.map((entry) => [entry.service, entry]));
   if (services.size !== manifest.services.length) errors.push('service must be unique');
   for (const name of expected) {
@@ -74,8 +74,6 @@ export function inspectCompose(env = process.env) {
       join(repositoryRoot, 'deploy', 'docker-compose.yml'),
       '-f',
       join(repositoryRoot, 'deploy', 'docker-compose.release.yml'),
-      '--profile',
-      'aiproxy',
       'config',
       '--format',
       'json',
@@ -147,9 +145,6 @@ export function checkReleaseImages(
       ['redis', services.get('redis')],
       ['pgvector', services.get('pgvector')],
       ['minio', services.get('minio')],
-      ['aiproxy', services.get('aiproxy')],
-      ['aiproxy-postgres', services.get('pgvector')],
-      ['aiproxy-init', services.get('pgvector')],
       ['app', services.get('app')],
       ['worker', services.get('worker')],
     ]) {

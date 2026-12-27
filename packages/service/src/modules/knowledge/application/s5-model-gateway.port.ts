@@ -6,7 +6,13 @@ export type { S5ModelType, S5VectorDimension };
 
 export type S5EmbeddingInputItem =
   | { type: 'text'; text: string }
-  | { type: 'image_url'; image_url: { url: string } };
+  | { type: 'image_url'; image_url: { url: string } }
+  | { type: 'image_bytes'; bytes: Uint8Array; mimeType: 'image/png' | 'image/jpeg' };
+
+export interface S5ModelImageData {
+  bytes: Uint8Array;
+  mimeType: 'image/png' | 'image/jpeg';
+}
 
 export type S5ModelInvocation =
   | {
@@ -19,7 +25,8 @@ export type S5ModelInvocation =
       kind: 'vlm';
       modelId: string;
       messages: unknown[];
-      imageUrls: string[];
+      imageUrls?: string[];
+      imageData?: S5ModelImageData[];
       maxOutputTokens?: number;
     }
   | {

@@ -39,15 +39,6 @@
       "source": "upstream-locked"
     },
     {
-      "service": "aiproxy",
-      "repository": "registry.cn-hangzhou.aliyuncs.com/labring/aiproxy",
-      "tag": "v0.7.3",
-      "digest": "sha256:da8d8394634eacdcf72533953c77c1e0ca3e28920545354dd20bdaa0aaa9ee4b",
-      "platform": "linux/amd64",
-      "pullPolicy": "IfNotPresent",
-      "source": "upstream-locked"
-    },
-    {
       "service": "app",
       "repository": "rag-agent-platform",
       "tag": "kb-baseline",

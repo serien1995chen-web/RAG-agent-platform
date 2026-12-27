@@ -129,6 +129,7 @@ defineKnowledgeIndex(KnowledgeSynonymMappingSchema, {
 });
 
 export interface KnowledgeModelBindingDoc extends WorkspaceFields {
+  gateway: 'litellm' | 'legacy';
   modelType: 'llm' | 'embedding' | 'rerank' | 'vlm' | 'stt' | 'tts';
   modelId: string;
   displayName: string;
@@ -144,6 +145,12 @@ export interface KnowledgeModelBindingDoc extends WorkspaceFields {
 export const KnowledgeModelBindingSchema = new Schema(
   {
     ...knowledgeCommonFields,
+    gateway: {
+      type: String,
+      enum: ['litellm', 'legacy'],
+      default: 'litellm',
+      required: true,
+    },
     modelType: {
       type: String,
       enum: ['llm', 'embedding', 'rerank', 'vlm', 'stt', 'tts'],
