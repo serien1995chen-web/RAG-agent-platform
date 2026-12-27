@@ -62,8 +62,6 @@ jobs:
         run: pnpm architecture:check
       - name: Forbidden files
         run: pnpm forbidden-files:check
-      - name: SBOM
-        run: pnpm sbom:generate
       - name: Licenses
         run: pnpm license:check
       - name: OpenAPI
