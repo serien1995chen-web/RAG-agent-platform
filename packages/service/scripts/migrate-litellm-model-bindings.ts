@@ -1,4 +1,3 @@
-import { resolve } from 'node:path';
 import mongoose from 'mongoose';
 import { loadS5LiteLlmConfig, resolveLiteLlmApiKey } from '../src/shared/config/s5-litellm-config';
 import { S5LiteLlmWorkspaceModelCatalogAdapter } from '../src/modules/knowledge/adapter/s5-litellm-workspace-catalog.adapter';
