@@ -26,6 +26,7 @@ export {
   loadS10QuotaProfile,
 } from './shared/config/s10-profiles';
 export { loadS5AiproxyConfig } from './shared/config/s5-aiproxy-config';
+export { loadS5LiteLlmConfig, resolveLiteLlmApiKey } from './shared/config/s5-litellm-config';
 export { loadS5RuntimeEnvironment } from './shared/config/s5-runtime-env';
 export { bullMqPrefix, prefixedRedisKey } from './shared/config/redis-prefix';
 export type {
@@ -147,6 +148,9 @@ export {
   S5AiproxyCatalogAdapter,
   S5MockModelCatalog,
   S5WorkspaceModelCatalogAdapter,
+  S5LiteLlmHttpAdapter,
+  S5MockModelAdapter,
+  S5LiteLlmWorkspaceModelCatalogAdapter,
   AxiosS5HttpTransport,
   S5AiproxyHttpAdapter,
   S5MockAiproxyTransport,

@@ -250,6 +250,7 @@ export class S5ModelBindingRepository implements ModelBindingRepositoryPort {
             deletedAt: null,
             createdByMemberId: context.memberId,
             updatedByMemberId: context.memberId,
+            gateway: 'litellm',
             modelType: binding.modelType,
             modelId: binding.modelId,
             displayName: binding.displayName,

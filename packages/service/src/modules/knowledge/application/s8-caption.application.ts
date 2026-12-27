@@ -10,9 +10,10 @@ import type {
 } from './s06-processing-ports';
 import type { S8CaptionDependencies, S8CaptionExecutorPort } from './s8-image-deep.ports';
 import { S5ModelTransportError } from './s5-model-gateway.port';
-import type { S5EmbeddingInputItem } from './s5-model-gateway.port';
+import type { S5EmbeddingInputItem, S5ModelImageData } from './s5-model-gateway.port';
 
 export const S8_CAPTION_PROMPT_VERSION = 's8.image-caption.v1';
+const MAX_MODEL_IMAGE_BYTES = 10 * 1024 * 1024;
 export const ImageCaptionOutputSchema = z
   .object({
     caption: z
@@ -115,8 +116,22 @@ export function s8CaptionKey(input: {
   );
 }
 
-function imageInput(url: string): S5EmbeddingInputItem {
-  return { type: 'image_url', image_url: { url } };
+function imageMimeType(bytes: Uint8Array, context: TenantContext): S5ModelImageData['mimeType'] {
+  if (
+    bytes.byteLength >= 8 &&
+    Buffer.from(bytes.subarray(0, 8)).equals(Buffer.from('89504e470d0a1a0a', 'hex'))
+  ) {
+    return 'image/png';
+  }
+  if (bytes.byteLength >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  throw createKnowledgeError({
+    code: 'KNOWLEDGE_VALIDATION_FAILED',
+    requestId: context.requestId,
+    traceId: context.traceId,
+    details: { field: 'image', reason: 'unsupported_or_corrupt_image' },
+  });
 }
 
 export class S8CaptionApplication implements S8CaptionExecutorPort {
@@ -128,7 +143,7 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
       sourceVersion: number;
       knowledgeSpaceId: string;
       modelId: string;
-      imageUrl: string;
+      imageData: S5ModelImageData;
       imageBytes: number;
     },
     context: TenantContext,
@@ -140,10 +155,10 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
         {
           role: 'user',
           content:
-            'Describe this knowledge image for retrieval. Return only JSON: {"caption":"..."}',
+            '请用中文详细描述这张知识图片，用于后续检索。准确识别并逐字保留图片中清晰可辨的标题、正文、署名、印章和其他文字，不要翻译、改写、推测或补全模糊内容；保留图片原有语言。请说明主体、颜色、位置、背景和版面布局。图片原本是中文时，说明文字也必须使用中文。只返回 JSON：{"caption":"..."}',
         },
       ],
-      imageUrls: [input.imageUrl],
+      imageData: [input.imageData],
       maxOutputTokens: 1_200,
       workspaceId: context.workspaceId,
       knowledgeSpaceId: input.knowledgeSpaceId,
@@ -175,7 +190,7 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
       dimension: 768 | 1024 | 1536 | 3072;
       mode: 'vision-embedding' | 'caption-embedding';
       caption: string | null;
-      imageUrl: string;
+      imageData: S5ModelImageData;
       imageBytes: number;
     },
     context: TenantContext,
@@ -191,7 +206,11 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
           : []
         : [
             ...(input.caption ? ([{ type: 'text', text: input.caption }] as const) : []),
-            imageInput(input.imageUrl),
+            {
+              type: 'image_bytes',
+              bytes: input.imageData.bytes,
+              mimeType: input.imageData.mimeType,
+            },
           ];
     if (ordered.length === 0) {
       throw outputInvalid(context, 'caption_required_for_caption_embedding');
@@ -295,14 +314,21 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
       },
       context,
     );
-    const ticket = await this.input.tickets.issueImage({
-      workspaceId: context.workspaceId,
-      blobId: imageBlobRefId,
-      sourceId,
+    if (object.sizeBytes > MAX_MODEL_IMAGE_BYTES) {
+      throw createKnowledgeError({
+        code: 'KNOWLEDGE_PAYLOAD_TOO_LARGE',
+        requestId: context.requestId,
+        traceId: context.traceId,
+        details: { limitBytes: MAX_MODEL_IMAGE_BYTES },
+      });
+    }
+    const bytes = await this.input.content.readObjectBytes({
+      ref: object,
       knowledgeSpaceId: source.knowledgeSpaceId,
-      ttlSeconds: 300,
+      maxBytes: MAX_MODEL_IMAGE_BYTES,
       context,
     });
+    const imageData: S5ModelImageData = { bytes, mimeType: imageMimeType(bytes, context) };
     const captionKey = s8CaptionKey({
       sourceId,
       segmentId: segment.id,
@@ -321,7 +347,7 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
             sourceVersion,
             knowledgeSpaceId: source.knowledgeSpaceId,
             modelId: vlm.modelId,
-            imageUrl: ticket.url,
+            imageData,
             imageBytes: object.sizeBytes,
           },
           context,
@@ -349,7 +375,7 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
             dimension: visionEmbedding.dimension,
             mode: embeddingMode,
             caption,
-            imageUrl: ticket.url,
+            imageData,
             imageBytes: object.sizeBytes,
           },
           context,

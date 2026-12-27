@@ -4,6 +4,7 @@ import type { TenantContext } from '../../../shared/persistence/knowledge/tenant
 import type { ModelCatalogItem } from './s5-model-ports';
 import type { S5ModelGatewayPort } from './s5-model-gateway.port';
 import type { ObjectRefRepositoryPort } from './ports';
+import type { IngestionContentPort } from './ingestion.ports';
 import type {
   S6FullTextPort,
   S6JobRecord,
@@ -105,7 +106,7 @@ export interface S8CaptionDependencies {
   objects: Pick<ObjectRefRepositoryPort, 'findObjectRef'>;
   models: S8ImageModelResolverPort;
   gateway: S5ModelGatewayPort;
-  tickets: S8ImageTicketPort;
+  content: Pick<IngestionContentPort, 'readObjectBytes'>;
   vectors: S6VectorPort;
   fulltext: S6FullTextPort;
   indexes: S8ImageIndexStorePort;

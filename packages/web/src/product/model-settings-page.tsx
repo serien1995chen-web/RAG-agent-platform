@@ -1,6 +1,5 @@
 'use client';
 
-import { AddIcon, DeleteIcon } from '@chakra-ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { productApi, productSession } from './api';
@@ -10,7 +9,6 @@ import {
   ProductButton,
   ProductError,
   ProductField,
-  ProductInput,
   ProductPage,
   ProductPageHeader,
   ProductSelect,
@@ -75,7 +73,7 @@ export function ModelSettingsPage() {
       <ProductPage>
         <ProductPageHeader
           title="模型配置"
-          description="配置工作区可用的模型画像、启用状态和知识库默认模型。API Key 由部署环境安全提供，不在此页面保存。"
+          description="选择工作区默认模型和启用状态。模型类型、能力与向量维度由服务端模型目录维护。"
           actions={
             authorized && draft ? (
               <>
@@ -179,112 +177,26 @@ export function ModelSettingsPage() {
                 </summary>
                 <div className="kb2-settings-section__body kb2-form-stack">
                   {draft.models.map((model, index) => (
-                    <div className="kb2-model-setting-row" key={`${model.modelId}-${index}`}>
-                      <ProductField label="模型 ID">
-                        <ProductInput
-                          value={model.modelId}
-                          onChange={(event) => {
-                            const models = [...draft.models];
-                            models[index] = { ...model, modelId: event.target.value };
-                            setDraft({ ...draft, models });
-                          }}
-                        />
-                      </ProductField>
-                      <ProductField label="显示名称">
-                        <ProductInput
-                          value={model.displayName}
-                          onChange={(event) => {
-                            const models = [...draft.models];
-                            models[index] = { ...model, displayName: event.target.value };
-                            setDraft({ ...draft, models });
-                          }}
-                        />
-                      </ProductField>
-                      <ProductField label="厂商">
-                        <ProductInput
-                          value={model.provider}
-                          onChange={(event) => {
-                            const models = [...draft.models];
-                            models[index] = { ...model, provider: event.target.value };
-                            setDraft({ ...draft, models });
-                          }}
-                        />
-                      </ProductField>
-                      <ProductField label="类型">
-                        <ProductSelect
-                          value={model.type}
-                          onChange={(event) => {
-                            const models = [...draft.models];
-                            models[index] = {
-                              ...model,
-                              type: event.target.value as typeof model.type,
-                            };
-                            setDraft({ ...draft, models });
-                          }}
-                        >
-                          {['llm', 'embedding', 'rerank', 'vlm', 'stt', 'tts'].map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
-                          ))}
-                        </ProductSelect>
-                      </ProductField>
-                      <ProductField label="能力（逗号分隔）">
-                        <ProductInput
-                          value={model.capabilities.join(',')}
-                          onChange={(event) => {
-                            const models = [...draft.models];
-                            models[index] = {
-                              ...model,
-                              capabilities: event.target.value
-                                .split(',')
-                                .map((item) => item.trim())
-                                .filter(Boolean),
-                            };
-                            setDraft({ ...draft, models });
-                          }}
-                        />
-                      </ProductField>
-                      <ProductField label="标签（逗号分隔）">
-                        <ProductInput
-                          value={model.tags.join(',')}
-                          onChange={(event) => {
-                            const models = [...draft.models];
-                            models[index] = {
-                              ...model,
-                              tags: event.target.value
-                                .split(',')
-                                .map((item) => item.trim())
-                                .filter(Boolean),
-                            };
-                            setDraft({ ...draft, models });
-                          }}
-                        />
-                      </ProductField>
-                      {model.type === 'embedding' ? (
-                        <ProductField label="向量维度">
-                          <ProductSelect
-                            value={String(model.dimension ?? '')}
-                            onChange={(event) => {
-                              const models = [...draft.models];
-                              models[index] = {
-                                ...model,
-                                dimension: event.target.value
-                                  ? (Number(event.target.value) as 768 | 1024 | 1536 | 3072)
-                                  : null,
-                              };
-                              setDraft({ ...draft, models });
-                            }}
-                          >
-                            <option value="">请选择</option>
-                            {[768, 1024, 1536, 3072].map((dimension) => (
-                              <option key={dimension} value={dimension}>
-                                {dimension}
-                              </option>
-                            ))}
-                          </ProductSelect>
-                        </ProductField>
-                      ) : null}
+                    <div className="kb2-model-setting-row" key={model.modelId}>
+                      <dl className="kb2-folder-panel__meta">
+                        <div>
+                          <dt>模型</dt>
+                          <dd>
+                            {model.provider} · {model.displayName}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>逻辑别名</dt>
+                          <dd>{model.modelId}</dd>
+                        </div>
+                        <div>
+                          <dt>类型与能力</dt>
+                          <dd>
+                            {model.type} · {model.capabilities.join(', ')}
+                            {model.dimension ? ` · ${model.dimension} 维` : ''}
+                          </dd>
+                        </div>
+                      </dl>
                       <label className="kb2-check-row">
                         <input
                           type="checkbox"
@@ -297,42 +209,8 @@ export function ModelSettingsPage() {
                         />
                         启用
                       </label>
-                      <ProductButton
-                        tone="danger"
-                        size="sm"
-                        onClick={() =>
-                          setDraft({
-                            ...draft,
-                            models: draft.models.filter((_, itemIndex) => itemIndex !== index),
-                          })
-                        }
-                      >
-                        <DeleteIcon /> 删除
-                      </ProductButton>
                     </div>
                   ))}
-                  <ProductButton
-                    onClick={() =>
-                      setDraft({
-                        ...draft,
-                        models: [
-                          ...draft.models,
-                          {
-                            modelId: '',
-                            displayName: '',
-                            provider: 'Other',
-                            type: 'llm',
-                            capabilities: ['chat'],
-                            tags: [],
-                            enabled: true,
-                            dimension: null,
-                          },
-                        ],
-                      })
-                    }
-                  >
-                    <AddIcon /> 添加模型
-                  </ProductButton>
                 </div>
               </details>
             </fieldset>

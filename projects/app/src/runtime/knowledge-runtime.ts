@@ -33,15 +33,15 @@ import {
   CustomApiLibraryClient,
   createConnectorProviderClients,
   S04IngestionApplication,
-  S5AiproxyHttpAdapter,
+  S5LiteLlmHttpAdapter,
+  S5MockModelAdapter,
   S5ArtifactRepository,
   S5KeyedSemaphore,
   S5MockModelCatalog,
-  S5MockAiproxyTransport,
   S5ModelApplication,
   S5ModelBindingApplication,
   S5ModelBindingRepository,
-  S5WorkspaceModelCatalogAdapter,
+  S5LiteLlmWorkspaceModelCatalogAdapter,
   S5OcrApplication,
   S5OcrCredentialProfileAdapter,
   S5OcrHttpAdapter,
@@ -81,9 +81,9 @@ import {
   S7CitationRepository,
   S7FilterSourceRepository,
   S7SearchRepository,
-  AxiosS5HttpTransport,
   AxiosS5OcrHttpTransport,
-  loadS5AiproxyConfig,
+  loadS5LiteLlmConfig,
+  resolveLiteLlmApiKey,
   loadS5RuntimeEnvironment,
   loadS7CitationConfig,
   createS5ModelGateway,
@@ -309,7 +309,15 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
   const access = new KnowledgeAccessRepository(mongo, teamRepository);
   const objectRefs = new KnowledgeObjectRefRepository(mongo);
   const s5RuntimeEnv = loadS5RuntimeEnvironment();
-  const s5AiproxyConfig = loadS5AiproxyConfig(s5RuntimeEnv);
+  const s5ModelConfig = loadS5LiteLlmConfig(s5RuntimeEnv);
+  const s5ModelGateway =
+    s5ModelConfig.mode === 'real'
+      ? {
+          baseUrl: s5ModelConfig.baseUrl!,
+          token: resolveLiteLlmApiKey(s5ModelConfig, s5RuntimeEnv),
+          catalog: s5ModelConfig.catalog!,
+        }
+      : null;
   const s5ArtifactStore: S5ArtifactStorePort = {
     provider: objectStore.provider,
     bucket: objectStore.bucket,
@@ -357,39 +365,28 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
     redisPrefix: config.redisPrefix,
   });
   const s5Catalog =
-    s5AiproxyConfig.modelMode === 'mock'
+    s5ModelConfig.mode === 'mock'
       ? new S5MockModelCatalog()
-      : new S5WorkspaceModelCatalogAdapter({
+      : new S5LiteLlmWorkspaceModelCatalogAdapter({
           connection: mongo,
-          config: s5AiproxyConfig,
-          transport: new AxiosS5HttpTransport(),
-          env: s5RuntimeEnv,
-          token: resolveSecretRef(s5AiproxyConfig.apiTokenRef, s5RuntimeEnv),
+          baseUrl: s5ModelGateway!.baseUrl,
+          token: s5ModelGateway!.token,
+          catalog: s5ModelGateway!.catalog,
         });
-  const s5ModelTransport =
-    s5AiproxyConfig.modelMode === 'mock'
-      ? new S5MockAiproxyTransport()
-      : new AxiosS5HttpTransport();
-  const s5ModelToken =
-    s5AiproxyConfig.modelMode === 'mock'
-      ? 'mock-aiproxy-token'
-      : resolveSecretRef(s5AiproxyConfig.apiTokenRef, s5RuntimeEnv);
   const s5Gateway = createS5ModelGateway({
     catalog: s5Catalog,
-    adapter: new S5AiproxyHttpAdapter({
-      baseUrl: s5AiproxyConfig.baseUrl,
-      token: s5ModelToken,
-      transport: s5ModelTransport,
-      ...(s5AiproxyConfig.providerOnly ? { providerOnly: s5AiproxyConfig.providerOnly } : {}),
-      rerankProtocol: s5AiproxyConfig.rerankProtocol,
-      ttsProtocol: s5AiproxyConfig.ttsProtocol,
-      sttProtocol: s5AiproxyConfig.sttProtocol,
-      ...(s5AiproxyConfig.ttsVoice ? { defaultTtsVoice: s5AiproxyConfig.ttsVoice } : {}),
-    }),
+    adapter:
+      s5ModelConfig.mode === 'mock'
+        ? new S5MockModelAdapter()
+        : new S5LiteLlmHttpAdapter({
+            baseUrl: s5ModelGateway!.baseUrl,
+            token: s5ModelGateway!.token,
+          }),
     usage: s5Usage,
     quotaGate,
     pricing: config.s10.pricing,
     limiter: new S5KeyedSemaphore(10),
+    provider: 'litellm',
   });
   const s5Models = new S5ModelApplication(s5Catalog);
   const defaultOcrConfig = (): S5OcrProviderConfig => {
@@ -544,6 +541,7 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
     Date.now,
     new RedisFileTicketAtomicStore(redis, config.redisPrefix),
   );
+  const ingestionContent = new KnowledgeIngestionContentAdapter(objectStore);
   const imageTickets = new S8FileTicketAdapter(fileTickets);
   const imageIndexes = new S8ImageIndexRepository(mongo);
   const imageModels = new S8ModelResolver(mongo, s5Catalog);
@@ -552,7 +550,7 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
     objects: objectRefs,
     models: imageModels,
     gateway: s5Gateway,
-    tickets: imageTickets,
+    content: ingestionContent,
     vectors: vectorRepository,
     fulltext: fullTextRepository,
     indexes: imageIndexes,
@@ -654,7 +652,6 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
   const credentialCipher = new KnowledgeCredentialCipher(
     resolveSecretRef(config.credentialEncryptionKeyRef),
   );
-  const ingestionContent = new KnowledgeIngestionContentAdapter(objectStore);
   const connectorClients = createConnectorProviderClients({
     mode: config.externalModes.connector,
     scopeProfile: config.scopeProfile,

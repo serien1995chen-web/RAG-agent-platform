@@ -161,6 +161,12 @@ export { MockReferenceRegistryAdapter } from './adapter/reference-registry.mock'
 export { S5AiproxyCatalogAdapter, S5MockModelCatalog } from './adapter/s5-aiproxy-catalog.adapter';
 export { S5WorkspaceModelCatalogAdapter } from './adapter/s5-workspace-model-catalog.adapter';
 export {
+  S5LiteLlmCatalogAdapter,
+  S5LiteLlmHttpAdapter,
+  S5MockModelAdapter,
+} from './adapter/s5-litellm.adapter';
+export { S5LiteLlmWorkspaceModelCatalogAdapter } from './adapter/s5-litellm-workspace-catalog.adapter';
+export {
   AxiosS5HttpTransport,
   S5AiproxyHttpAdapter,
   S5MockAiproxyTransport,

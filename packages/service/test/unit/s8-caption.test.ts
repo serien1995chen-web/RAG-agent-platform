@@ -191,11 +191,9 @@ function application(input?: {
         };
       },
     },
-    tickets: {
-      issueImage: () => ({
-        url: 'https://files.example.invalid/content?ticket=safe',
-        expiresAt: new Date(Date.now() + 300_000).toISOString(),
-      }),
+    content: {
+      readObjectBytes: async () =>
+        Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     },
     vectors: {
       insert: async (records) => ({
