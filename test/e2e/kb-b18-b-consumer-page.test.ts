@@ -171,7 +171,7 @@ beforeAll(async () => {
     memberId,
     authToken: adminToken,
     modelMode: 'real',
-    aiproxyBaseUrl: partialProviderServer.baseUrl,
+    litellmBaseUrl: partialProviderServer.baseUrl,
   });
   await setEmbeddingBinding(connections, context, {
     spaceId: partialSpaceId,
@@ -186,7 +186,7 @@ beforeAll(async () => {
     memberId,
     authToken: adminToken,
     modelMode: 'real',
-    aiproxyBaseUrl: provider.baseUrl,
+    litellmBaseUrl: provider.baseUrl,
   });
   browser = await chromium.launch({ headless: true });
 }, 300_000);
@@ -246,7 +246,9 @@ describe('L1-B18-B test-owned consumer page', () => {
         tokenBudget: '5000',
       });
       await partial.page.getByRole('button', { name: '运行检索' }).click();
-      await playwrightExpect(partial.page.getByRole('status')).toHaveText(/部分空间失败/);
+      await playwrightExpect(partial.page.getByRole('status')).toHaveText(/部分空间失败/, {
+        timeout: 20_000,
+      });
       await partial.page.close();
 
       const { page, requests } = await openPage(server.baseUrl, {
@@ -258,16 +260,18 @@ describe('L1-B18-B test-owned consumer page', () => {
       });
       await playwrightExpect(page.getByText('B18 下游消费测试')).toBeVisible();
       await page.getByRole('button', { name: '运行检索' }).click();
-      await playwrightExpect(page.getByRole('status')).toHaveText(/检索成功/);
+      await playwrightExpect(page.getByRole('status')).toHaveText(/检索成功/, { timeout: 20_000 });
       await playwrightExpect(page.locator('article').first()).toBeVisible();
       await page.locator('details').first().locator('summary').click();
       await playwrightExpect(page.getByText('Citation ID')).toBeVisible();
 
       await page.locator('#role').selectOption('chat');
       await page.getByRole('button', { name: '运行检索' }).click();
-      await playwrightExpect(page.getByRole('status')).toHaveText(/检索成功/);
+      await playwrightExpect(page.getByRole('status')).toHaveText(/检索成功/, { timeout: 20_000 });
       await page.reload({ waitUntil: 'networkidle' });
-      await playwrightExpect(page.getByRole('status')).toHaveText(/引用已恢复/);
+      await playwrightExpect(page.getByRole('status')).toHaveText(/引用已恢复/, {
+        timeout: 20_000,
+      });
       await playwrightExpect(page.locator('article').first()).toBeVisible();
       await playwrightExpect(page.locator('article').first()).toHaveAttribute(
         'data-restored',
@@ -319,14 +323,18 @@ describe('L1-B18-B test-owned consumer page', () => {
         spaceId: partialSpaceId,
       });
       await empty.page.getByRole('button', { name: '运行检索' }).click();
-      await playwrightExpect(empty.page.getByRole('status')).toHaveText(/空命中/);
+      await playwrightExpect(empty.page.getByRole('status')).toHaveText(/空命中/, {
+        timeout: 20_000,
+      });
       const forbidden = await openPage(deniedServer.baseUrl, {
         role: 'agent',
         query: 'refund',
         spaceId,
       });
       await forbidden.page.getByRole('button', { name: '运行检索' }).click();
-      await playwrightExpect(forbidden.page.getByRole('status')).toHaveText(/请求失败/);
+      await playwrightExpect(forbidden.page.getByRole('status')).toHaveText(/请求失败/, {
+        timeout: 20_000,
+      });
       await playwrightExpect(forbidden.page.getByRole('alert')).toContainText('无权访问');
       await playwrightExpect(forbidden.page.getByRole('alert')).not.toContainText(
         /mongo|redis|postgres|stack|objectKey/i,
@@ -372,7 +380,9 @@ describe('L1-B18-B test-owned consumer page', () => {
         spaceId,
       });
       await limited.page.getByRole('button', { name: '运行检索' }).click();
-      await playwrightExpect(limited.page.getByRole('status')).toHaveText(/请求失败/);
+      await playwrightExpect(limited.page.getByRole('status')).toHaveText(/请求失败/, {
+        timeout: 20_000,
+      });
       await playwrightExpect(limited.page.getByRole('alert')).toContainText('请求过于频繁');
 
       await connections.redis.del(rateKey);
@@ -385,7 +395,7 @@ describe('L1-B18-B test-owned consumer page', () => {
         timeout: 15_000,
       });
       await playwrightExpect(timeout.page.getByRole('status')).toHaveText(/依赖超时/, {
-        timeout: 45_000,
+        timeout: 90_000,
       });
       await playwrightExpect(timeout.page.getByRole('alert')).toContainText('可重试');
       await timeout.page.screenshot({

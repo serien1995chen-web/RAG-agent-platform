@@ -123,7 +123,7 @@ function runtimeEnv(input: {
   isWorkspaceOwner?: boolean;
   port: number;
   modelMode?: 'mock' | 'real';
-  aiproxyBaseUrl?: string;
+  litellmBaseUrl?: string;
   extraEnv?: NodeJS.ProcessEnv;
 }): NodeJS.ProcessEnv {
   const base = {
@@ -165,42 +165,54 @@ function runtimeEnv(input: {
     KB_LOG_LEVEL: 'error',
   } satisfies NodeJS.ProcessEnv;
   if (input.modelMode === 'real') {
-    return {
-      ...base,
-      AIPROXY_MODE: 'openai',
-      AIPROXY_BASE_URL:
-        input.aiproxyBaseUrl ??
-        (() => {
-          throw new Error('AIPROXY_BASE_URL is required when modelMode=real');
-        })(),
-      AIPROXY_API_TOKEN: `b18b-local-provider-${input.suffix}`,
-      AIPROXY_MODEL_PROFILE_JSON: JSON.stringify({
+    if (!input.litellmBaseUrl) {
+      throw new Error('LITELLM_BASE_URL is required when modelMode=real');
+    }
+    const catalogDirectory = join(root, 'test-results', 'b18-b', input.suffix);
+    mkdirSync(catalogDirectory, { recursive: true });
+    const catalogFile = join(catalogDirectory, 'litellm-models.json');
+    writeFileSync(
+      catalogFile,
+      JSON.stringify({
+        schemaVersion: 1,
         models: [
           {
             id: 'mock-embedding-768',
+            displayName: 'Mock embedding 768',
+            provider: 'LiteLLM',
             type: 'embedding',
-            capabilities: ['text-embedding', 'dimension:768'],
+            capabilities: ['text-embedding'],
             dimension: 768,
           },
           {
-            id: 'mock-rerank',
-            type: 'rerank',
-            capabilities: ['rerank'],
-          },
-          {
             id: 'mock-embedding-1024',
+            displayName: 'Mock embedding 1024',
+            provider: 'LiteLLM',
             type: 'embedding',
-            capabilities: ['text-embedding', 'dimension:1024'],
+            capabilities: ['text-embedding'],
             dimension: 1024,
           },
           {
             id: 'mock-llm-general',
+            displayName: 'Mock LLM',
+            provider: 'LiteLLM',
             type: 'llm',
-            capabilities: ['chat'],
+            capabilities: ['chat', 'vision'],
           },
         ],
+        defaults: {
+          embedding: 'mock-embedding-1024',
+          textLLM: 'mock-llm-general',
+          imageLLM: 'mock-llm-general',
+        },
       }),
-      S11_AIPROXY_MODEL_MAPPING_APPROVED: 'true',
+    );
+    return {
+      ...base,
+      LITELLM_BASE_URL: input.litellmBaseUrl,
+      LITELLM_API_KEY_REF: 'env:KB_B18B_LITELLM_KEY',
+      KB_B18B_LITELLM_KEY: `b18b-local-provider-${input.suffix}`,
+      KB_MODEL_CATALOG_FILE: catalogFile,
       ...input.extraEnv,
     };
   }
@@ -249,7 +261,7 @@ export async function startB18App(input: {
   isWorkspaceOwner?: boolean;
   withWorker?: boolean;
   modelMode?: 'mock' | 'real';
-  aiproxyBaseUrl?: string;
+  litellmBaseUrl?: string;
   extraEnv?: NodeJS.ProcessEnv;
 }): Promise<B18AppHarness> {
   const port = await freePort();
