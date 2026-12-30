@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -15,13 +16,13 @@ import type { TenantContext } from '../../src/shared/persistence/knowledge/tenan
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_b11_artifact_${suffix}`;
 const otherWorkspaceId = `ws_b11_artifact_other_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_b11_artifact_${suffix}`,
   requestId: `req_b11_artifact_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 let connection: mongoose.Connection;
 let catalog: KnowledgeCatalogRepository;

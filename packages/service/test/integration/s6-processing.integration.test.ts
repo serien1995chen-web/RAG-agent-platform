@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { Pool } from 'pg';
@@ -25,6 +26,7 @@ import { KnowledgeSegmentIndexRepository } from '../../src/modules/knowledge/rep
 import { S6ProcessingRepository } from '../../src/modules/knowledge/repository/s06-processing.repository';
 import { S5ArtifactRepository } from '../../src/modules/knowledge/repository/s5-artifact.repository';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { usagePrincipalFields } from '../../src/shared/persistence/knowledge/usage-principal';
 
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -38,13 +40,13 @@ const knowledgeSpaceId = new mongoose.Types.ObjectId();
 const sourceId = new mongoose.Types.ObjectId();
 const parentJobId = new mongoose.Types.ObjectId();
 const outboxEventId = new mongoose.Types.ObjectId();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s6_chain_${suffix}`,
   requestId: `req_s6_chain_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
-};
+});
 
 let connection: mongoose.Connection;
 let pool: Pool;
@@ -139,6 +141,7 @@ beforeAll(async () => {
     deletedAt: null,
     createdByMemberId: context.memberId,
     updatedByMemberId: context.memberId,
+    ...usagePrincipalFields(context),
     kind: 'import',
     resourceType: 'job',
     resourceId: String(parentJobId),
@@ -370,6 +373,7 @@ describe('S6 C1/C2/C3 processing chain', () => {
       deletedAt: null,
       createdByMemberId: context.memberId,
       updatedByMemberId: context.memberId,
+      ...usagePrincipalFields(context),
       kind: 'import',
       resourceType: 'space',
       resourceId: String(knowledgeSpaceId),
@@ -600,6 +604,7 @@ describe('S6 C1/C2/C3 processing chain', () => {
       deletedAt: null,
       createdByMemberId: context.memberId,
       updatedByMemberId: context.memberId,
+      ...usagePrincipalFields(context),
       kind: 'import',
       resourceType: 'job',
       resourceId: String(parentJobId),

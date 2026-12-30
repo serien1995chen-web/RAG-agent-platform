@@ -389,7 +389,11 @@ export class KnowledgeJobExecutionRepository {
     return jobDto(created.toObject() as unknown as Plain<KnowledgeJobDoc>);
   }
 
-  create(input: CreateJobInput, context: TenantContext, usagePrincipal: UsagePrincipal) {
+  create(
+    input: CreateJobInput,
+    context: TenantContext,
+    usagePrincipal: UsagePrincipal = requireUsagePrincipal(context),
+  ) {
     return withMongoTransaction(this.connection, (session) =>
       this.createWithSession(input, context, usagePrincipal, session),
     );
@@ -398,7 +402,7 @@ export class KnowledgeJobExecutionRepository {
   createSourceRebuild(
     input: CreateJobInput & { resourceType: 'source'; sourceVersion: number },
     context: TenantContext,
-    usagePrincipal: UsagePrincipal,
+    usagePrincipal: UsagePrincipal = requireUsagePrincipal(context),
   ) {
     return withMongoTransaction(this.connection, async (session) => {
       const source = await this.sources

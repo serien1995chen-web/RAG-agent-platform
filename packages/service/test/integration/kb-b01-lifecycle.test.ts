@@ -17,6 +17,7 @@ import {
   registerKnowledgeModels,
 } from '../../src/shared/persistence/schemas/knowledge-index';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { testAccountContext } from '../../../../test/support/usage-context';
 
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -30,19 +31,19 @@ const otherWorkspaceId = `ws_b01_other_${suffix}`;
 const memberId = `mem_b01_${suffix}`;
 const otherMemberId = `mem_b01_other_${suffix}`;
 const traceId = suffix.padEnd(32, '0').slice(0, 32);
-const owner: TenantContext = {
+const owner: TenantContext = testAccountContext({
   workspaceId,
   memberId,
   requestId: `req_b01_${suffix}`,
   traceId,
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
   isWorkspaceOwner: false,
-};
-const foreign: TenantContext = {
+});
+const foreign: TenantContext = testAccountContext({
   ...owner,
   workspaceId: otherWorkspaceId,
   memberId: `${otherMemberId}_foreign`,
-};
+});
 
 let connection: mongoose.Connection;
 let catalog: KnowledgeCatalogRepository;

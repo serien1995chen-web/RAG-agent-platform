@@ -1,6 +1,6 @@
 import { Types, type Model } from 'mongoose';
 import { createKnowledgeError } from '@kb/contracts';
-import type { UsagePrincipal } from './usage-principal';
+import type { UsagePrincipal } from './usage-principal.types';
 
 export interface TenantContext {
   workspaceId: string;

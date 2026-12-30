@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -15,13 +16,13 @@ import type { TenantContext } from '../../src/shared/persistence/knowledge/tenan
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s5_artifact_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s5_artifact_${suffix}`,
   requestId: `req_s5_artifact_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 function digest(value: Uint8Array | string): string {
   return createHash('sha256').update(value).digest('hex');

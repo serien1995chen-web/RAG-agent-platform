@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthorizedCandidate } from '@kb/search';
 import { createKnowledgeError } from '@kb/contracts';
@@ -5,13 +6,13 @@ import { S8DeepSearchApplication } from '../../src/modules/knowledge/application
 import { S5ModelTransportError } from '../../src/modules/knowledge/application/s5-model-gateway.port';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-s8-deep',
   memberId: 'mem-s8-deep',
   requestId: 'req-s8-deep',
   traceId: 'trace-s8-deep',
   scopes: ['knowledge:search'],
-};
+});
 const spaceId = '65f1e5b2a1c9d4b7e8f01234';
 const sourceId = '65f1e5b2a1c9d4b7e8f05678';
 const segmentId = '65f1e5b2a1c9d4b7e8f20001';

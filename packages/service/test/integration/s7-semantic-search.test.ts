@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createKnowledgeError, type CitationApi } from '@kb/contracts';
 import type { AuthorizedCandidate, Candidate, SearchEngineDeps } from '@kb/search';
 import { describe, expect, it, vi } from 'vitest';
@@ -13,13 +14,13 @@ const spaceId = '65f1e5b2a1c9d4b7e8f01234';
 const otherSpaceId = '65f1e5b2a1c9d4b7e8f01235';
 const sourceId = '65f1e5b2a1c9d4b7e8f10001';
 const segmentId = '65f1e5b2a1c9d4b7e8f20001';
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: 'mem_s7_search',
   requestId: 'req_s7_search',
   traceId: 'trace_s7_search',
   scopes: ['knowledge:search'],
-};
+});
 
 function candidate(text = 'Refunds are processed within five business days.'): AuthorizedCandidate {
   return {

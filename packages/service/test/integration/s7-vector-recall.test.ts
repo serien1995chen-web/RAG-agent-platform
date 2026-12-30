@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,13 +17,13 @@ function requiredEnv(name: string): string {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s7_vector_${suffix}`;
 const knowledgeSpaceId = randomUUID();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s7_vector_${suffix}`,
   requestId: `req-s7-vector-${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:search'],
-};
+});
 
 let pool: Pool;
 let repository: KnowledgeVectorRepository;

@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import { createKnowledgeError, type CitationApi } from '@kb/contracts';
 import type { AuthorizedCandidate } from '@kb/search';
@@ -14,14 +15,14 @@ const sourceB = '65f1e5b2a1c9d4b7e8f05679';
 const segmentA = '65f1e5b2a1c9d4b7e8f20001';
 const segmentB = '65f1e5b2a1c9d4b7e8f20002';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId,
   requestId: 'req_b17_deep',
   traceId: '0123456789abcdef0123456789abcdef',
   scopes: ['knowledge:search'],
   isWorkspaceOwner: true,
-};
+});
 
 function candidate(input: {
   spaceId: string;

@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -28,13 +29,13 @@ function requiredEnv(name: string): string {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s6_connector_sync_${suffix}`;
 const spaceId = new mongoose.Types.ObjectId();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s6_connector_sync_${suffix}`,
   requestId: `req_s6_connector_sync_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
-};
+});
 
 let connection: mongoose.Connection;
 let objectStore: MinioKnowledgeObjectStore;

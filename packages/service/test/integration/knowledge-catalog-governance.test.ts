@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,13 +19,13 @@ import type { TenantContext } from '../../src/shared/persistence/knowledge/tenan
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s3_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s3_${suffix}`,
   requestId: `req_s3_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
-};
+});
 
 let connection: mongoose.Connection;
 let catalog: KnowledgeCatalogRepository;
@@ -459,10 +460,10 @@ describe('TEST-KB-003-BLOCK catalog governance', () => {
         body: { name: `Restricted target directory ${suffix}` },
       })
     ).data as { id: string };
-    const reader: TenantContext = {
+    const reader: TenantContext = testAccountContext({
       ...context,
       memberId: `mem_reader_${suffix}`,
-    };
+    });
     await expect(
       run({
         operationId: 'API-SPACE-BATCH',

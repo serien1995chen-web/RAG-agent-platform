@@ -108,6 +108,14 @@ async function writeJson(name: string, value: unknown) {
   await writeFile(join(evidenceDir, `${name}.json`), `${JSON.stringify(value, null, 2)}\n`);
 }
 
+async function waitForAnimations(locator: ReturnType<Page['locator']>) {
+  await locator.evaluate(async (element) => {
+    await Promise.allSettled(
+      element.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    );
+  });
+}
+
 async function capture(page: Page, name: string, fullPage = false) {
   await mkdir(evidenceDir, { recursive: true });
   const image = await page.screenshot({
@@ -517,6 +525,7 @@ describe('FastGPT five reported knowledge-base interaction gaps', () => {
 
       await page.getByRole('button', { name: '编辑数据块 1' }).click();
       await playwrightExpect(page.getByRole('dialog')).toBeVisible();
+      await waitForAnimations(page.getByRole('dialog'));
       const editorMetrics = await capture(page, 'project-data-editor-chunk-1440');
       const editor = page.getByRole('dialog');
       const chunkEditorText = await editor.innerText();

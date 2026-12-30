@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { Pool } from 'pg';
@@ -21,6 +22,7 @@ import { S6ProcessingRepository } from '../../src/modules/knowledge/repository/s
 import { S5ArtifactRepository } from '../../src/modules/knowledge/repository/s5-artifact.repository';
 import { KnowledgeSynonymRepository } from '../../src/modules/knowledge/repository/s09-synonym.repository';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { usagePrincipalFields } from '../../src/shared/persistence/knowledge/usage-principal';
 
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -31,13 +33,13 @@ function requiredEnv(name: string): string {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s6_rebuild_${suffix}`;
 const knowledgeSpaceId = new mongoose.Types.ObjectId();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s6_rebuild_${suffix}`,
   requestId: `req_s6_rebuild_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
-};
+});
 
 let connection: mongoose.Connection;
 let pool: Pool;
@@ -172,6 +174,7 @@ async function createRawJob(input: {
     deletedAt: null,
     createdByMemberId: context.memberId,
     updatedByMemberId: context.memberId,
+    ...usagePrincipalFields(context),
     kind: input.kind,
     resourceType: input.resourceType,
     resourceId: input.resourceId,
@@ -643,6 +646,7 @@ describe('S6 rebuild, sync and cleanup', () => {
       deletedAt: null,
       createdByMemberId: context.memberId,
       updatedByMemberId: context.memberId,
+      ...usagePrincipalFields(context),
       kind: 'synonym_rebuild',
       resourceType: 'synonym',
       resourceId: String(knowledgeSpaceId),

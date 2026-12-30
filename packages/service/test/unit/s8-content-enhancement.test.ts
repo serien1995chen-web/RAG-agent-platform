@@ -1,16 +1,17 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import { createKnowledgeError } from '@kb/contracts';
 import { S8ContentEnhancementApplication } from '../../src/modules/knowledge/application/s8-content-enhancement.application';
 import { S5ProcessingApplication } from '../../src/modules/knowledge/application/s5-processing.application';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-s8-enhance',
   memberId: 'mem-s8-enhance',
   requestId: 'req-s8-enhance',
   traceId: 'trace-s8-enhance',
   scopes: ['knowledge:write'],
-};
+});
 
 const chunk = {
   index: 0,

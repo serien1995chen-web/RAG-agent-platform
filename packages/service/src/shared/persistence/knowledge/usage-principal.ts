@@ -1,27 +1,20 @@
 import { createKnowledgeError } from '@kb/contracts';
 import type { TenantContext } from './tenant';
 
-export const USAGE_PRINCIPAL_SCHEMA_VERSION = 1 as const;
+import {
+  USAGE_PRINCIPAL_SCHEMA_VERSION,
+  type AccountUsagePrincipal,
+  type ServiceUsagePrincipal,
+  type UsagePrincipal,
+} from './usage-principal.types';
 
-interface UsagePrincipalBase {
-  readonly version: typeof USAGE_PRINCIPAL_SCHEMA_VERSION;
-  readonly workspaceId: string;
-}
-
-export interface AccountUsagePrincipal extends UsagePrincipalBase {
-  readonly kind: 'account';
-  readonly accountId: string;
-  readonly memberId: string;
-  readonly requestId: string;
-}
-
-export interface ServiceUsagePrincipal extends UsagePrincipalBase {
-  readonly kind: 'service';
-  readonly serviceId: string;
-}
-
-/** Immutable identity used for model-usage attribution. */
-export type UsagePrincipal = AccountUsagePrincipal | ServiceUsagePrincipal;
+export { USAGE_PRINCIPAL_SCHEMA_VERSION } from './usage-principal.types';
+export type {
+  AccountUsagePrincipal,
+  ServiceUsagePrincipal,
+  UsagePrincipal,
+  UsagePrincipalBase,
+} from './usage-principal.types';
 
 /** A permission context that has crossed an attribution-aware entry point. */
 export interface AttributedTenantContext extends TenantContext {

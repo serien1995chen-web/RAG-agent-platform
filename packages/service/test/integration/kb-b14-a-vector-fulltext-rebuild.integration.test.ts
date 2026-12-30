@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose, { Types } from 'mongoose';
 import { Pool } from 'pg';
@@ -42,13 +43,13 @@ function contentHash(text: string): string {
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_b14_a_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_b14_a_${suffix}`,
   requestId: `req_b14_a_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:search', 'knowledge:write', 'knowledge:manage'],
-};
+});
 
 let connection: mongoose.Connection;
 let pool: Pool;

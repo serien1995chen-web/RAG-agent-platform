@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import { createKnowledgeError } from '@kb/contracts';
 import { S8CaptionApplication } from '../../src/modules/knowledge/application/s8-caption.application';
@@ -8,13 +9,13 @@ import type {
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
 import { S5ModelTransportError } from '../../src/modules/knowledge/application/s5-model-gateway.port';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-s8-caption',
   memberId: 'mem-s8-caption',
   requestId: 'req-s8-caption',
   traceId: 'trace-s8-caption',
   scopes: ['knowledge:write'],
-};
+});
 
 const source: S6SourceRecord = {
   id: '65f1e5b2a1c9d4b7e8f05678',

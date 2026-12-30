@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import mongoose, { Types } from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { S5UsageRepository } from '../../src/modules/knowledge/repository/s5-usage.repository';
@@ -14,14 +15,14 @@ const suffix = (process.env.B19_RUN_ID ?? 'b19-a-20261122-220039-7c1e')
   .slice(-12);
 const workspaceId = `b19-a-20261122-220039-7c1e-ops-${suffix}`;
 const knowledgeSpaceId = new Types.ObjectId();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `b19-a-20261122-220039-7c1e-owner-${suffix}`,
   requestId: `b19-a-ops-${suffix}`,
   traceId: suffix.padEnd(32, 'a').slice(0, 32),
   scopes: ['knowledge:admin'],
   isWorkspaceOwner: true,
-};
+});
 
 let connection: mongoose.Connection;
 let usage: S5UsageRepository;

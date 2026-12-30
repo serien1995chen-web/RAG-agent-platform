@@ -17,6 +17,7 @@ import {
 import type { KnowledgeSegmentDoc } from '../../src/shared/persistence/schemas/knowledge-catalog.schemas';
 import { createKnowledgeMongoConnection } from '../../src/shared/runtime/knowledge-connections';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { testAccountContext } from '../../../../test/support/usage-context';
 
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -28,14 +29,14 @@ const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_b04_integration_${suffix}`;
 const knowledgeSpaceId = new mongoose.Types.ObjectId();
 const sourceId = new mongoose.Types.ObjectId();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_b04_${suffix}`,
   requestId: `req_b04_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
   isWorkspaceOwner: true,
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let catalog: KnowledgeCatalogRepository;

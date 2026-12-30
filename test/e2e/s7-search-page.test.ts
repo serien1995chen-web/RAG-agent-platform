@@ -18,6 +18,7 @@ import {
   type KnowledgeConnections,
   type TenantContext,
 } from '../../packages/service/src/index';
+import { testServiceContext } from '../support/usage-context';
 import { S7DownstreamKnowledgeClient } from '../../packages/web/src/client/s7-downstream-knowledge-client';
 import {
   AgentSemanticConsumer,
@@ -174,13 +175,16 @@ async function seedS6Index(
   expect(outcome).toBe('succeeded');
 }
 
-const context: TenantContext = {
-  workspaceId,
-  memberId,
-  requestId: `req-s7-e2e-${suffix}`,
-  traceId: suffix.padEnd(32, '0').slice(0, 32),
-  scopes: ['knowledge:read', 'knowledge:search', 'knowledge:write'],
-};
+const context: TenantContext = testServiceContext(
+  {
+    workspaceId,
+    memberId,
+    requestId: `req-s7-e2e-${suffix}`,
+    traceId: suffix.padEnd(32, '0').slice(0, 32),
+    scopes: ['knowledge:read', 'knowledge:search', 'knowledge:write'],
+  },
+  'test:search-page-fixtures',
+);
 
 beforeAll(async () => {
   app = await startS4App({ suffix, workspaceId, memberId, authToken });

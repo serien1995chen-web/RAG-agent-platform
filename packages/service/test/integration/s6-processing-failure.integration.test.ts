@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -15,6 +16,7 @@ import type {
 } from '../../src/modules/knowledge/application/s06-processing-ports';
 import { KnowledgeJobExecutionRepository } from '../../src/modules/knowledge/repository/job-execution.repository';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { usagePrincipalFields } from '../../src/shared/persistence/knowledge/usage-principal';
 
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -28,13 +30,13 @@ const knowledgeSpaceId = new mongoose.Types.ObjectId();
 const rootJobId = new mongoose.Types.ObjectId();
 const sourceId = new mongoose.Types.ObjectId();
 const segmentId = new mongoose.Types.ObjectId();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s6_failure_${suffix}`,
   requestId: `req_s6_failure_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
-};
+});
 
 let connection: mongoose.Connection;
 let jobs: KnowledgeJobExecutionRepository;
@@ -128,6 +130,7 @@ describe('S6 processing failure propagation', () => {
       deletedAt: null,
       createdByMemberId: context.memberId,
       updatedByMemberId: context.memberId,
+      ...usagePrincipalFields(context),
       kind: 'import',
       resourceType: 'job',
       resourceId: String(rootJobId),
