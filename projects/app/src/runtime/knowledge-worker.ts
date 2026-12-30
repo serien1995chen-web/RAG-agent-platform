@@ -6,6 +6,7 @@ import {
   KnowledgeOutboxDispatcher,
   loadKnowledgeRuntimeConfig,
   registerKnowledgeModels,
+  serviceUsagePrincipal,
   type TenantContext,
 } from '@kb/service';
 import { createFileCleanupCycle } from './file-worker';
@@ -58,7 +59,12 @@ async function start(): Promise<void> {
     prefix: config.queuePrefix,
   });
   const dispatcher = new KnowledgeOutboxDispatcher(mongo, queue);
-  const handlers = new S06JobHandlers(processing);
+  const handlers = new S06JobHandlers(processing, async (workspaceId, jobId) => {
+    const job = await models.KnowledgeJob.findOne({ _id: jobId, workspaceId, deletedAt: null })
+      .select({ usagePrincipal: 1 })
+      .lean<{ usagePrincipal?: unknown }>();
+    return job?.usagePrincipal;
+  });
   const definitions = KNOWLEDGE_QUEUE_NAMES.map((queueName) => ({
     queue: queueName,
     ...QUEUE_SETTINGS[queueName],
@@ -94,6 +100,11 @@ async function start(): Promise<void> {
       ) {
         const context: TenantContext = {
           workspaceId,
+          usagePrincipal: serviceUsagePrincipal({
+            workspaceId,
+            serviceId: 'knowledge:s10-usage-delivery',
+          }),
+          usageTaskId: `usage:${usageEventId}`,
           memberId: 'system:s10-usage-delivery',
           requestId: `worker:usage:${usageEventId}`,
           traceId: `worker:${config.instanceId}`,
@@ -116,6 +127,11 @@ async function start(): Promise<void> {
       ) {
         const context: TenantContext = {
           workspaceId,
+          usagePrincipal: serviceUsagePrincipal({
+            workspaceId,
+            serviceId: 'knowledge:s10-operations',
+          }),
+          usageTaskId: jobId,
           memberId: 'system:s10-ops-worker',
           requestId: `worker:${jobId}`,
           traceId: `worker:${config.instanceId}`,
@@ -171,6 +187,11 @@ async function start(): Promise<void> {
             if (typeof workspaceId !== 'string') continue;
             const context: TenantContext = {
               workspaceId,
+              usagePrincipal: serviceUsagePrincipal({
+                workspaceId,
+                serviceId: 'knowledge:worker-maintenance',
+              }),
+              usageTaskId: `maintenance:${Date.now()}`,
               memberId: 'system:knowledge-worker',
               requestId: `worker:${Date.now()}`,
               traceId: `worker:${config.instanceId}`,

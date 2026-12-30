@@ -8,6 +8,7 @@ import {
 } from '@kb/qa';
 import type { ChunkingSettings } from '@kb/chunk';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { requireModelAttribution } from '../../../shared/persistence/knowledge/usage-principal';
 import { createKnowledgeError } from '@kb/contracts';
 import type { S5ModelGatewayPort, S5ModelInvocation } from './s5-model-gateway.port';
 import type { S5QaChunkResult, S5QaPipelinePort } from './s5-processing.application';
@@ -83,6 +84,7 @@ export class S5QaPipelineAdapter implements S5QaPipelinePort {
           workspaceId: request.workspaceId,
           knowledgeSpaceId: request.knowledgeSpaceId,
           context: request.context,
+          ...requireModelAttribution(request.context),
         })
       : {
           llmModelId: this.input.llmModelId ?? '',
@@ -112,6 +114,7 @@ export class S5QaPipelineAdapter implements S5QaPipelinePort {
           requestId: request.context.requestId,
           traceId: request.context.traceId,
           context: request.context,
+          ...requireModelAttribution(request.context),
           resourceType: 'space',
           resourceId: request.knowledgeSpaceId,
           operation: `qa:${request.chunk.contentHash}`,

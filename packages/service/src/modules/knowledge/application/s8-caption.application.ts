@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createKnowledgeError } from '@kb/contracts';
 import { z } from 'zod';
 import { tenantError, type TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { requireModelAttribution } from '../../../shared/persistence/knowledge/usage-principal';
 import type {
   S6JobRecord,
   S6SegmentRecord,
@@ -174,6 +175,7 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
       requestId: context.requestId,
       traceId: context.traceId,
       context,
+      ...requireModelAttribution(context),
     });
     return {
       caption: captionOf(result.data, context),
@@ -237,6 +239,7 @@ export class S8CaptionApplication implements S8CaptionExecutorPort {
       requestId: context.requestId,
       traceId: context.traceId,
       context,
+      ...requireModelAttribution(context),
     });
     if (!Array.isArray(result.data?.data) || result.data.data.length !== ordered.length) {
       throw outputInvalid(context, 'vision_embedding_count_mismatch');

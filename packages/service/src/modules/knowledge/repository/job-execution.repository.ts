@@ -14,6 +14,13 @@ import type {
 import type { KnowledgeConnectorDoc } from '../../../shared/persistence/schemas/knowledge-connector.schemas';
 import type { KnowledgeModelBindingDoc } from '../../../shared/persistence/schemas/knowledge-governance.schemas';
 import { createKnowledgeOutboxEvent } from '../../../shared/persistence/knowledge/outbox';
+import {
+  attributionError,
+  parseUsagePrincipal,
+  requireUsagePrincipal,
+  USAGE_PRINCIPAL_SCHEMA_VERSION,
+  type UsagePrincipal,
+} from '../../../shared/persistence/knowledge/usage-principal';
 import { withMongoTransaction } from '../../../shared/persistence/with-mongo-transaction';
 import {
   objectIdOf,
@@ -206,6 +213,7 @@ export class KnowledgeJobExecutionRepository {
   private async createWithSession(
     input: CreateJobInput | CreateChildJobInput,
     context: TenantContext,
+    requestedPrincipal: UsagePrincipal | undefined,
     session?: ClientSession,
   ) {
     const workspaceId = requireWorkspaceId(context);
@@ -217,6 +225,7 @@ export class KnowledgeJobExecutionRepository {
     });
     let permissionSnapshot = await this.sourcePermissionSnapshot(input, context, session);
     const parentJobId = (input as CreateChildJobInput).parentJobId;
+    let inheritedPrincipal: UsagePrincipal | undefined;
     if (parentJobId) {
       const parent = await this.jobs
         .findOne({
@@ -225,7 +234,18 @@ export class KnowledgeJobExecutionRepository {
           deletedAt: null,
         })
         .session(session ?? null)
-        .lean<Pick<KnowledgeJobDoc, 'inputSnapshot'> | null>();
+        .lean<Pick<KnowledgeJobDoc, 'inputSnapshot' | 'usagePrincipal'> | null>();
+      if (!parent?.usagePrincipal) {
+        throw attributionError(context, 'parent_missing');
+      }
+      try {
+        inheritedPrincipal = parseUsagePrincipal(parent.usagePrincipal);
+      } catch {
+        throw attributionError(context, 'parent_invalid');
+      }
+      if (inheritedPrincipal.workspaceId !== workspaceId) {
+        throw attributionError(context, 'parent_workspace_mismatch');
+      }
       const revisions = parent?.inputSnapshot.sourcePermissionRevisions;
       const sourceId =
         input.resourceType === 'source' && typeof input.resourceId === 'string'
@@ -247,6 +267,11 @@ export class KnowledgeJobExecutionRepository {
         };
       }
     }
+    const usagePrincipal = parentJobId ? inheritedPrincipal : requestedPrincipal;
+    if (!usagePrincipal) throw attributionError(context, 'missing');
+    if (usagePrincipal.workspaceId !== workspaceId) {
+      throw attributionError(context, 'workspace_mismatch');
+    }
     const existing = await this.jobs
       .findOne({ workspaceId, idempotencyKey: input.idempotencyKey, deletedAt: null })
       .session(session ?? null)
@@ -255,6 +280,24 @@ export class KnowledgeJobExecutionRepository {
       if (existing.inputSnapshot.requestHash !== requestHash) {
         throw conflict(context, {
           reason: 'idempotency_body_mismatch',
+          jobId: String(existing._id),
+        });
+      }
+      let existingPrincipal: UsagePrincipal | undefined;
+      try {
+        existingPrincipal = existing.usagePrincipal
+          ? parseUsagePrincipal(existing.usagePrincipal)
+          : undefined;
+      } catch {
+        existingPrincipal = undefined;
+      }
+      if (
+        usagePrincipal &&
+        (existingPrincipal === undefined ||
+          JSON.stringify(existingPrincipal) !== JSON.stringify(usagePrincipal))
+      ) {
+        throw conflict(context, {
+          reason: 'usage_principal_mismatch',
           jobId: String(existing._id),
         });
       }
@@ -270,6 +313,8 @@ export class KnowledgeJobExecutionRepository {
           deletedAt: null,
           createdByMemberId: context.memberId,
           updatedByMemberId: context.memberId,
+          usagePrincipalSchemaVersion: USAGE_PRINCIPAL_SCHEMA_VERSION,
+          usagePrincipal,
           kind: input.kind,
           resourceType: input.resourceType,
           resourceId: input.resourceId,
@@ -344,15 +389,16 @@ export class KnowledgeJobExecutionRepository {
     return jobDto(created.toObject() as unknown as Plain<KnowledgeJobDoc>);
   }
 
-  create(input: CreateJobInput, context: TenantContext) {
+  create(input: CreateJobInput, context: TenantContext, usagePrincipal: UsagePrincipal) {
     return withMongoTransaction(this.connection, (session) =>
-      this.createWithSession(input, context, session),
+      this.createWithSession(input, context, usagePrincipal, session),
     );
   }
 
   createSourceRebuild(
     input: CreateJobInput & { resourceType: 'source'; sourceVersion: number },
     context: TenantContext,
+    usagePrincipal: UsagePrincipal,
   ) {
     return withMongoTransaction(this.connection, async (session) => {
       const source = await this.sources
@@ -388,19 +434,19 @@ export class KnowledgeJobExecutionRepository {
       );
       if (!updated)
         throw conflict(context, { reason: 'source_rebuild_cas', sourceId: input.resourceId });
-      return this.createWithSession(input, context, session);
+      return this.createWithSession(input, context, usagePrincipal, session);
     });
   }
 
   createInSession(input: CreateJobInput, context: TenantContext, session: ClientSession) {
-    return this.createWithSession(input, context, session);
+    return this.createWithSession(input, context, requireUsagePrincipal(context), session);
   }
 
   createChild(input: CreateChildJobInput, context: TenantContext, session?: ClientSession) {
     return session
-      ? this.createWithSession(input, context, session)
+      ? this.createWithSession(input, context, undefined, session)
       : withMongoTransaction(this.connection, (transaction) =>
-          this.createWithSession(input, context, transaction),
+          this.createWithSession(input, context, undefined, transaction),
         );
   }
 

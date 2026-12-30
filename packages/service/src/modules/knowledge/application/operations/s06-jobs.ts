@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { createKnowledgeError } from '@kb/contracts';
 import type { TenantContext } from '../../../../shared/persistence/knowledge/tenant';
+import {
+  requireUsagePrincipal,
+  type UsagePrincipal,
+} from '../../../../shared/persistence/knowledge/usage-principal';
 import type { KnowledgeOperationInput, KnowledgeOperationResult } from '../operation-types';
 
 interface S6SourceView {
@@ -73,10 +77,15 @@ interface S6JobPort {
     resourceId: string;
     inputSnapshot: Record<string, unknown>;
   }>;
-  create(input: S6CreateJobInput, context: TenantContext): Promise<Record<string, unknown>>;
+  create(
+    input: S6CreateJobInput,
+    context: TenantContext,
+    usagePrincipal: UsagePrincipal,
+  ): Promise<Record<string, unknown>>;
   createSourceRebuild(
     input: S6CreateJobInput & { resourceType: 'source'; sourceVersion: number },
     context: TenantContext,
+    usagePrincipal: UsagePrincipal,
   ): Promise<Record<string, unknown>>;
   control(
     action: 'retry' | 'cancel' | 'pause' | 'resume' | 'replay',
@@ -491,8 +500,9 @@ export class S06JobApplication {
         ? await this.jobs.createSourceRebuild(
             { ...jobInput, resourceType: 'source', sourceVersion: sourceVersion! },
             context,
+            requireUsagePrincipal(context),
           )
-        : await this.jobs.create(jobInput, context);
+        : await this.jobs.create(jobInput, context, requireUsagePrincipal(context));
     return { status: 202, data: job };
   }
 

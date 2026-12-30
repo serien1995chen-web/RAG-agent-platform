@@ -69,6 +69,22 @@ export {
 } from './shared/persistence/knowledge/tenant';
 export type { TenantContext, WorkspaceFields } from './shared/persistence/knowledge/tenant';
 export {
+  USAGE_PRINCIPAL_SCHEMA_VERSION,
+  accountUsagePrincipal,
+  parseUsagePrincipal,
+  requireModelAttribution,
+  requireUsagePrincipal,
+  serviceUsagePrincipal,
+  usagePrincipalFields,
+  withUsagePrincipal,
+} from './shared/persistence/knowledge/usage-principal';
+export type {
+  AccountUsagePrincipal,
+  AttributedTenantContext,
+  ServiceUsagePrincipal,
+  UsagePrincipal,
+} from './shared/persistence/knowledge/usage-principal';
+export {
   KNOWLEDGE_VECTOR_PROFILES,
   PGVECTOR_DDL_STATEMENTS,
   KnowledgeVectorRepository,

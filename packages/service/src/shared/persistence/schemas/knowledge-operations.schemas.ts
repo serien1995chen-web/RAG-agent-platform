@@ -27,6 +27,9 @@ export interface KnowledgeUsageEventDoc extends WorkspaceFields {
   resourceType: 'space' | 'source' | 'segment' | 'job';
   resourceId: Types.ObjectId;
   jobId: Types.ObjectId | null;
+  usageTaskId: string | null;
+  modelCallId: string | null;
+  usagePrincipalKind: 'account' | 'service' | null;
   source: 'console' | 'api';
   occurredAt: Date;
   deliveredAt: Date | null;
@@ -79,6 +82,9 @@ export const KnowledgeUsageEventSchema = new Schema(
     },
     resourceId: { type: Schema.Types.ObjectId, required: true },
     jobId: { type: Schema.Types.ObjectId, default: null },
+    usageTaskId: { type: String, default: null },
+    modelCallId: { type: String, default: null },
+    usagePrincipalKind: { type: String, enum: ['account', 'service', null], default: null },
     source: { type: String, enum: ['console', 'api'], required: true },
     occurredAt: { type: Date, required: true },
     deliveredAt: { type: Date, default: null },

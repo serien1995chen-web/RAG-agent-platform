@@ -18,6 +18,7 @@ import {
   type Candidate,
 } from '@kb/search';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { requireModelAttribution } from '../../../shared/persistence/knowledge/usage-principal';
 import { tenantError } from '../../../shared/persistence/knowledge/tenant';
 import { ImageCaptionOutputSchema, S8_CAPTION_PROMPT_VERSION } from './s8-caption.application';
 import type { KnowledgeOperationInput, KnowledgeOperationResult } from './operation-types';
@@ -299,6 +300,7 @@ export class S8ImageSearchApplication {
                   requestId: context.requestId,
                   traceId: context.traceId,
                   context,
+                  ...requireModelAttribution(context),
                 });
                 return { type: 'text' as const, text: queryCaption(caption.data, context) };
               }),
@@ -326,6 +328,7 @@ export class S8ImageSearchApplication {
       requestId: context.requestId,
       traceId: context.traceId,
       context,
+      ...requireModelAttribution(context),
     });
     if (!Array.isArray(result.data?.data) || result.data.data.length !== embeddingInput.length) {
       throw createKnowledgeError({

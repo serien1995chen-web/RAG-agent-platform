@@ -11,6 +11,7 @@ import type {
 } from '../application/s10-operations.ports';
 import { KnowledgeAuditRepository } from '../../../shared/persistence/knowledge/audit';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { usagePrincipalFields } from '../../../shared/persistence/knowledge/usage-principal';
 import {
   objectIdOf,
   requireWorkspaceId,
@@ -249,6 +250,7 @@ export class S10OperationsRepository implements S10AuditQueryPort, S10OpsReposit
           deletedAt: null,
           createdByMemberId: context.memberId,
           updatedByMemberId: context.memberId,
+          ...usagePrincipalFields(context),
           kind: input.kind,
           resourceType: input.kind === 'outbox' ? 'system' : 'workspace',
           resourceId: input.outboxEventId ?? EMPTY_OBJECT_ID,

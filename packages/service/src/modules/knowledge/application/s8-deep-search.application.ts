@@ -19,6 +19,7 @@ import {
   type DeepStopReason,
 } from '@kb/search';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { requireModelAttribution } from '../../../shared/persistence/knowledge/usage-principal';
 import type { KnowledgeOperationInput, KnowledgeOperationResult } from './operation-types';
 import type {
   S7CandidateCollection,
@@ -342,6 +343,7 @@ export class S8DeepSearchApplication {
       requestId: `${input.searchId}:round:${input.round}`,
       traceId: input.context.traceId,
       context: input.context,
+      ...requireModelAttribution(input.context),
     });
     return {
       ...parsePlannerOutput(result.data, input.context),

@@ -8,9 +8,16 @@ import type {
   S5ModelGatewayRequest,
 } from '../../src/modules/knowledge/application/s5-model-gateway.port';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { serviceUsagePrincipal } from '../../src/shared/persistence/knowledge/usage-principal';
 
 const context: TenantContext = {
   workspaceId: 'ws_qa_pipeline',
+  usagePrincipal: serviceUsagePrincipal({
+    workspaceId: 'ws_qa_pipeline',
+    serviceId: 'knowledge:test',
+  }),
+  usageTaskId: 'task-test',
+
   memberId: 'mem_qa_pipeline',
   requestId: 'req-qa-pipeline',
   traceId: 'trace-qa-pipeline',

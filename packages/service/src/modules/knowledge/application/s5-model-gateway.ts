@@ -1,4 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { createKnowledgeError, type KnowledgeErrorCode } from '@kb/contracts';
+import {
+  parseUsagePrincipal,
+  requireModelAttribution,
+} from '../../../shared/persistence/knowledge/usage-principal';
 import type { ModelCatalogItem, ModelCatalogPort, S5ModelType } from './s5-model-ports';
 import type {
   S5GatewayResult,
@@ -310,7 +315,15 @@ export class S5ModelGateway implements S5ModelGatewayPort {
   }
 
   async invoke<T = unknown>(request: S5ModelGatewayRequest): Promise<S5GatewayResult<T>> {
-    if (request.context.workspaceId !== request.workspaceId) {
+    const contextAttribution = requireModelAttribution(request.context);
+    const usagePrincipal = parseUsagePrincipal(
+      request.usagePrincipal ?? contextAttribution.usagePrincipal,
+    );
+    const taskId = request.taskId ?? contextAttribution.taskId;
+    if (
+      usagePrincipal.workspaceId !== request.workspaceId ||
+      request.context.workspaceId !== request.workspaceId
+    ) {
       throw createKnowledgeError({
         code: 'KNOWLEDGE_VALIDATION_FAILED',
         requestId: request.requestId,
@@ -337,17 +350,33 @@ export class S5ModelGateway implements S5ModelGatewayPort {
             ...request,
             modelId: candidate.modelId,
           } as S5ModelInvocation;
+          const modelCallId = randomUUID();
           try {
-            await this.recordUsage(request, candidate, attempt, 0, 0, 0, null, fallbackUsed, true);
+            await this.recordUsage(
+              request,
+              candidate,
+              attempt,
+              modelCallId,
+              0,
+              0,
+              0,
+              null,
+              fallbackUsed,
+              true,
+            );
             const parsed = await this.input.adapter.invoke<unknown>(currentInvocation, {
               workspaceId: request.workspaceId,
               requestId: request.requestId,
               traceId: request.traceId,
+              usagePrincipal,
+              taskId,
+              callId: modelCallId,
             });
             await this.recordUsage(
               request,
               candidate,
               attempt,
+              modelCallId,
               parsed.quantity,
               parsed.usage.inputTokens,
               parsed.usage.outputTokens,
@@ -373,6 +402,7 @@ export class S5ModelGateway implements S5ModelGatewayPort {
                 request,
                 candidate,
                 attempt,
+                modelCallId,
                 0,
                 0,
                 0,
@@ -387,6 +417,7 @@ export class S5ModelGateway implements S5ModelGatewayPort {
               request,
               candidate,
               attempt,
+              modelCallId,
               0,
               0,
               0,
@@ -444,6 +475,7 @@ export class S5ModelGateway implements S5ModelGatewayPort {
     request: S5ModelGatewayRequest,
     candidate: ModelCatalogItem,
     attempt: number,
+    modelCallId: string,
     quantity: number,
     inputTokens: number,
     outputTokens: number,
@@ -459,6 +491,9 @@ export class S5ModelGateway implements S5ModelGatewayPort {
       operation: request.operation ?? request.kind,
       requestId: request.requestId,
       traceId: request.traceId,
+      taskId: request.taskId ?? requireModelAttribution(request.context).taskId,
+      modelCallId,
+      usagePrincipalKind: requireModelAttribution(request.context).usagePrincipal.kind,
       modelId: candidate.modelId,
       kind: request.kind,
       attempt,

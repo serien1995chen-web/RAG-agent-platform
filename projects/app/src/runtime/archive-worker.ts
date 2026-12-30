@@ -12,6 +12,7 @@ import {
   KnowledgeAccessRepository,
   KnowledgeObjectRefRepository,
   resolveSecretRef,
+  serviceUsagePrincipal,
   type ArchiveSafetyPort,
   type ArchiveSafetyResult,
   type KnowledgeRuntimeConfig,
@@ -225,6 +226,8 @@ export class KnowledgeArchiveWorker {
     for (const workspaceId of await this.archive.queuedWorkspaces()) {
       const context: TenantContext = {
         workspaceId,
+        usagePrincipal: serviceUsagePrincipal({ workspaceId, serviceId: 'knowledge:archive' }),
+        usageTaskId: 'archive:maintenance',
         memberId: 'system:archive-worker',
         requestId: `archive:${Date.now()}`,
         traceId: `archive:${this.workerId}`,

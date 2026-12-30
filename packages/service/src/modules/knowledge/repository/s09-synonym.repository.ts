@@ -21,6 +21,7 @@ import type {
   KnowledgeSourceDoc,
 } from '../../../shared/persistence/schemas/knowledge-catalog.schemas';
 import { createKnowledgeOutboxEvent } from '../../../shared/persistence/knowledge/outbox';
+import { usagePrincipalFields } from '../../../shared/persistence/knowledge/usage-principal';
 import {
   objectIdOf,
   requireWorkspaceId,
@@ -700,6 +701,7 @@ export class KnowledgeSynonymRepository implements S09SynonymRepositoryPort {
             deletedAt: null,
             createdByMemberId: context.memberId,
             updatedByMemberId: context.memberId,
+            ...usagePrincipalFields(context),
             kind: 'synonym_rebuild',
             resourceType: 'synonym',
             resourceId: String(document._id),
@@ -1168,6 +1170,7 @@ export class KnowledgeSynonymRepository implements S09SynonymRepositoryPort {
           deletedAt: null,
           createdByMemberId: input.context.memberId,
           updatedByMemberId: input.context.memberId,
+          ...usagePrincipalFields(input.context),
           kind: 'synonym_rebuild',
           resourceType: 'synonym',
           resourceId: String(input.config._id),

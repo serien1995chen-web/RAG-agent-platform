@@ -2,6 +2,7 @@ import { createKnowledgeError } from '@kb/contracts';
 import type { ModelCatalogItem, S5ModelType } from '../application/s5-model-ports';
 import type { S5ModelGatewayPort, S5ModelInvocation } from '../application/s5-model-gateway.port';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { serviceUsagePrincipal } from '../../../shared/persistence/knowledge/usage-principal';
 
 const PROBE_IMAGE =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=';
@@ -59,6 +60,11 @@ export class S10ModelHealthProbeAdapter {
         requestId: context.requestId,
         traceId: context.traceId,
         context,
+        usagePrincipal: serviceUsagePrincipal({
+          workspaceId: context.workspaceId,
+          serviceId: 'knowledge:model-health',
+        }),
+        taskId: context.requestId,
         operation: 'status:model_health',
         resourceType: 'space',
         resourceId: context.workspaceId,

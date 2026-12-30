@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createKnowledgeError } from '@kb/contracts';
 import type { ChunkingSettings } from '@kb/chunk';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { requireUsagePrincipal } from '../../../shared/persistence/knowledge/usage-principal';
 import type {
   S6ArtifactPort,
   S6ExternalProcessingPort,
@@ -40,6 +41,19 @@ type QueueName =
   | 'knowledge-cleanup';
 
 type JobKind = S6JobRecord['kind'];
+
+const MODEL_CAPABLE_QUEUES: ReadonlySet<QueueName> = new Set([
+  'knowledge-import',
+  'knowledge-parse',
+  'knowledge-segment',
+  'knowledge-qa',
+  'knowledge-ocr',
+  'knowledge-caption',
+  'knowledge-embed',
+  'knowledge-index',
+  'knowledge-rebuild',
+  'knowledge-sync',
+]);
 
 const QUEUE_KINDS: Readonly<Record<QueueName, readonly JobKind[]>> = {
   'knowledge-import': ['import'],
@@ -281,6 +295,7 @@ export class S06ProcessingApplication {
     }, 60_000);
     try {
       const job = await this.input.jobs.getRaw(jobId, context);
+      if (MODEL_CAPABLE_QUEUES.has(queue)) requireUsagePrincipal(context);
       await this.assertPermissionSnapshot(job, context);
       const completed = await work(job);
       if (!completed.waitingForChildren) {

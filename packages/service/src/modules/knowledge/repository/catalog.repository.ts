@@ -12,6 +12,7 @@ import type {
 import type { KnowledgeJobDoc } from '../../../shared/persistence/schemas/knowledge-job.schemas';
 import { workspaceCasUpdate } from '../../../shared/persistence/knowledge/cas';
 import { createKnowledgeOutboxEvent } from '../../../shared/persistence/knowledge/outbox';
+import { usagePrincipalFields } from '../../../shared/persistence/knowledge/usage-principal';
 import { KnowledgeAuditRepository } from '../../../shared/persistence/knowledge/audit';
 import { withMongoTransaction } from '../../../shared/persistence/with-mongo-transaction';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
@@ -669,6 +670,7 @@ export class KnowledgeCatalogRepository {
               deletedAt: null,
               createdByMemberId: context.memberId,
               updatedByMemberId: context.memberId,
+              ...usagePrincipalFields(context),
               kind: 'delete',
               resourceType: 'space',
               resourceId: spaceId,
@@ -1266,6 +1268,7 @@ export class KnowledgeCatalogRepository {
               deletedAt: null,
               createdByMemberId: context.memberId,
               updatedByMemberId: context.memberId,
+              ...usagePrincipalFields(context),
               kind: 'delete',
               resourceType: 'directory',
               resourceId: directoryId,
@@ -1560,6 +1563,7 @@ export class KnowledgeCatalogRepository {
               deletedAt: null,
               createdByMemberId: context.memberId,
               updatedByMemberId: context.memberId,
+              ...usagePrincipalFields(context),
               kind: 'delete',
               resourceType: 'source',
               resourceId: sourceId,
@@ -1790,6 +1794,7 @@ export class KnowledgeCatalogRepository {
               deletedAt: null,
               createdByMemberId: context.memberId,
               updatedByMemberId: context.memberId,
+              ...usagePrincipalFields(context),
               kind: 'delete',
               resourceType: 'segment',
               resourceId: segmentId,
