@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -12,14 +13,14 @@ import type { TenantContext } from '../../packages/service/src/shared/persistenc
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_b19_race_${suffix}`;
 const hmacSecret = `b19-race-hmac-${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_b19_race_${suffix}`,
   requestId: `req_b19_race_${suffix}`,
   traceId: suffix.padEnd(32, 'b').slice(0, 32),
   scopes: ['knowledge:admin'],
   isWorkspaceOwner: true,
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let keys: S10ApiKeyRepository;

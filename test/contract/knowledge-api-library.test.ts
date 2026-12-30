@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { readFileSync } from 'node:fs';
@@ -10,13 +11,13 @@ import {
 } from '../../packages/service/src/modules/knowledge/adapter/api-library';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_s4_api_contract',
   memberId: 'mem_s4_api_contract',
   requestId: 'req_s4_api_contract',
   traceId: 'trace_s4_api_contract',
   scopes: ['knowledge:write'],
-};
+});
 
 const config = {
   provider: 'custom_api',

@@ -1,14 +1,15 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { KnowledgeUrlImportAdapter } from '../../packages/service/src/modules/knowledge/adapter/url-import';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_b10_fault',
   memberId: 'mem_b10_fault',
   requestId: 'req_b10_fault',
   traceId: 'trace_b10_fault',
   scopes: ['knowledge:write'],
-};
+});
 
 function adapterWithStatus(status: number) {
   return new KnowledgeUrlImportAdapter({

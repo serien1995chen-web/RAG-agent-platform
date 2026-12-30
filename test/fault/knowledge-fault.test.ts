@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { QueuePort } from '../../packages/dal/src/index';
@@ -37,14 +38,14 @@ function requiredEnv(name: string): string {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 10);
 const workspaceId = `ws_fault_${suffix}`;
 const spaceId = '65f1e5b2a1c9d4b7e8f01234';
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `member_${suffix}`,
   requestId: `req_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:admin'],
   isWorkspaceOwner: true,
-};
+});
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let application: KnowledgeApplication;
 let catalog: KnowledgeCatalogRepository;

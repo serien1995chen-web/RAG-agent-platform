@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -19,19 +20,19 @@ const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceA = `ws_s9_tenant_a_${suffix}`;
 const workspaceB = `ws_s9_tenant_b_${suffix}`;
 const knowledgeSpaceId = '65f1e5b2a1c9d4b7e8f01234';
-const contextA: TenantContext = {
+const contextA: TenantContext = testAccountContext({
   workspaceId: workspaceA,
   memberId: `mem_a_${suffix}`,
   requestId: `req_a_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:admin'],
-};
-const contextB: TenantContext = {
+});
+const contextB: TenantContext = testAccountContext({
   ...contextA,
   workspaceId: workspaceB,
   memberId: `mem_b_${suffix}`,
   requestId: `req_b_${suffix}`,
-};
+});
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let repository: KnowledgeSynonymRepository;
 

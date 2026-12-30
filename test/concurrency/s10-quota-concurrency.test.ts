@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import {
   KnowledgeQuotaGate,
@@ -6,14 +7,14 @@ import {
 import { FREE_V1_QUOTA } from '../../packages/service/src/shared/config/s10-profiles';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_quota',
   memberId: 'member_quota',
   requestId: 'request_quota',
   traceId: 'trace_quota',
   scopes: ['knowledge:write'],
   isWorkspaceOwner: false,
-};
+});
 
 class FakeRedis {
   values = new Map<string, number>();

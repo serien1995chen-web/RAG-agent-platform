@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import {
   S5AiproxyHttpAdapter,
@@ -21,13 +22,13 @@ import {
 } from '../../packages/service/src/modules/knowledge/adapter/connectors/s11-connector-http';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_s11_provider_fault',
   memberId: 'mem_s11_provider_fault',
   requestId: 'req_s11_provider_fault',
   traceId: 'trace_s11_provider_fault',
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 class QueueTransport<TRequest, TResponse> {
   readonly requests: TRequest[] = [];

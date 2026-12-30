@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FixtureScopedAuthPort } from '../../packages/service/src/modules/knowledge/application/operations/s04-ingestion';
@@ -14,13 +15,13 @@ import { createKnowledgeMongoConnection } from '../../packages/service/src/share
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s4_tenant_${suffix}`;
 const otherWorkspaceId = `ws_s4_tenant_other_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_${suffix}`,
   requestId: `req_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let repository: KnowledgeImportRepository;

@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import {
   S5AiproxyHttpAdapter,
@@ -5,13 +6,13 @@ import {
 } from '../../packages/service/src/modules/knowledge/adapter/s5-aiproxy-http.adapter';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-kb-b16-a-security',
   memberId: 'mem-kb-b16-a-security',
   requestId: 'req-kb-b16-a-security',
   traceId: 'trace-kb-b16-a-security',
   scopes: ['knowledge:search'],
-};
+});
 
 describe('B16 codexA search security', () => {
   it('L1-B16-A-SEARCH-001-Q01 never includes the provider token in auth failures', async () => {

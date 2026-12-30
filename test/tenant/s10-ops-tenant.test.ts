@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { S10OperationsRepository } from '../../packages/service/src/modules/knowledge/repository/s10-operations.repository';
@@ -9,20 +10,20 @@ import { createKnowledgeMongoConnection } from '../../packages/service/src/share
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceA = `ws_s10_ops_tenant_a_${suffix}`;
 const workspaceB = `ws_s10_ops_tenant_b_${suffix}`;
-const contextA: TenantContext = {
+const contextA: TenantContext = testAccountContext({
   workspaceId: workspaceA,
   memberId: `member_a_${suffix}`,
   requestId: `request_a_${suffix}`,
   traceId: suffix.padEnd(32, 'a').slice(0, 32),
   scopes: ['knowledge:admin'],
-};
-const contextB: TenantContext = {
+});
+const contextB: TenantContext = testAccountContext({
   ...contextA,
   workspaceId: workspaceB,
   memberId: `member_b_${suffix}`,
   requestId: `request_b_${suffix}`,
   traceId: suffix.padEnd(32, 'b').slice(0, 32),
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let audits: KnowledgeAuditRepository;

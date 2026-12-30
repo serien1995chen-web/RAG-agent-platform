@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { KnowledgeApiKeyAuthProvider } from '../../packages/service/src/modules/knowledge/adapter/auth.adapter';
@@ -10,14 +11,14 @@ import type { TenantContext } from '../../packages/service/src/shared/persistenc
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_b19_auth_${suffix}`;
 const hmacSecret = `b19-auth-hmac-${suffix}-0123456789abcdef`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_b19_auth_${suffix}`,
   requestId: `req_b19_auth_${suffix}`,
   traceId: suffix.padEnd(32, 'a').slice(0, 32),
   scopes: ['knowledge:admin'],
   isWorkspaceOwner: true,
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let keys: S10ApiKeyRepository;

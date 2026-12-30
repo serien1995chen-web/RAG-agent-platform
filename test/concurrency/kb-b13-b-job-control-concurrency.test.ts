@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -18,7 +19,7 @@ function requiredEnv(name: string): string {
 const runId = process.env.CODEXB_RUN_ID ?? `b13b-concurrency-${Date.now()}`;
 const suffix = randomUUID().replaceAll('-', '').slice(0, 10);
 const workspaceId = `ws_b13b_concurrency_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `b13b_member_${suffix}`,
   requestId: `b13b_request_${suffix}`,
@@ -28,7 +29,7 @@ const context: TenantContext = {
     .slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
   isWorkspaceOwner: true,
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let repository: KnowledgeJobExecutionRepository;

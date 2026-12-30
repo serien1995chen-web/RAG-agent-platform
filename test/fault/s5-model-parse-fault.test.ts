@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { S5ModelGateway } from '../../packages/service/src/modules/knowledge/application/s5-model-gateway';
 import type {
@@ -18,13 +19,13 @@ import {
 } from '../../packages/service/src/modules/knowledge/application/s5-ocr-ports';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_s5_fault',
   memberId: 'mem_s5_fault',
   requestId: 'req-s5-fault',
   traceId: 'trace-s5-fault',
   scopes: ['knowledge:write'],
-};
+});
 
 const models: ModelCatalogItem[] = [
   {

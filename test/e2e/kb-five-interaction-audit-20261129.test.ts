@@ -18,7 +18,8 @@ const evidenceDir =
   process.env.KB_AUDIT_EVIDENCE_DIR ??
   join(root, 'test-results', 'kb-five-interaction-audit-20261129');
 const fileName = `五项交互验收-${suffix}.md`;
-const sourceUrl = 'https://doc.fastgpt.cn/';
+const sourceUrl =
+  'https://raw.githubusercontent.com/serien1995chen-web/RAG-agent-platform/main/README.md';
 
 interface SourceView {
   id: string;

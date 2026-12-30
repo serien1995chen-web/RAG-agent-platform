@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -36,13 +37,13 @@ import { safeEndpointPath } from '../../packages/service/src/modules/knowledge/a
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
 const root = resolve(import.meta.dirname, '../..');
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_s11_provider_contract',
   memberId: 'mem_s11_provider_contract',
   requestId: 'req_s11_provider_contract',
   traceId: 'trace_s11_provider_contract',
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 class ScriptedTransport<TRequest, TResponse> {
   readonly requests: TRequest[] = [];

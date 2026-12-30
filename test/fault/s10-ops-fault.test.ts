@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import { createKnowledgeError } from '../../packages/contracts/src';
 import { S10OpsWorkerApplication } from '../../packages/service/src/modules/knowledge/application/s10-ops-worker.application';
@@ -5,14 +6,14 @@ import { S10StatusApplication } from '../../packages/service/src/modules/knowled
 import { isObjectHeadNotFound } from '../../packages/service/src/modules/knowledge/adapter/s10-object-inventory.adapter';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_fault',
   memberId: 'member_fault',
   requestId: 'request_fault',
   traceId: 'trace_fault',
   scopes: ['knowledge:admin'],
   isWorkspaceOwner: true,
-};
+});
 
 describe('TEST-S10-NO-FAKE-COMPLETE status probe failure', () => {
   it('returns degraded with unknown verification when the probe adapter fails', async () => {

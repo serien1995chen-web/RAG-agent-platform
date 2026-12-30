@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ObjectLifecycleService } from '../../packages/service/src/modules/knowledge/application/object-lifecycle';
@@ -12,13 +13,13 @@ import type { TenantContext } from '../../packages/service/src/shared/persistenc
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_concurrency_${suffix}`;
 const spaceId = randomUUID().replaceAll('-', '').slice(0, 24);
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `member_${suffix}`,
   requestId: `request_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:write'],
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let repository: KnowledgeObjectRefRepository;

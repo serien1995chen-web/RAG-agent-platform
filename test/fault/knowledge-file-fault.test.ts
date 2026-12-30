@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import type { RouteEntry } from '../../packages/contracts/src';
 import { createKnowledgeError } from '../../packages/contracts/src';
@@ -14,13 +15,13 @@ import type {
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 import { ticketClientRateLimitScope } from '../../projects/app/src/shared/knowledge-api/handler';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_fault',
   memberId: 'member',
   requestId: 'request',
   traceId: 'trace',
   scopes: ['knowledge:admin'],
-};
+});
 
 const ref: ObjectRefView = {
   blobId: '65f1e5b2a1c9d4b7e8f09abc',

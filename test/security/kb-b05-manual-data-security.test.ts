@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import {
   ChunkingSettingsSchema,
@@ -10,14 +11,14 @@ import {
   type TenantContext,
 } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_b05_security',
   memberId: 'mem_b05_security',
   requestId: 'req_b05_security',
   traceId: 'b'.repeat(32),
   scopes: ['knowledge:read', 'knowledge:write'],
   isWorkspaceOwner: true,
-};
+});
 
 function errorOf(run: () => unknown) {
   try {

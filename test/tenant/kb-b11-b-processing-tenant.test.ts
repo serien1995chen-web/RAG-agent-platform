@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { S5QaPipelineAdapter } from '../../packages/service/src/modules/knowledge/application/s5-qa-pipeline';
 import type {
@@ -6,13 +7,13 @@ import type {
 } from '../../packages/service/src/modules/knowledge/application/s5-model-gateway.port';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-b11-b-tenant-a',
   memberId: 'member-b11-b-tenant-a',
   requestId: 'req-b11-b-tenant-a',
   traceId: 'trace-b11-b-tenant-a',
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 describe('L1-B11-B PARSE-003/004 tenant isolation', () => {
   it('L1-B11-B-PARSE-004-A01 rejects cross-workspace QA before model invocation', async () => {

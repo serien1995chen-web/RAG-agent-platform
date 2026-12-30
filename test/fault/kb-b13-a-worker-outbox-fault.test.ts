@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BullMqQueueAdapter } from '../../packages/dal/src/index';
@@ -25,13 +26,13 @@ function objectId() {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_b13a_fault_${suffix}`;
 const knowledgeSpaceId = objectId();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `b13a_fault_mem_${suffix}`,
   requestId: `b13a_fault_req_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
-};
+});
 
 let connection: ReturnType<typeof createKnowledgeMongoConnection>;
 let repository: KnowledgeJobExecutionRepository;

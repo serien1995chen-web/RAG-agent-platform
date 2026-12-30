@@ -1,15 +1,16 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { S10StatusApplication } from '../../packages/service/src/modules/knowledge/application/s10-status.application';
 import { S10StatusProbesAdapter } from '../../packages/service/src/modules/knowledge/adapter/s10-status-probes.adapter';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_status_probe_fault',
   memberId: 'member_status_probe_fault',
   requestId: 'request_status_probe_fault',
   traceId: 'trace_status_probe_fault',
   scopes: ['knowledge:admin'],
-};
+});
 
 describe('TEST-OPS-005-BLOCK status probe fault', () => {
   it('degrades to unknown when dependency probes fail', async () => {

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import type { TenantContext } from '../../../packages/service/src/shared/persistence/knowledge/tenant';
+import { testAccountContext } from '../../support/usage-context';
 
 const fallbackTimestamp = new Date()
   .toLocaleString('sv-SE', { timeZone: 'Asia/Shanghai', hour12: false })
@@ -42,7 +43,7 @@ export function b19bTraceId(fill = '0'): string {
 }
 
 export function b19bTenantContext(suffix: string, workspaceId = B19_B_WORKSPACE_A): TenantContext {
-  return {
+  return testAccountContext({
     workspaceId,
     memberId: `${B19_B_RUN_ID}-member-${suffix}`.slice(0, 128),
     requestId: `${B19_B_RUN_ID}-request-${suffix}`,
@@ -51,7 +52,7 @@ export function b19bTenantContext(suffix: string, workspaceId = B19_B_WORKSPACE_
     isWorkspaceOwner: true,
     ipHash: sha256(`${B19_B_RUN_ID}:ip:${suffix}`),
     userAgentHash: sha256(`${B19_B_RUN_ID}:ua:${suffix}`),
-  };
+  });
 }
 
 export function mongoUriForRun(baseUri: string): string {
