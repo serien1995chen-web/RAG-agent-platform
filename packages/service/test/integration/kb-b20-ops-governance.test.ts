@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 import mongoose from 'mongoose';
@@ -17,21 +18,21 @@ import {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceA = `ws_b20_ops_a_${suffix}`;
 const workspaceB = `ws_b20_ops_b_${suffix}`;
-const contextA: TenantContext = {
+const contextA: TenantContext = testAccountContext({
   workspaceId: workspaceA,
   memberId: `mem_b20_ops_a_${suffix}`,
   requestId: `req_b20_ops_a_${suffix}`,
   traceId: suffix.padEnd(32, 'a').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
   isWorkspaceOwner: true,
-};
-const contextB: TenantContext = {
+});
+const contextB: TenantContext = testAccountContext({
   ...contextA,
   workspaceId: workspaceB,
   memberId: `mem_b20_ops_b_${suffix}`,
   requestId: `req_b20_ops_b_${suffix}`,
   traceId: suffix.padEnd(32, 'b').slice(0, 32),
-};
+});
 const objectId = () => new mongoose.Types.ObjectId().toString();
 
 let connection: mongoose.Connection;

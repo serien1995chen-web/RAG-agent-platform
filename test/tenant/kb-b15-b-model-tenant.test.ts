@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import { S5ModelGateway } from '../../packages/service/src/modules/knowledge/application/s5-model-gateway';
 import type {
@@ -10,21 +11,21 @@ import type {
 } from '../../packages/service/src/modules/knowledge/application/s5-model-ports';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const contextA: TenantContext = {
+const contextA: TenantContext = testAccountContext({
   workspaceId: 'ws-b15-a',
   memberId: 'mem-b15-a',
   requestId: 'req-b15-a',
   traceId: 'trace-b15-a',
   scopes: ['knowledge:write', 'knowledge:search'],
-};
+});
 
-const contextB: TenantContext = {
+const contextB: TenantContext = testAccountContext({
   workspaceId: 'ws-b15-b',
   memberId: 'mem-b15-b',
   requestId: 'req-b15-b',
   traceId: 'trace-b15-b',
   scopes: ['knowledge:write', 'knowledge:search'],
-};
+});
 
 const modelsByWorkspace: Record<string, ModelCatalogItem[]> = {
   [contextA.workspaceId]: [

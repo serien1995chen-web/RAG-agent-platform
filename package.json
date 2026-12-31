@@ -39,7 +39,8 @@
     "forbidden-files:check": "node scripts/check-forbidden-files.mjs",
     "sbom:generate": "node scripts/generate-sbom.mjs",
     "license:check": "node scripts/check-licenses.mjs",
-    "release:check": "node scripts/check-release-images.mjs"
+    "release:check": "node scripts/check-release-images.mjs",
+    "db:migrate:usage-principal": "pnpm --filter @kb/service migrate:usage-principal"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

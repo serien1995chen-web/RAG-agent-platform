@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose, { type Types } from 'mongoose';
 import { Pool } from 'pg';
@@ -44,13 +45,13 @@ function requiredEnv(name: string): string {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s7_s6_${suffix}`;
 const memberId = `mem_s7_s6_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId,
   requestId: `req-s7-s6-${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:search', 'knowledge:write'],
-};
+});
 
 let connection: mongoose.Connection;
 let pool: Pool;

@@ -18,7 +18,8 @@ const evidenceDir =
   process.env.KB_AUDIT_EVIDENCE_DIR ??
   join(root, 'test-results', 'kb-five-interaction-audit-20261129');
 const fileName = `五项交互验收-${suffix}.md`;
-const sourceUrl = 'https://doc.fastgpt.cn/';
+const sourceUrl =
+  'https://raw.githubusercontent.com/serien1995chen-web/RAG-agent-platform/main/README.md';
 
 interface SourceView {
   id: string;
@@ -106,6 +107,14 @@ async function api<T = Record<string, unknown>>(
 async function writeJson(name: string, value: unknown) {
   await mkdir(evidenceDir, { recursive: true });
   await writeFile(join(evidenceDir, `${name}.json`), `${JSON.stringify(value, null, 2)}\n`);
+}
+
+async function waitForAnimations(locator: ReturnType<Page['locator']>) {
+  await locator.evaluate(async (element) => {
+    await Promise.allSettled(
+      element.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    );
+  });
 }
 
 async function capture(page: Page, name: string, fullPage = false) {
@@ -517,6 +526,7 @@ describe('FastGPT five reported knowledge-base interaction gaps', () => {
 
       await page.getByRole('button', { name: '编辑数据块 1' }).click();
       await playwrightExpect(page.getByRole('dialog')).toBeVisible();
+      await waitForAnimations(page.getByRole('dialog'));
       const editorMetrics = await capture(page, 'project-data-editor-chunk-1440');
       const editor = page.getByRole('dialog');
       const chunkEditorText = await editor.innerText();

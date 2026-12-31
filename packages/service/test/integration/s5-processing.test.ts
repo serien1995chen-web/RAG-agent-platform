@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { describe, expect, it } from 'vitest';
 import type { ChunkItem, ChunkingSettings } from '@kb/chunk';
 import {
@@ -10,13 +11,13 @@ import type {
 } from '../../src/modules/knowledge/application/s5-processing-ports';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_processing',
   memberId: 'mem_processing',
   requestId: 'req-processing',
   traceId: 'trace-processing',
   scopes: ['knowledge:write'],
-};
+});
 
 const artifact: S5ArtifactMaterializeResult = {
   sourceVersion: 1,

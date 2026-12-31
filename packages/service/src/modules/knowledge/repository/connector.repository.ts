@@ -2,6 +2,7 @@ import { Types, type ClientSession, type Connection, type Model } from 'mongoose
 import { createKnowledgeError } from '@kb/contracts';
 import { withMongoTransaction } from '../../../shared/persistence/with-mongo-transaction';
 import { createKnowledgeOutboxEvent } from '../../../shared/persistence/knowledge/outbox';
+import { usagePrincipalFields } from '../../../shared/persistence/knowledge/usage-principal';
 import { KnowledgeAuditRepository } from '../../../shared/persistence/knowledge/audit';
 import {
   objectIdOf,
@@ -117,6 +118,7 @@ function jobDocument(input: {
   const now = new Date();
   return {
     _id: new Types.ObjectId(),
+    ...usagePrincipalFields(input.context),
     workspaceId: input.context.workspaceId,
     knowledgeSpaceId: input.spaceId,
     version: 1,
@@ -760,6 +762,7 @@ export class KnowledgeConnectorRepository implements ConnectorRepositoryPort {
               leaseExpiresAt: null,
               lastDispatchedAt: dispatchedAt,
               updatedByMemberId: context.memberId,
+              ...usagePrincipalFields(context),
             },
           },
           { upsert: true, session },

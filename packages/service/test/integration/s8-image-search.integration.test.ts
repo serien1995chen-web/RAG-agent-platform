@@ -1,16 +1,17 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthorizedCandidate, Candidate } from '@kb/search';
 import { createKnowledgeError } from '@kb/contracts';
 import { S8ImageSearchApplication } from '../../src/modules/knowledge/application/s8-image-search.application';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-s8-image-search',
   memberId: 'mem-s8-image-search',
   requestId: 'req-s8-image-search',
   traceId: 'trace-s8-image-search',
   scopes: ['knowledge:search'],
-};
+});
 const spaceId = '65f1e5b2a1c9d4b7e8f01234';
 const sourceId = '65f1e5b2a1c9d4b7e8f05678';
 const segmentId = '65f1e5b2a1c9d4b7e8f20001';

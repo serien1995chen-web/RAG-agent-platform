@@ -17,10 +17,14 @@ import type {
   ModelCatalogPort,
 } from '../../src/modules/knowledge/application/s5-model-ports';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { serviceUsagePrincipal } from '../../src/shared/persistence/knowledge/usage-principal';
 import { FIXTURE_V1_PRICING } from '../../src/shared/config/s10-profiles';
 
 const context: TenantContext = {
   workspaceId: 'ws_gateway',
+  usagePrincipal: serviceUsagePrincipal({ workspaceId: 'ws_gateway', serviceId: 'knowledge:test' }),
+  usageTaskId: 'task-test',
+
   memberId: 'mem_gateway',
   requestId: 'req-gateway',
   traceId: 'trace-gateway',
@@ -193,6 +197,10 @@ describe('TEST-MODEL-002/003/006-BLOCK model gateway', () => {
     expect(usage.actualFacts.map((fact) => fact.modelId)).toEqual(['llm-primary', 'llm-fallback']);
     expect(usage.actualFacts.map((fact) => fact.attempt)).toEqual([1, 2]);
     expect(usage.actualFacts.map((fact) => fact.quantity)).toEqual([0, 10]);
+    expect(new Set(usage.facts.map((fact) => fact.modelCallId)).size).toBe(2);
+    expect(usage.actualFacts[0]?.modelCallId).not.toBe(usage.actualFacts[1]?.modelCallId);
+    expect(usage.actualFacts.every((fact) => fact.taskId === context.usageTaskId)).toBe(true);
+    expect(usage.actualFacts.every((fact) => fact.usagePrincipalKind === 'service')).toBe(true);
   });
 
   it('does not retry or fallback after upstream authentication rejection', async () => {

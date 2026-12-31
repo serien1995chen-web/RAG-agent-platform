@@ -20,6 +20,7 @@ import {
 } from '../../packages/service/src/index';
 import { MinioKnowledgeObjectStore } from '../../sdk/storage/src/index';
 import { apiHeaders, createSpace, startS4App, type S4AppHarness } from './s4-app-harness';
+import { testServiceContext } from '../support/usage-context';
 
 export interface B12ImageDeepRequest {
   method?: 'GET' | 'POST';
@@ -210,14 +211,17 @@ export async function startB12ImageDeepHarness(
     connections = await createKnowledgeConnections(config);
     const connection = connections.mongo;
     pool = connections.pg;
-    const context: TenantContext = {
-      workspaceId,
-      memberId: actorMemberId,
-      requestId: `seed-s8-${suffix}`,
-      traceId: suffix.padEnd(32, '0').slice(0, 32),
-      scopes: ['knowledge:read', 'knowledge:write', 'knowledge:search'],
-      isWorkspaceOwner: true,
-    };
+    const context: TenantContext = testServiceContext(
+      {
+        workspaceId,
+        memberId: actorMemberId,
+        requestId: `seed-s8-${suffix}`,
+        traceId: suffix.padEnd(32, '0').slice(0, 32),
+        scopes: ['knowledge:read', 'knowledge:write', 'knowledge:search'],
+        isWorkspaceOwner: true,
+      },
+      'test:image-deep-fixtures',
+    );
 
     const models = registerKnowledgeModels(connection);
     const now = new Date();

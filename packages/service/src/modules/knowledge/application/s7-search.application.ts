@@ -31,6 +31,7 @@ import {
   type SearchQueryExpansionResult,
 } from '@kb/search';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { requireModelAttribution } from '../../../shared/persistence/knowledge/usage-principal';
 import type { KnowledgeOperationInput, KnowledgeOperationResult } from './operation-types';
 import type {
   S7AuthorizedSpace,
@@ -392,6 +393,7 @@ export class S7SearchApplication {
                   requestId: context.requestId,
                   traceId: context.traceId,
                   context,
+                  ...requireModelAttribution(context),
                   operation: 'search:query_optimization',
                   resourceType: 'space',
                   ...(spaceIds[0] ? { resourceId: spaceIds[0] } : {}),

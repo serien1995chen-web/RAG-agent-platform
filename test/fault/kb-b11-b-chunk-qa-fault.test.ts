@@ -1,16 +1,17 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { createKnowledgeError } from '../../packages/contracts/src/index';
 import { S5QaPipelineAdapter } from '../../packages/service/src/modules/knowledge/application/s5-qa-pipeline';
 import type { S5ModelGatewayPort } from '../../packages/service/src/modules/knowledge/application/s5-model-gateway.port';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-b11-b-fault',
   memberId: 'member-b11-b-fault',
   requestId: 'req-b11-b-fault',
   traceId: 'trace-b11-b-fault',
   scopes: ['knowledge:write'],
-};
+});
 
 function adapter(error: unknown, calls: { count: number }) {
   const gateway: S5ModelGatewayPort = {

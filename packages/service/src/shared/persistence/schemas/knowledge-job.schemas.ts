@@ -2,6 +2,7 @@ import { Schema, type Types } from 'mongoose';
 import { defineKnowledgeIndex } from '../knowledge-define-index';
 import { knowledgeCommonFields, knowledgeSchemaOptions } from '../knowledge/common.schema';
 import type { WorkspaceFields } from '../knowledge/tenant';
+import type { UsagePrincipal } from '../knowledge/usage-principal';
 
 export type KnowledgeJobStatus =
   | 'queued'
@@ -16,6 +17,10 @@ export type KnowledgeJobStatus =
   | 'succeeded';
 
 export interface KnowledgeJobDoc extends WorkspaceFields {
+  /** Schema version 1 is written only by the current creator and never updated. */
+  usagePrincipalSchemaVersion?: number;
+  /** Original initiating identity, copied unchanged to child jobs. */
+  usagePrincipal?: UsagePrincipal | null;
   kind:
     | 'import'
     | 'parse'
@@ -72,6 +77,8 @@ export interface KnowledgeJobDoc extends WorkspaceFields {
 export const KnowledgeJobSchema = new Schema(
   {
     ...knowledgeCommonFields,
+    usagePrincipalSchemaVersion: { type: Number, default: 0 },
+    usagePrincipal: { type: Schema.Types.Mixed, default: null },
     kind: {
       type: String,
       enum: [

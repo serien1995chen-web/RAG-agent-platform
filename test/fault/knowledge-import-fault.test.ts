@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { KnowledgeCredentialCipher } from '../../packages/service/src/modules/knowledge/adapter/credential-cipher';
 import {
@@ -8,13 +9,13 @@ import {
 import { KnowledgeUrlImportAdapter } from '../../packages/service/src/modules/knowledge/adapter/url-import';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-fault',
   memberId: 'mem-fault',
   requestId: 'req-fault',
   traceId: 'trace-fault',
   scopes: ['knowledge:write'],
-};
+});
 
 describe('TEST-X-S4-FAULT import boundaries', () => {
   it('TEST-ING-003-U01 blocks loopback/private/link-local/IPv6 ULA targets', () => {

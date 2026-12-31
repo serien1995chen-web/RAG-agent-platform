@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { createServer } from 'node:http';
 import { describe, expect, it } from 'vitest';
 import { extractHtmlDocument } from '../../packages/parse/src/parsers/html';
@@ -9,13 +10,13 @@ import {
 } from '../../packages/service/src/modules/knowledge/adapter/ssrf';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_b10_security',
   memberId: 'mem_b10_security',
   requestId: 'req_b10_security',
   traceId: 'trace_b10_security',
   scopes: ['knowledge:write'],
-};
+});
 
 function publicTarget(raw: string) {
   return {

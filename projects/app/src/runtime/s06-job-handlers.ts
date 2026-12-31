@@ -1,5 +1,5 @@
 import { createKnowledgeError } from '@kb/contracts';
-import type { S06ProcessingApplication, TenantContext } from '@kb/service';
+import { withUsagePrincipal, type S06ProcessingApplication, type TenantContext } from '@kb/service';
 
 export type KnowledgeQueueOutcome = 'succeeded' | 'retry' | 'dead_letter';
 
@@ -10,7 +10,10 @@ export interface S06QueuePayload {
 }
 
 export class S06JobHandlers {
-  constructor(private readonly processing: S06ProcessingApplication) {}
+  constructor(
+    private readonly processing: S06ProcessingApplication,
+    private readonly loadUsagePrincipal: (workspaceId: string, jobId: string) => Promise<unknown>,
+  ) {}
 
   private context(payload: S06QueuePayload, workerId: string): TenantContext {
     if (
@@ -36,12 +39,26 @@ export class S06JobHandlers {
     };
   }
 
+  private async attributed(
+    context: TenantContext,
+    workspaceId: string,
+    jobId: string,
+  ): Promise<TenantContext> {
+    if (!/^[a-f0-9]{24}$/.test(jobId)) return context;
+    const persisted = await this.loadUsagePrincipal(workspaceId, jobId);
+    if (persisted === null || persisted === undefined) return context;
+    return withUsagePrincipal(context, persisted, jobId);
+  }
+
   async import(payload: S06QueuePayload, workerId: string): Promise<KnowledgeQueueOutcome> {
-    return this.processing.handleImport(
-      payload.outboxEventId,
-      workerId,
-      this.context(payload, workerId),
+    const systemContext = this.context(payload, workerId);
+    const event = await this.processing.hydrateOutbox(payload.outboxEventId, systemContext);
+    const context = await this.attributed(
+      systemContext,
+      event.workspaceId,
+      String(event.payload.parentJobId ?? event.aggregateId ?? ''),
     );
+    return this.processing.handleImport(payload.outboxEventId, workerId, context);
   }
 
   async queue(
@@ -61,37 +78,34 @@ export class S06JobHandlers {
     payload: S06QueuePayload,
     workerId: string,
   ): Promise<KnowledgeQueueOutcome> {
-    const context = this.context(payload, workerId);
-    const event = await this.processing.hydrateOutbox(payload.outboxEventId, context);
+    const systemContext = this.context(payload, workerId);
+    const event = await this.processing.hydrateOutbox(payload.outboxEventId, systemContext);
     if (event.workspaceId !== payload.workspaceId) {
       throw createKnowledgeError({
         code: 'KNOWLEDGE_FORBIDDEN',
-        requestId: context.requestId,
-        traceId: context.traceId,
+        requestId: systemContext.requestId,
+        traceId: systemContext.traceId,
         details: { reason: 'queue_workspace_mismatch' },
       });
     }
     if (event.payload.queue !== queue) {
       throw createKnowledgeError({
         code: 'KNOWLEDGE_VALIDATION_FAILED',
-        requestId: context.requestId,
-        traceId: context.traceId,
-        details: {
-          field: 'outbox.payload.queue',
-          expected: queue,
-          actual: event.payload.queue,
-        },
+        requestId: systemContext.requestId,
+        traceId: systemContext.traceId,
+        details: { field: 'outbox.payload.queue', expected: queue, actual: event.payload.queue },
       });
     }
     const jobId = String(event.payload.jobId ?? '');
     if (!/^[a-f0-9]{24}$/.test(jobId)) {
       throw createKnowledgeError({
         code: 'KNOWLEDGE_VALIDATION_FAILED',
-        requestId: context.requestId,
-        traceId: context.traceId,
+        requestId: systemContext.requestId,
+        traceId: systemContext.traceId,
         details: { field: 'outbox.payload.jobId' },
       });
     }
+    const context = await this.attributed(systemContext, event.workspaceId, jobId);
     return this.processing.handleQueue(queue, jobId, workerId, context);
   }
 }

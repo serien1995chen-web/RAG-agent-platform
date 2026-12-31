@@ -14,7 +14,8 @@
     "test:unit": "vitest run --passWithNoTests test/unit",
     "test:integration": "vitest run --passWithNoTests test/integration",
     "test:contract": "vitest run --passWithNoTests test/contract",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "migrate:usage-principal": "node --import tsx scripts/migrate-usage-principal.ts"
   },
   "dependencies": {
     "@apidevtools/json-schema-ref-parser": "catalog:",

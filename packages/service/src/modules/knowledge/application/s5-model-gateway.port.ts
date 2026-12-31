@@ -1,4 +1,5 @@
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import type { UsagePrincipal } from '../../../shared/persistence/knowledge/usage-principal';
 import { S5_MODEL_TYPES, type S5ModelType, type S5VectorDimension } from './s5-model-ports';
 
 export { S5_MODEL_TYPES };
@@ -70,6 +71,10 @@ export type S5ModelGatewayRequest = S5ModelInvocation & {
   requestId: string;
   traceId: string;
   context: TenantContext;
+  /** Explicit billing identity; authorization stays in context. */
+  usagePrincipal: UsagePrincipal;
+  /** Immutable task or foreground operation ID signed with personal calls. */
+  taskId: string;
   fallbackModelIds?: string[];
   resourceType?: 'space' | 'source';
   resourceId?: string;
@@ -90,6 +95,9 @@ export interface S5GatewayUsageFact {
   operation: string;
   requestId: string;
   traceId: string;
+  taskId: string;
+  modelCallId: string;
+  usagePrincipalKind: UsagePrincipal['kind'];
   modelId: string;
   kind: S5ModelType;
   attempt: number;
@@ -184,6 +192,9 @@ export interface S5ModelInvocationAdapterPort {
       workspaceId: string;
       requestId: string;
       traceId: string;
+      usagePrincipal: UsagePrincipal;
+      taskId: string;
+      callId: string;
     },
   ): Promise<S5ModelAdapterResponse<T>>;
 }

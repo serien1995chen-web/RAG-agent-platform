@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -11,13 +12,13 @@ import type { TenantContext } from '../../packages/service/src/shared/persistenc
 
 const root = resolve(import.meta.dirname, '../..');
 const fixtureRoot = join(root, 'test', 'fixtures', 's11', 'generated');
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_s11_security',
   memberId: 'mem_s11_security',
   requestId: 'req_s11_security',
   traceId: 'trace_s11_security',
   scopes: ['knowledge:write'],
-};
+});
 
 function fixture(name: string): Buffer {
   return readFileSync(join(fixtureRoot, name));

@@ -6,9 +6,16 @@ import type {
 import { S7ModelGatewaySearchAdapter } from '../../src/modules/knowledge/adapter/s7-model-gateway-search.adapter';
 import { S7SearchPipelineFactory } from '../../src/modules/knowledge/adapter/s7-search-pipeline.factory';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { serviceUsagePrincipal } from '../../src/shared/persistence/knowledge/usage-principal';
 
 const context: TenantContext = {
   workspaceId: 'ws_s7_model',
+  usagePrincipal: serviceUsagePrincipal({
+    workspaceId: 'ws_s7_model',
+    serviceId: 'knowledge:test',
+  }),
+  usageTaskId: 'task-test',
+
   memberId: 'mem_s7_model',
   requestId: 'req_s7_model',
   traceId: 'trace_s7_model',

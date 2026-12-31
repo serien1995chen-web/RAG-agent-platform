@@ -20,6 +20,7 @@ import {
   type TenantContext,
 } from '../../../packages/service/src/index';
 import { MinioKnowledgeObjectStore } from '../../../sdk/storage/src/providers/minio';
+import { testServiceContext } from '../../support/usage-context';
 
 const root = resolve(import.meta.dirname, '../../..');
 const appRoot = join(root, 'projects', 'app');
@@ -527,6 +528,7 @@ export async function seedIndexedSegment(
     activeQueryDimension: 768,
     authorizedAt: new Date(),
   });
+  const seedContext = testServiceContext(context, 'test:b18-index-fixtures');
   const jobs = new KnowledgeJobExecutionRepository(connections.mongo);
   const catalog = new S5MockModelCatalog();
   const indexes = new KnowledgeSegmentIndexRepository(connections.mongo, jobs, catalog);
@@ -540,7 +542,7 @@ export async function seedIndexedSegment(
       version: 1,
     },
     'create',
-    context,
+    seedContext,
   );
   const job = await models.KnowledgeJob.findOne({
     workspaceId: context.workspaceId,
@@ -589,7 +591,7 @@ export async function seedIndexedSegment(
     'knowledge-index',
     String(job._id),
     `b18b-worker-${context.requestId}`,
-    context,
+    seedContext,
   );
   if (outcome !== 'succeeded') throw new Error(`B18 index seed failed for ${input.label}`);
 }

@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { S10ApiKeyRepository } from '../../packages/service/src/modules/knowledge/repository/s10-api-key.repository';
@@ -8,14 +9,14 @@ import { createKnowledgeMongoConnection } from '../../packages/service/src/share
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s10_key_cas_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s10_key_cas_${suffix}`,
   requestId: `req_s10_key_cas_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:admin'],
   isWorkspaceOwner: true,
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let keys: S10ApiKeyRepository;

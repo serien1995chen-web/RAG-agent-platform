@@ -18,6 +18,7 @@ import {
   type KnowledgeConnections,
   type TenantContext,
 } from '../../packages/service/src/index';
+import { testServiceContext } from '../support/usage-context';
 import { S7DownstreamKnowledgeClient } from '../../packages/web/src/client/s7-downstream-knowledge-client';
 import {
   AgentSemanticConsumer,
@@ -174,13 +175,16 @@ async function seedS6Index(
   expect(outcome).toBe('succeeded');
 }
 
-const context: TenantContext = {
-  workspaceId,
-  memberId,
-  requestId: `req-s7-e2e-${suffix}`,
-  traceId: suffix.padEnd(32, '0').slice(0, 32),
-  scopes: ['knowledge:read', 'knowledge:search', 'knowledge:write'],
-};
+const context: TenantContext = testServiceContext(
+  {
+    workspaceId,
+    memberId,
+    requestId: `req-s7-e2e-${suffix}`,
+    traceId: suffix.padEnd(32, '0').slice(0, 32),
+    scopes: ['knowledge:read', 'knowledge:search', 'knowledge:write'],
+  },
+  'test:search-page-fixtures',
+);
 
 beforeAll(async () => {
   app = await startS4App({ suffix, workspaceId, memberId, authToken });
@@ -510,23 +514,32 @@ describe('S7 real runtime Search page and HTTP contract', () => {
       }),
     ).rejects.toMatchObject({ status: 404 });
 
-    const limited = await Promise.all(
-      Array.from({ length: 60 }, (_, index) =>
-        fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            ...apiHeaders({
-              authToken,
-              workspaceId,
-              idempotencyKey: `s7-rate-${suffix}-${index}`,
-            }),
-            'content-type': 'application/json',
-          },
-          body: requestBody,
+    const statuses: number[] = [];
+    // A single 60-request burst can finish after enough bucket refill on a loaded
+    // runner because this route allows 50 QPS. Keep offering concurrent bursts
+    // until the limiter rejects one, with a bounded total for slow machines.
+    for (let wave = 0; wave < 3 && !statuses.includes(429); wave += 1) {
+      const responses = await Promise.all(
+        Array.from({ length: 120 }, async (_, index) => {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              ...apiHeaders({
+                authToken,
+                workspaceId,
+                idempotencyKey: `s7-rate-${suffix}-${wave}-${index}`,
+              }),
+              'content-type': 'application/json',
+            },
+            body: requestBody,
+          });
+          await response.arrayBuffer();
+          return response.status;
         }),
-      ),
-    );
-    expect(limited.some((response) => response.status === 429)).toBe(true);
+      );
+      statuses.push(...responses);
+    }
+    expect(statuses).toContain(429);
   });
 
   it('L1-B18-SEARCH-009-P01 returns the complete direct-consumer Citation snapshot over HTTP', async () => {

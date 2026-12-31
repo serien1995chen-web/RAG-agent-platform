@@ -123,6 +123,7 @@ import {
   S10ConnectorSchedulerApplication,
   KnowledgeConnectorScheduleRepository,
   registerKnowledgeModels,
+  requireModelAttribution,
   SourceFileApplication,
   RedisKnowledgeRateLimiter,
   createKnowledgeConnections,
@@ -381,6 +382,11 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
         : new S5LiteLlmHttpAdapter({
             baseUrl: s5ModelGateway!.baseUrl,
             token: s5ModelGateway!.token,
+            ...(config.auth.mode === 'dsh'
+              ? {
+                  attributionSecret: config.auth.secret,
+                }
+              : {}),
           }),
     usage: s5Usage,
     quotaGate,
@@ -902,6 +908,7 @@ async function bootstrapRuntime(): Promise<TelemetryKnowledgeApiRuntime> {
           requestId: context.requestId,
           traceId: context.traceId,
           context,
+          ...requireModelAttribution(context),
         });
         return [...result.data.data]
           .sort((left, right) => left.index - right.index)

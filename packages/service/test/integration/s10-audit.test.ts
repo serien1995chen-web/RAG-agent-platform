@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -11,7 +12,7 @@ import {
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s10_audit_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `member_s10_audit_${suffix}`,
   requestId: `request_s10_audit_${suffix}`,
@@ -21,7 +22,7 @@ const context: TenantContext = {
   ipHash: 'a'.repeat(64),
   userAgentHash: 'b'.repeat(64),
   scopes: ['knowledge:admin'],
-};
+});
 
 let connection: mongoose.Connection;
 let audits: KnowledgeAuditRepository;

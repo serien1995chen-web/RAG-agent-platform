@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { S06ProcessingApplication } from '@kb/service';
+import { accountUsagePrincipal } from '@kb/service';
 import { S06JobHandlers } from '../../src/runtime/s06-job-handlers';
 
 const workspaceId = 'ws_s6_handler';
@@ -12,7 +13,7 @@ describe('S6 worker handlers', () => {
       handleImport: vi.fn(),
       handleQueue: vi.fn(),
     } as unknown as S06ProcessingApplication;
-    const handlers = new S06JobHandlers(processing);
+    const handlers = new S06JobHandlers(processing, async () => null);
     await expect(
       handlers.import({ workspaceId: '', eventKey: 'event', outboxEventId }, 'worker-1'),
     ).rejects.toMatchObject({
@@ -42,7 +43,7 @@ describe('S6 worker handlers', () => {
       handleImport: vi.fn(),
       handleQueue: vi.fn(),
     } as unknown as S06ProcessingApplication;
-    const handlers = new S06JobHandlers(processing);
+    const handlers = new S06JobHandlers(processing, async () => null);
     await expect(
       handlers.queue(
         'knowledge-index',
@@ -67,7 +68,7 @@ describe('S6 worker handlers', () => {
       handleImport: vi.fn(),
       handleQueue: vi.fn(),
     } as unknown as S06ProcessingApplication;
-    const handlers = new S06JobHandlers(processing);
+    const handlers = new S06JobHandlers(processing, async () => null);
     await expect(
       handlers.queue(
         'knowledge-parse',
@@ -92,7 +93,7 @@ describe('S6 worker handlers', () => {
       handleImport: vi.fn(),
       handleQueue: vi.fn(),
     } as unknown as S06ProcessingApplication;
-    const handlers = new S06JobHandlers(processing);
+    const handlers = new S06JobHandlers(processing, async () => null);
     await expect(
       handlers.queue(
         'knowledge-index',
@@ -103,5 +104,41 @@ describe('S6 worker handlers', () => {
       problem: { error: { code: 'KNOWLEDGE_FORBIDDEN' } },
     });
     expect(processing.handleQueue).not.toHaveBeenCalled();
+  });
+
+  it('restores the original account without replacing the system worker identity', async () => {
+    const principal = accountUsagePrincipal({
+      workspaceId,
+      accountId: 'account-original',
+      memberId: 'member-original',
+      requestId: 'request-original',
+    });
+    const handleQueue = vi.fn(async () => 'succeeded' as const);
+    const processing = {
+      hydrateOutbox: vi.fn(async () => ({
+        eventType: 'index.job.queued',
+        eventKey: 'event',
+        aggregateId: outboxEventId,
+        payload: { jobId: outboxEventId, queue: 'knowledge-index' },
+        workspaceId,
+      })),
+      handleImport: vi.fn(),
+      handleQueue,
+    } as unknown as S06ProcessingApplication;
+    const load = vi.fn(async () => principal);
+    const handlers = new S06JobHandlers(processing, load);
+    await handlers.queue(
+      'knowledge-index',
+      { workspaceId, eventKey: 'event', outboxEventId },
+      'worker-1',
+    );
+    expect(load).toHaveBeenCalledWith(workspaceId, outboxEventId);
+    const passed = (handleQueue.mock.calls[0] as unknown[])[3] as Record<string, unknown>;
+    expect(passed).toMatchObject({
+      memberId: 'system:knowledge-worker',
+      scopes: ['knowledge:admin'],
+      usagePrincipal: principal,
+      usageTaskId: outboxEventId,
+    });
   });
 });

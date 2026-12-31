@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import { KnowledgeApiError } from '../../packages/contracts/src';
 import {
@@ -9,7 +10,7 @@ import type { TenantContext } from '../../packages/service/src';
 const workspaceA = 'ws_b18b_tenant_a';
 const workspaceB = 'ws_b18b_tenant_b';
 const spaceA = '65f1e5b2a1c9d4b7e8f01234';
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: workspaceA,
   memberId: 'mem_b18b',
   requestId: 'req-b18b-tenant',
@@ -18,7 +19,7 @@ const context: TenantContext = {
   apiKeyId: '65f1e5b2a1c9d4b7e8f05678',
   apiKeyPrefix: 'kn_live_test',
   apiKeySpaceIds: [spaceA],
-};
+});
 
 function adapter(assertPermission = vi.fn()) {
   return {

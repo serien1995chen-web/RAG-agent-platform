@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import mongoose from 'mongoose';
@@ -24,13 +25,13 @@ import { KnowledgeAuditRepository } from '../../src/shared/persistence/knowledge
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: `ws_upload_${suffix}`,
   memberId: `mem_upload_${suffix}`,
   requestId: `req_upload_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
-};
+});
 const knowledgeSpaceId = new mongoose.Types.ObjectId().toString();
 const createdObjects = new Set<string>();
 

@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it, vi } from 'vitest';
 import { createKnowledgeError } from '../../packages/contracts/src';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
@@ -8,13 +9,13 @@ import {
   type SynonymStagedRebuild,
 } from '../../packages/service/src/modules/knowledge/domain/s09-synonym-rebuild';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_s9_fault',
   memberId: 'system:knowledge-worker',
   requestId: 'req_s9_fault',
   traceId: 'trace_s9_fault'.padEnd(32, '0'),
   scopes: ['knowledge:admin'],
-};
+});
 const jobId = '65f1e5b2a1c9d4b7e8f09999';
 const spaceId = '65f1e5b2a1c9d4b7e8f01234';
 

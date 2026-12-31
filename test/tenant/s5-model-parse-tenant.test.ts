@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { KnowledgeCatalogRepository } from '../../packages/service/src/modules/knowledge';
@@ -12,13 +13,13 @@ import type { TenantContext } from '../../packages/service/src/shared/persistenc
 const suffix = randomUUID().replaceAll('-', '').slice(0, 10);
 const workspaceId = `ws_s5_tenant_${suffix}`;
 const otherWorkspaceId = `ws_s5_other_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_${suffix}`,
   requestId: `req_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
-};
+});
 const access = {
   async assertPermission(
     _resourceType: string,

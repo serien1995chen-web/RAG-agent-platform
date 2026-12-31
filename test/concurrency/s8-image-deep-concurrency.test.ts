@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { S8ImageIndexRepository } from '../../packages/service/src/modules/knowledge/repository/s8-image-index.repository';
@@ -10,13 +11,13 @@ import { createKnowledgeMongoConnection } from '../../packages/service/src/share
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s8_cas_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s8_cas_${suffix}`,
   requestId: `req_s8_cas_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 

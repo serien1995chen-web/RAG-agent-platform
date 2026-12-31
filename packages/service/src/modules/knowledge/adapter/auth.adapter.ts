@@ -2,6 +2,10 @@ import { createKnowledgeError } from '@kb/contracts';
 import { timingSafeEqual } from 'node:crypto';
 import type { KnowledgeRuntimeConfig } from '../../../shared/config/knowledge-runtime-config';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import {
+  accountUsagePrincipal,
+  serviceUsagePrincipal,
+} from '../../../shared/persistence/knowledge/usage-principal';
 import type { S10ApiKeyRepositoryPort } from '../application/s10-operations.ports';
 import {
   effectiveApiKeyStatus,
@@ -235,8 +239,19 @@ export function tenantContextOf(
   requestId: string,
   traceId: string,
 ): TenantContext {
+  const usagePrincipal = subject.accountId
+    ? accountUsagePrincipal({
+        workspaceId,
+        accountId: subject.accountId,
+        memberId: subject.memberId,
+        requestId,
+      })
+    : subject.authType === 'api_key' && subject.apiKeyId
+      ? serviceUsagePrincipal({ workspaceId, serviceId: `api-key:${subject.apiKeyId}` })
+      : undefined;
   return {
     workspaceId,
+    ...(usagePrincipal ? { usagePrincipal, usageTaskId: requestId } : {}),
     memberId: subject.memberId,
     ...(subject.accountId ? { accountId: subject.accountId } : {}),
     ...(subject.accountName ? { accountName: subject.accountName } : {}),

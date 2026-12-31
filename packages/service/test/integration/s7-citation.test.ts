@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose, { type Types } from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,13 +23,13 @@ function requiredEnv(name: string): string {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s7_citation_${suffix}`;
 const memberId = `mem_s7_citation_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId,
   requestId: `req-s7-citation-${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:search'],
-};
+});
 const now = new Date('2026-10-27T00:00:00Z');
 const secret = '0123456789abcdef0123456789abcdef';
 

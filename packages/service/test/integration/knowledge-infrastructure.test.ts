@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import Redis from 'ioredis';
@@ -37,13 +38,13 @@ const workspaceId = `ws_it_${suffix}`;
 const knowledgeSpaceId = new mongoose.Types.ObjectId();
 const memberId = `mem_it_${suffix}`;
 const redisPrefix = `kb-it-${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId,
   requestId: `req-it-${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
-};
+});
 
 let connection: mongoose.Connection;
 let redis: Redis;

@@ -4,6 +4,7 @@ import { Types, type ClientSession, type Connection, type Model } from 'mongoose
 import { withMongoTransaction } from '../../../shared/persistence/with-mongo-transaction';
 import { KnowledgeAuditRepository } from '../../../shared/persistence/knowledge/audit';
 import { createKnowledgeOutboxEvent } from '../../../shared/persistence/knowledge/outbox';
+import { usagePrincipalFields } from '../../../shared/persistence/knowledge/usage-principal';
 import {
   objectIdOf,
   requireWorkspaceId,
@@ -658,6 +659,7 @@ export class KnowledgeImportRepository implements ImportSubmissionPort {
                 deletedAt: null,
                 createdByMemberId: context.memberId,
                 updatedByMemberId: context.memberId,
+                ...usagePrincipalFields(context),
                 kind: 'delete',
                 resourceType: 'source',
                 resourceId: sourceId,
@@ -924,6 +926,7 @@ export class KnowledgeImportRepository implements ImportSubmissionPort {
             deletedAt: null,
             createdByMemberId: context.memberId,
             updatedByMemberId: context.memberId,
+            ...usagePrincipalFields(context),
             kind: 'import',
             resourceType: 'space',
             resourceId: String(space._id),
@@ -993,6 +996,7 @@ export class KnowledgeImportRepository implements ImportSubmissionPort {
             deletedAt: null,
             createdByMemberId: context.memberId,
             updatedByMemberId: context.memberId,
+            ...usagePrincipalFields(context),
             kind: 'delete',
             resourceType: 'source',
             resourceId: input.sourceId,
@@ -1123,6 +1127,7 @@ export class KnowledgeImportRepository implements ImportSubmissionPort {
               deletedAt: null,
               createdByMemberId: context.memberId,
               updatedByMemberId: context.memberId,
+              ...usagePrincipalFields(context),
               kind: 'import',
               resourceType: 'space',
               resourceId: String(space._id),
@@ -1302,6 +1307,7 @@ export class KnowledgeImportRepository implements ImportSubmissionPort {
         deletedAt: null,
         createdByMemberId: context.memberId,
         updatedByMemberId: context.memberId,
+        ...usagePrincipalFields(context),
         kind: 'import',
         resourceType: 'space',
         resourceId: input.knowledgeSpaceId,

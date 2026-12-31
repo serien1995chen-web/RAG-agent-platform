@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import {
   MockCloudConnectorClient,
@@ -14,13 +15,13 @@ import type {
 import { YuqueConnectorClient } from '../../packages/service/src/modules/knowledge/adapter/connectors/yuque';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_s4_provider_contract',
   memberId: 'mem_s4_provider_contract',
   requestId: 'req_s4_provider_contract',
   traceId: 'trace_s4_provider_contract',
   scopes: ['knowledge:write'],
-};
+});
 
 describe('TEST-ING-007/008/009 cloud provider contract fixtures', () => {
   it('TEST-ING-007-BLOCK pages Feishu twice and refreshes an expired token once', async () => {

@@ -2,6 +2,7 @@ import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 import { z } from 'zod';
 import { createKnowledgeError } from '@kb/contracts';
 import type { LiteLlmKnowledgeCatalog } from '../../../shared/config/s5-litellm-config';
+import type { UsagePrincipal } from '../../../shared/persistence/knowledge/usage-principal';
 import type {
   S5ModelAdapterResponse,
   S5ModelInvocation,
@@ -12,6 +13,11 @@ import { embeddingInputItems } from '../application/s5-model-gateway';
 import type { ModelCatalogItem, ModelCatalogPort } from '../application/s5-model-ports';
 import { modelCapabilities } from '../application/s5-model-ports';
 import { parseModelResponse } from './s5-model-response.schema';
+import {
+  knowledgeUsageHeaders,
+  USAGE_ATTRIBUTION_CALL_ID_HEADER,
+  USAGE_ATTRIBUTION_METADATA_HEADER,
+} from './s5-usage-attribution';
 
 interface HttpResponse<T = unknown> {
   status: number;
@@ -324,7 +330,14 @@ function retryAfter(headers: Record<string, string | string[] | undefined>): num
 export class S5LiteLlmHttpAdapter implements S5ModelInvocationAdapterPort {
   private readonly transport = new AxiosJsonTransport();
 
-  constructor(private readonly input: { baseUrl: string; token: string }) {}
+  constructor(
+    private readonly input: {
+      baseUrl: string;
+      token: string;
+      /** Shared bridge root used only to derive the knowledge v2 signing key. */
+      attributionSecret?: string;
+    },
+  ) {}
 
   async invoke<T = unknown>(
     invocation: S5ModelInvocation,
@@ -332,21 +345,33 @@ export class S5LiteLlmHttpAdapter implements S5ModelInvocationAdapterPort {
       workspaceId: string;
       requestId: string;
       traceId: string;
-    } = { workspaceId: 'runtime', requestId: 'runtime', traceId: 'runtime' },
+      usagePrincipal: UsagePrincipal;
+      taskId: string;
+      callId: string;
+    },
   ): Promise<S5ModelAdapterResponse<T>> {
     if (!['llm', 'vlm', 'embedding'].includes(invocation.kind)) {
       throw new S5ModelTransportError('validation', null, null, 'litellm_model_kind_not_supported');
     }
+    const requestHeaders: Record<string, string> = {
+      ...headers(this.input.token, context),
+      'Content-Type': 'application/json',
+    };
+    const attribution = knowledgeUsageHeaders({
+      rootSecret: this.input.attributionSecret,
+      usagePrincipal: context.usagePrincipal,
+      taskId: context.taskId,
+      callId: context.callId,
+    });
+    requestHeaders[USAGE_ATTRIBUTION_METADATA_HEADER] = attribution.metadata;
+    requestHeaders[USAGE_ATTRIBUTION_CALL_ID_HEADER] = attribution.callId;
     const response = await this.transport.request<T>({
       method: 'POST',
       url: endpoint(
         this.input.baseUrl,
         invocation.kind === 'embedding' ? '/v1/embeddings' : '/v1/chat/completions',
       ),
-      headers: {
-        ...headers(this.input.token, context),
-        'Content-Type': 'application/json',
-      },
+      headers: requestHeaders,
       body: requestBody(invocation),
       timeoutMs: invocation.kind === 'embedding' ? 60_000 : 120_000,
     });

@@ -6,6 +6,7 @@ import type {
 } from '../application/s5-model-gateway.port';
 import type { S7BoundModel } from '../application/s7-search.ports';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { requireModelAttribution } from '../../../shared/persistence/knowledge/usage-principal';
 
 interface EmbeddingEnvelope {
   data: Array<{ index?: number; embedding: number[] }>;
@@ -46,6 +47,7 @@ export class S7ModelGatewaySearchAdapter {
       requestId: context.requestId,
       traceId: context.traceId,
       context,
+      ...requireModelAttribution(context),
       resourceType: 'space',
       resourceId: this.input.knowledgeSpaceId,
       operation: `search:${invocation.kind}`,

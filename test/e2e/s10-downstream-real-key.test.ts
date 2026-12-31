@@ -15,6 +15,7 @@ import {
   type KnowledgeConnections,
   type TenantContext,
 } from '../../packages/service/src';
+import { testServiceContext } from '../support/usage-context';
 import { S7DownstreamKnowledgeClient } from '../../packages/web/src/client/s7-downstream-knowledge-client';
 import { createSpace, startS4App, type S4AppHarness } from './s4-app-harness';
 
@@ -22,14 +23,17 @@ const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s10_down_${suffix}`;
 const memberId = `mem_s10_down_${suffix}`;
 const authToken = `kb-s10-down-token-${suffix}`;
-const context: TenantContext = {
-  workspaceId,
-  memberId,
-  requestId: `req-s10-down-${suffix}`,
-  traceId: suffix.padEnd(32, '0').slice(0, 32),
-  scopes: ['knowledge:read', 'knowledge:search', 'knowledge:write'],
-  isWorkspaceOwner: true,
-};
+const context: TenantContext = testServiceContext(
+  {
+    workspaceId,
+    memberId,
+    requestId: `req-s10-down-${suffix}`,
+    traceId: suffix.padEnd(32, '0').slice(0, 32),
+    scopes: ['knowledge:read', 'knowledge:search', 'knowledge:write'],
+    isWorkspaceOwner: true,
+  },
+  'test:downstream-fixtures',
+);
 
 let app: S4AppHarness;
 let connections: KnowledgeConnections;

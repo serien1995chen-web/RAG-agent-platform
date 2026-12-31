@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { createDefaultDocumentParser } from '../../packages/parse/src/index';
 import { S5OcrHttpAdapter } from '../../packages/service/src/modules/knowledge/adapter/s5-ocr-http.adapter';
@@ -10,13 +11,13 @@ import type {
 } from '../../packages/service/src/modules/knowledge/application/s5-ocr-ports';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_b11_concurrency',
   memberId: 'mem_b11_concurrency',
   requestId: 'req-b11-concurrency',
   traceId: 'trace-b11-concurrency',
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 describe('L1-B11-A parse and OCR concurrency isolation', () => {
   it('L1-B11-A-PARSE-001-C02 concurrent files never exchange text, hash or parser metadata', async () => {

@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -27,13 +28,13 @@ import { knowledgeObjectKey } from '../../../../sdk/storage/src/object-store-con
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_archive_${suffix}`;
 const knowledgeSpaceId = new mongoose.Types.ObjectId().toString();
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_archive_${suffix}`,
   requestId: `req_archive_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
-};
+});
 
 let connection: mongoose.Connection;
 let objectStore: MinioKnowledgeObjectStore;

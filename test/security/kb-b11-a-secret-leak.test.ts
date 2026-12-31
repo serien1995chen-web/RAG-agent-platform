@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { S5OcrCredentialProfileAdapter } from '../../packages/service/src/modules/knowledge/adapter/s5-ocr-profile.adapter';
 import { S5OcrHttpAdapter } from '../../packages/service/src/modules/knowledge/adapter/s5-ocr-http.adapter';
@@ -8,13 +9,13 @@ import type {
 } from '../../packages/service/src/modules/knowledge/application/s5-ocr-ports';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_b11_security',
   memberId: 'mem_b11_security',
   requestId: 'req-b11-security',
   traceId: 'trace-b11-security',
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 
 const config: S5OcrProviderConfig = {
   provider: 'somark',

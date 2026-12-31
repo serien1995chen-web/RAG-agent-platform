@@ -18,9 +18,16 @@ import {
   type S5QaPipelinePort,
 } from '../../src/modules/knowledge/application/s5-processing.application';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { serviceUsagePrincipal } from '../../src/shared/persistence/knowledge/usage-principal';
 
 const context: TenantContext = {
   workspaceId: 'ws_b15_service',
+  usagePrincipal: serviceUsagePrincipal({
+    workspaceId: 'ws_b15_service',
+    serviceId: 'knowledge:test',
+  }),
+  usageTaskId: 'task-test',
+
   memberId: 'mem_b15_service',
   requestId: 'req-b15-service',
   traceId: 'trace-b15-service',

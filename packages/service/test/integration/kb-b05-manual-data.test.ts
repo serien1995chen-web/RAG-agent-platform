@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -25,20 +26,20 @@ const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_b05_data_${suffix}`;
 const foreignWorkspaceId = `ws_b05_data_foreign_${suffix}`;
 const memberId = `mem_b05_data_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId,
   requestId: `req_b05_data_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
   isWorkspaceOwner: true,
-};
-const foreignContext: TenantContext = {
+});
+const foreignContext: TenantContext = testAccountContext({
   ...context,
   workspaceId: foreignWorkspaceId,
   memberId: `mem_b05_data_foreign_${suffix}`,
   requestId: `req_b05_data_foreign_${suffix}`,
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let catalog: KnowledgeCatalogRepository;

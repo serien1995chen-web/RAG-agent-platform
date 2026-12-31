@@ -1,9 +1,14 @@
 import { Types, type Model } from 'mongoose';
 import { createKnowledgeError } from '@kb/contracts';
+import type { UsagePrincipal } from './usage-principal.types';
 
 export interface TenantContext {
   workspaceId: string;
   memberId: string;
+  /** Billing attribution, separate from permissions and immutable for a job. */
+  usagePrincipal?: UsagePrincipal;
+  /** Correlation ID signed with a personal model request. */
+  usageTaskId?: string;
   accountId?: string;
   accountName?: string;
   requestId: string;

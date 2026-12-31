@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -9,13 +10,13 @@ import {
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
 const root = resolve(import.meta.dirname, '../..');
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_s11_tenant_a',
   memberId: 'mem_s11_tenant_a',
   requestId: 'req_s11_tenant',
   traceId: 'trace_s11_tenant',
   scopes: ['knowledge:read'],
-};
+});
 
 describe('TEST-X-SECURITY-APIKEY-SCOPE / ROTATION / TENANT-GUARD', () => {
   it('keeps tenant predicates mandatory and hides another workspace object', () => {

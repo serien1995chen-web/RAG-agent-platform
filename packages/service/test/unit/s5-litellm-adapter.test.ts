@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createHmac } from 'node:crypto';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,6 +13,16 @@ import {
   type LiteLlmKnowledgeCatalog,
 } from '../../src/shared/config/s5-litellm-config';
 import { S5ModelTransportError } from '../../src/modules/knowledge/application/s5-model-gateway.port';
+import {
+  deriveUsageAttributionKey,
+  USAGE_ATTRIBUTION_METADATA_HEADER,
+  USAGE_ATTRIBUTION_CALL_ID_HEADER,
+  type KnowledgeUsageAttributionClaimV2,
+} from '../../src/modules/knowledge/adapter/s5-usage-attribution';
+import {
+  accountUsagePrincipal,
+  serviceUsagePrincipal,
+} from '../../src/shared/persistence/knowledge/usage-principal';
 
 const catalog: LiteLlmKnowledgeCatalog = {
   schemaVersion: 1,
@@ -45,6 +56,15 @@ const catalog: LiteLlmKnowledgeCatalog = {
     textLLM: 'llm.deepseek-v4-pro',
     imageLLM: 'llm.kimi-k3',
   },
+};
+
+const serviceContext = {
+  workspaceId: 'ws',
+  requestId: 'request-service',
+  traceId: 'trace',
+  usagePrincipal: serviceUsagePrincipal({ workspaceId: 'ws', serviceId: 'knowledge:test' }),
+  taskId: 'task-service',
+  callId: 'call-service',
 };
 
 const servers: ReturnType<typeof createServer>[] = [];
@@ -131,21 +151,129 @@ describe('S5 LiteLLM model contract', () => {
         );
       });
     });
-    const result = await new S5LiteLlmHttpAdapter({ baseUrl, token: 'test-key' }).invoke({
-      kind: 'embedding',
-      modelId: 'embedding.text-embedding-v4-1024',
-      input: [
-        { type: 'text', text: 'alpha' },
-        { type: 'text', text: 'beta' },
-      ],
-      dimension: 1024,
-    });
+    const result = await new S5LiteLlmHttpAdapter({ baseUrl, token: 'test-key' }).invoke(
+      {
+        kind: 'embedding',
+        modelId: 'embedding.text-embedding-v4-1024',
+        input: [
+          { type: 'text', text: 'alpha' },
+          { type: 'text', text: 'beta' },
+        ],
+        dimension: 1024,
+      },
+      serviceContext,
+    );
     expect(body).toMatchObject({
       model: 'embedding.text-embedding-v4-1024',
       input: ['alpha', 'beta'],
       dimensions: 1024,
     });
     expect(result.status).toBe(200);
+  });
+
+  it('signs explicit account calls and marks service calls without an account signature', async () => {
+    const rootSecret = '0123456789abcdef0123456789abcdef';
+    const observed: Array<string | undefined> = [];
+    const observedCallIds: Array<string | undefined> = [];
+    const baseUrl = await server((request, response) => {
+      const header = request.headers[USAGE_ATTRIBUTION_METADATA_HEADER];
+      observed.push(Array.isArray(header) ? header[0] : header);
+      const call = request.headers[USAGE_ATTRIBUTION_CALL_ID_HEADER];
+      observedCallIds.push(Array.isArray(call) ? call[0] : call);
+      response.setHeader('content-type', 'application/json');
+      response.end(
+        JSON.stringify({
+          data: [{ index: 0, embedding: Array(1024).fill(0.1) }],
+          usage: { prompt_tokens: 1 },
+        }),
+      );
+    });
+    const adapter = new S5LiteLlmHttpAdapter({
+      baseUrl,
+      token: 'test-key',
+      attributionSecret: rootSecret,
+    });
+    const invocation = {
+      kind: 'embedding' as const,
+      modelId: 'embedding.text-embedding-v4-1024',
+      input: [{ type: 'text' as const, text: 'alpha' }],
+      dimension: 1024 as const,
+    };
+    await adapter.invoke(invocation, {
+      workspaceId: 'ws',
+      requestId: 'request-personal',
+      traceId: 'trace',
+      usagePrincipal: accountUsagePrincipal({
+        workspaceId: 'ws',
+        accountId: 'account-a',
+        memberId: 'member-a',
+        requestId: 'request-personal',
+      }),
+      taskId: 'task-a',
+      callId: 'call-a',
+    });
+    await adapter.invoke(invocation, serviceContext);
+    const personalEnvelope = JSON.parse(observed[0]!) as {
+      dsh_usage: KnowledgeUsageAttributionClaimV2;
+    };
+    const serviceEnvelope = JSON.parse(observed[1]!) as Record<string, unknown>;
+    expect(serviceEnvelope.dsh_usage).toBeUndefined();
+    expect(serviceEnvelope.knowledge_service).toMatchObject({
+      serviceId: 'knowledge:test',
+      taskId: 'task-service',
+      callId: 'call-service',
+    });
+    expect(observedCallIds).toEqual(['call-a', 'call-service']);
+    const claim = personalEnvelope.dsh_usage;
+    expect(claim).toMatchObject({
+      version: 2,
+      producer: 'knowledge',
+      accountId: 'account-a',
+      taskId: 'task-a',
+      callId: 'call-a',
+    });
+    const canonical = JSON.stringify([
+      claim.version,
+      claim.producer,
+      claim.accountId,
+      claim.taskId,
+      claim.callId,
+      claim.issuedAt,
+    ]);
+    const expected = createHmac('sha256', deriveUsageAttributionKey(rootSecret, 'knowledge', 2))
+      .update(canonical)
+      .digest('base64url');
+    expect(claim.signature).toBe(expected);
+  });
+
+  it('rejects a personal call without signing configuration before creating a request', async () => {
+    let called = false;
+    const baseUrl = await server((_request, response) => {
+      called = true;
+      response.end();
+    });
+    await expect(
+      new S5LiteLlmHttpAdapter({ baseUrl, token: 'test-key' }).invoke(
+        {
+          kind: 'embedding',
+          modelId: 'embedding.text-embedding-v4-1024',
+          input: [{ type: 'text', text: 'alpha' }],
+          dimension: 1024,
+        },
+        {
+          ...serviceContext,
+          usagePrincipal: accountUsagePrincipal({
+            workspaceId: 'ws',
+            accountId: 'account-a',
+            memberId: 'member-a',
+            requestId: 'request-personal',
+          }),
+        },
+      ),
+    ).rejects.toMatchObject({
+      problem: { error: { details: { reason: 'usage_attribution_secret_missing' } } },
+    });
+    expect(called).toBe(false);
   });
 
   it('rejects mismatched vector dimensions as a contract failure', async () => {
@@ -159,12 +287,15 @@ describe('S5 LiteLLM model contract', () => {
       );
     });
     await expect(
-      new S5LiteLlmHttpAdapter({ baseUrl, token: 'test-key' }).invoke({
-        kind: 'embedding',
-        modelId: 'embedding.text-embedding-v4-1024',
-        input: [{ type: 'text', text: 'alpha' }],
-        dimension: 1024,
-      }),
+      new S5LiteLlmHttpAdapter({ baseUrl, token: 'test-key' }).invoke(
+        {
+          kind: 'embedding',
+          modelId: 'embedding.text-embedding-v4-1024',
+          input: [{ type: 'text', text: 'alpha' }],
+          dimension: 1024,
+        },
+        serviceContext,
+      ),
     ).rejects.toMatchObject({ kind: 'contract', safeReason: 'litellm_response_invalid' });
   });
 
@@ -175,12 +306,15 @@ describe('S5 LiteLLM model contract', () => {
       response.end();
     });
     await expect(
-      new S5LiteLlmHttpAdapter({ baseUrl, token: 'test-key' }).invoke({
-        kind: 'rerank',
-        modelId: 'rerank',
-        query: 'q',
-        candidates: [],
-      }),
+      new S5LiteLlmHttpAdapter({ baseUrl, token: 'test-key' }).invoke(
+        {
+          kind: 'rerank',
+          modelId: 'rerank',
+          query: 'q',
+          candidates: [],
+        },
+        serviceContext,
+      ),
     ).rejects.toBeInstanceOf(S5ModelTransportError);
     expect(called).toBe(false);
   });

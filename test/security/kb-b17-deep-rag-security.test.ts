@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import {
   DeepSearchApiRequestSchema,
@@ -9,13 +10,13 @@ import {
 } from '../../packages/service/src/modules/knowledge/adapter/s5-aiproxy-http.adapter';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_b17_security',
   memberId: 'mem_b17_security',
   requestId: 'req_b17_security',
   traceId: 'b17-security-trace-0000000000000',
   scopes: ['knowledge:search'],
-};
+});
 
 describe('L1-B17-SEARCH-008 security boundaries', () => {
   it('L1-B17-SEARCH-008-Q03 rejects secret and internal object fields in Deep input/output contracts', () => {

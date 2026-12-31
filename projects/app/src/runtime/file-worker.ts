@@ -4,6 +4,7 @@ import {
   ObjectLifecycleService,
   registerKnowledgeModels,
   resolveSecretRef,
+  serviceUsagePrincipal,
   type KnowledgeRuntimeConfig,
   type TenantContext,
 } from '@kb/service';
@@ -67,6 +68,11 @@ export function createFileCleanupCycle(input: FileCleanupCycleInput): FileCleanu
         if (typeof workspaceId !== 'string') continue;
         const context: TenantContext = {
           workspaceId,
+          usagePrincipal: serviceUsagePrincipal({
+            workspaceId,
+            serviceId: 'knowledge:file-cleanup',
+          }),
+          usageTaskId: 'file-cleanup:maintenance',
           memberId: 'system:file-worker',
           requestId: `file-cleanup:${Date.now()}`,
           traceId: `file-worker:${input.instanceId}`,

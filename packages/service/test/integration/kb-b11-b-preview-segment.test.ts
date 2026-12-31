@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -19,13 +20,13 @@ const corpus = JSON.parse(
   ),
 ) as Record<string, string>;
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-b11-b-preview-segment',
   memberId: 'member-b11-b-preview-segment',
   requestId: 'req-b11-b-preview-segment',
   traceId: 'trace-b11-b-preview-segment',
   scopes: ['knowledge:write'],
-};
+});
 
 const artifact: S5ArtifactMaterializeResult = {
   sourceVersion: 1,

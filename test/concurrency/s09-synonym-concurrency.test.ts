@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -22,13 +23,13 @@ function requiredEnv(name: string): string {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s9_concurrency_${suffix}`;
 const knowledgeSpaceId = '65f1e5b2a1c9d4b7e8f01234';
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s9_concurrency_${suffix}`,
   requestId: `req_s9_concurrency_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:admin'],
-};
+});
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let repository: KnowledgeSynonymRepository;
 

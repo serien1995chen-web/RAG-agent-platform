@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import {
   S10StatusApplication,
@@ -5,13 +6,13 @@ import {
 } from '../../packages/service/src/modules/knowledge/application/s10-status.application';
 import type { TenantContext } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_status_security',
   memberId: 'member_status_security',
   requestId: 'request_status_security',
   traceId: 'trace_status_security',
   scopes: ['knowledge:admin'],
-};
+});
 
 const verified = {
   status: 'ok' as const,

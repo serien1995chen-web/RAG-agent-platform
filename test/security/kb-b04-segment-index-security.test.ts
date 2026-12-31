@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import {
   objectIdOf,
@@ -5,14 +6,14 @@ import {
   type TenantContext,
 } from '../../packages/service/src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_b04_security',
   memberId: 'mem_b04_security',
   requestId: 'req_b04_security',
   traceId: 'a'.repeat(32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
   isWorkspaceOwner: true,
-};
+});
 
 function thrownBy(run: () => unknown) {
   try {

@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -19,20 +20,20 @@ function requiredEnv(name: string): string {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceA = `ws_s6_tenant_a_${suffix}`;
 const workspaceB = `ws_s6_tenant_b_${suffix}`;
-const contextA: TenantContext = {
+const contextA: TenantContext = testAccountContext({
   workspaceId: workspaceA,
   memberId: `mem_a_${suffix}`,
   requestId: `req_a_${suffix}`,
   traceId: suffix.padEnd(32, 'a').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
-};
-const contextB: TenantContext = {
+});
+const contextB: TenantContext = testAccountContext({
   workspaceId: workspaceB,
   memberId: `mem_b_${suffix}`,
   requestId: `req_b_${suffix}`,
   traceId: suffix.padEnd(32, 'b').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
-};
+});
 
 let connection: Awaited<ReturnType<typeof createKnowledgeMongoConnection>>;
 let jobs: KnowledgeJobExecutionRepository;

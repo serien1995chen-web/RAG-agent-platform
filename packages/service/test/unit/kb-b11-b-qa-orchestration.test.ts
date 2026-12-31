@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { describe, expect, it } from 'vitest';
 import type { ChunkingSettings } from '@kb/chunk';
 import { S5QaPipelineAdapter } from '../../src/modules/knowledge/application/s5-qa-pipeline';
@@ -8,13 +9,13 @@ import type {
 } from '../../src/modules/knowledge/application/s5-model-gateway.port';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws-b11-b-orchestration',
   memberId: 'member-b11-b-orchestration',
   requestId: 'req-b11-b-orchestration',
   traceId: 'trace-b11-b-orchestration',
   scopes: ['knowledge:write'],
-};
+});
 
 function gatewayFor(content: string, requests: S5ModelGatewayRequest[] = []): S5ModelGatewayPort {
   return {

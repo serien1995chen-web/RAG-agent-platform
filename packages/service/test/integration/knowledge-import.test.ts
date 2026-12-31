@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { parseImportTemplate } from '../../../parse/src/import-template';
@@ -23,13 +24,13 @@ import type { ObjectRefView } from '../../src/modules/knowledge/application/port
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s4_import_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s4_${suffix}`,
   requestId: `req_s4_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
-};
+});
 
 let connection: mongoose.Connection;
 let repository: KnowledgeImportRepository;

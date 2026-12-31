@@ -2,6 +2,7 @@ import { createKnowledgeError } from '@kb/contracts';
 import type { ChunkingSettings } from '@kb/chunk';
 import { z } from 'zod';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
+import { requireModelAttribution } from '../../../shared/persistence/knowledge/usage-principal';
 import type { S5ParseAsset, S5ParseDiagnostic } from './s5-processing-ports';
 import type { S5GatewayResult, S5ModelGatewayPort } from './s5-model-gateway.port';
 import type { S8CaptionExecutorPort, S8ImageModelResolverPort } from './s8-image-deep.ports';
@@ -118,6 +119,7 @@ export class S8ContentEnhancementApplication {
         requestId: input.context.requestId,
         traceId: input.context.traceId,
         context: input.context,
+        ...requireModelAttribution(input.context),
       });
     } catch (error) {
       if (mode === 'auto') return fallback();

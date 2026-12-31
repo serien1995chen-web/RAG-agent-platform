@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -11,13 +12,13 @@ const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s5_ocr_${suffix}`;
 const knowledgeSpaceId = `65f1e5b2a1c9d4b7e8f2${suffix.slice(0, 4)}`;
 const sourceId = `65f1e5b2a1c9d4b7e8f3${suffix.slice(0, 4)}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s5_ocr_${suffix}`,
   requestId: `req_s5_ocr_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write'],
-};
+});
 const config: S5OcrProviderConfig = {
   provider: 'sangfor',
   credentialProfileId: 'env:OCR_PROFILE',

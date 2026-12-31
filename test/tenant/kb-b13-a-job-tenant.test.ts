@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -21,19 +22,19 @@ function objectId() {
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceA = `ws_b13a_tenant_a_${suffix}`;
 const workspaceB = `ws_b13a_tenant_b_${suffix}`;
-const contextA: TenantContext = {
+const contextA: TenantContext = testAccountContext({
   workspaceId: workspaceA,
   memberId: `b13a_mem_a_${suffix}`,
   requestId: `b13a_req_a_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:admin'],
-};
-const contextB: TenantContext = {
+});
+const contextB: TenantContext = testAccountContext({
   ...contextA,
   workspaceId: workspaceB,
   memberId: `b13a_mem_b_${suffix}`,
   requestId: `b13a_req_b_${suffix}`,
-};
+});
 
 let connection: ReturnType<typeof createKnowledgeMongoConnection>;
 let repository: KnowledgeJobExecutionRepository;

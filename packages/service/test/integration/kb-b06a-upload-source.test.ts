@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -37,13 +38,13 @@ const otherWorkspaceId = 'ws_b06a_other_' + suffix;
 const memberId = 'mem_b06a_' + suffix;
 
 function tenant(workspace: string, member: string): TenantContext {
-  return {
+  return testAccountContext({
     workspaceId: workspace,
     memberId: member,
     requestId: 'req_b06a_' + suffix,
     traceId: suffix.padEnd(32, '0').slice(0, 32),
     scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
-  };
+  });
 }
 
 const context = tenant(workspaceId, memberId);

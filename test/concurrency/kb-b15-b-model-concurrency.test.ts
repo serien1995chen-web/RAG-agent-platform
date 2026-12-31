@@ -1,3 +1,4 @@
+import { testAccountContext } from '../support/usage-context';
 import { describe, expect, it } from 'vitest';
 import { S5ModelGateway } from '../../packages/service/src/modules/knowledge/application/s5-model-gateway';
 import type {
@@ -15,13 +16,13 @@ import type { TenantContext } from '../../packages/service/src/shared/persistenc
 const workspaces = ['ws-b15-concurrency-a', 'ws-b15-concurrency-b'] as const;
 
 function contextOf(workspaceId: string): TenantContext {
-  return {
+  return testAccountContext({
     workspaceId,
     memberId: `member-${workspaceId}`,
     requestId: `request-${workspaceId}`,
     traceId: `trace-${workspaceId}`,
     scopes: ['knowledge:write', 'knowledge:search'],
-  };
+  });
 }
 
 const catalogModels: ModelCatalogItem[] = [

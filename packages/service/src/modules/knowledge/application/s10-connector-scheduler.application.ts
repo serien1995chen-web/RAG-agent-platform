@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { serviceUsagePrincipal } from '../../../shared/persistence/knowledge/usage-principal';
 import type { TenantContext } from '../../../shared/persistence/knowledge/tenant';
 import type { ConnectorView, JobView } from './ingestion.ports';
 
@@ -65,6 +66,11 @@ export interface S10ConnectorSchedulerRunResult {
 function schedulerContext(workspaceId: string, workerId: string, at: Date): TenantContext {
   return {
     workspaceId,
+    usagePrincipal: serviceUsagePrincipal({
+      workspaceId,
+      serviceId: 'knowledge:connector-scheduler',
+    }),
+    usageTaskId: `scheduler:${workerId}:${at.getTime()}`,
     memberId: 'system:connector-scheduler',
     requestId: `scheduler:${workerId}:${at.getTime()}`,
     traceId: createHash('sha256')

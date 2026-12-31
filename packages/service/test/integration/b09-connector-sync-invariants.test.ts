@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { createHash, randomUUID } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { KnowledgeConnectorSyncApplication } from '../../src/modules/knowledge/application/s06-connector-sync.application';
@@ -10,13 +11,13 @@ import type {
 } from '../../src/modules/knowledge/application/ingestion.ports';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
 
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId: 'ws_b09_sync_invariant',
   memberId: 'mem_b09_sync_invariant',
   requestId: 'req_b09_sync_invariant',
   traceId: 'trace_b09_sync_invariant',
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage'],
-};
+});
 
 function objectId(): string {
   return randomUUID().replaceAll('-', '').slice(0, 24);

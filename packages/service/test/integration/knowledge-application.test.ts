@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -32,20 +33,20 @@ const memberId = `mem_owner_${suffix}`;
 const otherMemberId = `mem_other_${suffix}`;
 const traceId = suffix.padEnd(32, '0').slice(0, 32);
 
-const ownerContext: TenantContext = {
+const ownerContext: TenantContext = testAccountContext({
   workspaceId,
   memberId,
   requestId: `req-owner-${suffix}`,
   traceId,
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
   isWorkspaceOwner: false,
-};
+});
 
-const otherMemberContext: TenantContext = {
+const otherMemberContext: TenantContext = testAccountContext({
   ...ownerContext,
   memberId: otherMemberId,
   requestId: `req-other-${suffix}`,
-};
+});
 
 let connection: mongoose.Connection;
 let application: KnowledgeApplication;

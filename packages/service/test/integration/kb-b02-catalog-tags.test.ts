@@ -17,6 +17,7 @@ import {
   registerKnowledgeModels,
 } from '../../src/shared/persistence/schemas/knowledge-index';
 import type { TenantContext } from '../../src/shared/persistence/knowledge/tenant';
+import { testAccountContext } from '../../../../test/support/usage-context';
 
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -30,26 +31,26 @@ const foreignWorkspaceId = `ws_b02_foreign_${suffix}`;
 const memberId = `mem_b02_owner_${suffix}`;
 const foreignMemberId = `mem_b02_foreign_${suffix}`;
 const traceId = suffix.padEnd(32, '0').slice(0, 32);
-const ownerContext: TenantContext = {
+const ownerContext: TenantContext = testAccountContext({
   workspaceId,
   memberId,
   requestId: `req-b02-${suffix}`,
   traceId,
   scopes: ['knowledge:read', 'knowledge:write', 'knowledge:manage', 'knowledge:admin'],
   isWorkspaceOwner: false,
-};
-const foreignContext: TenantContext = {
+});
+const foreignContext: TenantContext = testAccountContext({
   ...ownerContext,
   workspaceId: foreignWorkspaceId,
   memberId: foreignMemberId,
   requestId: `req-b02-foreign-${suffix}`,
-};
-const readerContext: TenantContext = {
+});
+const readerContext: TenantContext = testAccountContext({
   ...ownerContext,
   memberId: `mem_b02_reader_${suffix}`,
   requestId: `req-b02-reader-${suffix}`,
   scopes: ['knowledge:read'],
-};
+});
 
 let connection: mongoose.Connection;
 let application: KnowledgeApplication;

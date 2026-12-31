@@ -1,3 +1,4 @@
+import { testAccountContext } from '../../../../test/support/usage-context';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { Pool } from 'pg';
@@ -19,13 +20,13 @@ import type { TenantContext } from '../../src/shared/persistence/knowledge/tenan
 
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
 const workspaceId = `ws_s8_index_${suffix}`;
-const context: TenantContext = {
+const context: TenantContext = testAccountContext({
   workspaceId,
   memberId: `mem_s8_index_${suffix}`,
   requestId: `req_s8_index_${suffix}`,
   traceId: suffix.padEnd(32, '0').slice(0, 32),
   scopes: ['knowledge:write', 'knowledge:read'],
-};
+});
 
 let connection: mongoose.Connection;
 let pool: Pool;
